@@ -1,0 +1,42 @@
+﻿@page "/"
+@inject OneDriveSpike.OneDrive Drive
+@inject IJSRuntime JS
+
+<h1>OneDrive spike</h1>
+<p>Signed in as: <b>@(user ?? "nobody")</b></p>
+<p>
+    <button class="btn btn-primary" @onclick="SignIn">Sign in</button>
+    <button class="btn btn-secondary" @onclick="Write" disabled="@(user == null)">Write my file</button>
+    <button class="btn btn-secondary" @onclick="Read" disabled="@(user == null)">Read all files</button>
+    <button class="btn btn-secondary" @onclick="CheckWebView">Check WebView</button>
+</p>
+<pre style="white-space:pre-wrap">@string.Join("\n", log)</pre>
+
+@code {
+    string? user;
+    readonly List<string> log = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Run("Silent sign-in (token reuse after restart)", async () =>
+        {
+            user = await Drive.TrySilentAsync();
+            return user == null ? "no cached account" : $"reused token for {user}";
+        });
+        await CheckWebView();
+    }
+
+    Task SignIn() => Run("Interactive sign-in", async () => user = await Drive.SignInAsync());
+    Task Write() => Run("Write", async () => $"wrote {await Drive.WriteAsync()}");
+    Task Read() => Run("Read", async () => string.Join("\n  ", await Drive.ReadAllAsync()));
+
+    // The design needs color-mix() and @@property: Chrome 111 or later.
+    Task CheckWebView() => Run("WebView", () => JS.InvokeAsync<string>("eval",
+        "navigator.userAgent + '\\n  color-mix: ' + CSS.supports('color','color-mix(in srgb, red, blue)') + ', @property: ' + ('registerProperty' in CSS)").AsTask());
+
+    async Task Run(string what, Func<Task<string>> action)
+    {
+        try { log.Add($"{what}: {await action()}"); }
+        catch (Exception e) { log.Add($"{what} FAILED: {e.GetType().Name}: {e.Message}"); }
+    }
+}
