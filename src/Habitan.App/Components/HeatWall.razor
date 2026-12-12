@@ -1,0 +1,61 @@
+@* A Habit's own heat map wall. Daily: 26 weeks, a column per week. Weekly: 52 weeks in two rows. Monthly: the calendar year. *@
+@{
+    var byStart = Cells.ToDictionary(c => c.PeriodStart);
+}
+<h3>@Title</h3>
+<div class="wall @(Period switch { Period.Week => "weeks", Period.Month => "months", _ => "" })" style="--c:@Glaze;--cols:@Cols" role="img" aria-label="@Title: @Cells.Count(c => c.State == PeriodState.Met) Met">
+    @foreach (var p in Window())
+    {
+        if (p > Today || !byStart.TryGetValue(p, out var c))
+        {
+            <span class="cell none"></span>
+        }
+        else if (c.Over)
+        {
+            <span class="cell brk-over @(c.Current ? "now" : "")" title="@Label(p): over the Limit"></span>
+        }
+        else
+        {
+            var level = Ui.Level(c.Intensity);
+            <span class="cell @(c.Current ? "now" : "")" data-l="@(level > 0 ? level : null)" title="@Label(p): @(IsBreak ? "within the Limit" : $"{Math.Round(c.Intensity * 100)}%")"></span>
+        }
+    }
+</div>
+@if (Period == Period.Month)
+{
+    <div class="months-l">@foreach (var m in "JFMAMJJASOND") { <span>@m</span> }</div>
+}
+@if (!IsBreak)
+{
+    <div class="legend" style="--c:@Glaze">0%<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>Goal</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<HeatCell> Cells { get; set; } = [];
+    [Parameter, EditorRequired] public Period Period { get; set; }
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+    [Parameter, EditorRequired] public string Glaze { get; set; } = "";
+    [Parameter] public bool IsBreak { get; set; }
+
+    // shortcut: shows a fixed recent window, so history older than it is not drawn; add paging if long histories need it.
+    string Title => Period switch { Period.Day => "Last 26 weeks", Period.Week => "Last 52 weeks", _ => Today.Year.ToString() };
+    int Cols => Period switch { Period.Day => 26, Period.Week => 26, _ => 12 };
+
+    IEnumerable<DateOnly> Window()
+    {
+        var (first, count) = Period switch
+        {
+            Period.Day => (Periods.Start(Period.Week, Today).AddDays(-7 * 25), 26 * 7),
+            Period.Week => (Periods.Start(Period.Week, Today).AddDays(-7 * 51), 52),
+            _ => (new DateOnly(Today.Year, 1, 1), 12),
+        };
+        for (var (p, i) = (first, 0); i < count; p = Periods.Next(Period, p), i++) yield return p;
+    }
+
+    string Label(DateOnly p) => Period switch
+    {
+        Period.Day => p.ToString("ddd d MMM", Ui.En),
+        Period.Week => "Week of " + p.ToString("d MMM", Ui.En),
+        _ => p.ToString("MMMM yyyy", Ui.En),
+    };
+}

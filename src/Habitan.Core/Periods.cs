@@ -19,6 +19,9 @@ public static class Periods
         _ => throw new ArgumentOutOfRangeException(nameof(p)),
     };
 
+    /// <summary>Start of the Period after the one containing <paramref name="day"/>.</summary>
+    public static DateOnly Next(Period p, DateOnly day) => End(p, day).AddDays(1);
+
     /// <summary>Start of the Period before the one containing <paramref name="day"/>.</summary>
     public static DateOnly Previous(Period p, DateOnly day) => Start(p, Start(p, day).AddDays(-1));
 }

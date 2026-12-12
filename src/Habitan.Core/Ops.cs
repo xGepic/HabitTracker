@@ -8,6 +8,8 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(GoalVersionAdded), "goal")]
 [JsonDerivedType(typeof(CheckInAdded), "checkin+")]
 [JsonDerivedType(typeof(CheckInDeleted), "checkin-")]
+[JsonDerivedType(typeof(GroupUpserted), "group")]
+[JsonDerivedType(typeof(GroupDeleted), "group-")]
 public abstract record Op(DateTime At);
 
 public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At);
@@ -15,6 +17,10 @@ public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At)
 public sealed record CheckInAdded(DateTime At, CheckIn CheckIn) : Op(At);
 /// <summary>A tombstone: the Check-in stays deleted whatever order Ops arrive in.</summary>
 public sealed record CheckInDeleted(DateTime At, Guid CheckInId) : Op(At);
+
+public sealed record GroupUpserted(DateTime At, Group Group) : Op(At);
+/// <summary>Its Habits become ungrouped when read; they are not rewritten.</summary>
+public sealed record GroupDeleted(DateTime At, Guid GroupId) : Op(At);
 
 public interface IOpLog
 {

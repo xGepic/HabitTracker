@@ -1,0 +1,20 @@
+@* The inside of a Habit tile: glaze and icon for Build, outline icon and one notch per occurrence for Break. *@
+@if (H.IsBreak)
+{
+    <svg class="i"><use href="#i-@H.Habit.Icon" /></svg>
+    @if (Notches)
+    {
+        <span class="notches">@for (var i = 0; i < (int)Math.Min(Math.Ceiling(H.Progress), 6); i++) { <i></i> }</span>
+    }
+}
+else
+{
+    @if (H.Habit.Style != DisplayStyle.Ring) { <span class="glaze"></span> }
+    <svg class="i"><use href="#i-@H.Habit.Icon" /></svg>
+    <svg class="i on" aria-hidden="true"><use href="#i-@H.Habit.Icon" /></svg>
+}
+
+@code {
+    [Parameter, EditorRequired] public HabitProgress H { get; set; } = null!;
+    [Parameter] public bool Notches { get; set; } = true;
+}

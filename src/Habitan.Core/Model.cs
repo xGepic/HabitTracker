@@ -10,16 +10,35 @@ public enum Direction { Build, Break }
 public enum Period { Day, Week, Month }
 
 /// <summary>Build: InProgress until Met, Unmet once ended short. Break: OnTrack while within the Limit, Met once ended within it, Unmet as soon as it goes over.</summary>
+/// <summary>How a Habit shows its Progress on the main list.</summary>
+public enum DisplayStyle { Tile, Ring, Dots, MiniMap }
+
+/// <summary>The kiln set: glazes a Build Habit may take. Break Habits are always oxblood.</summary>
+public static class Glazes
+{
+    public const string Break = "oxblood";
+    public static readonly IReadOnlyList<string> Kiln = ["slate", "jade", "moss", "ochre", "teal", "plum", "graphite"];
+}
+
 public enum PeriodState { InProgress, OnTrack, Met, Unmet }
 
-public sealed record Habit(Guid Id, string Name, Direction Direction, Period Period, string Unit, decimal Step, DateOnly Created);
+public sealed record Habit(Guid Id, string Name, Direction Direction, Period Period, string Unit, decimal Step, DateOnly Created,
+    string? Cue, string Icon, string Glaze, DisplayStyle Style, Guid? GroupId, int Order);
+
+/// <summary>A named, ordered section of Habits.</summary>
+public sealed record Group(Guid Id, string Name, int Order);
 
 /// <summary>A Goal (Build) or Limit (Break) in force from the Period starting at <paramref name="From"/>.</summary>
 public sealed record GoalVersion(Guid HabitId, decimal Amount, DateOnly From);
 
+/// <summary>One Period of a Habit's heat map. Build: <see cref="Intensity"/> is Progress over the Goal in force, capped at 1. Break: <see cref="Over"/> the Limit or within it.</summary>
+public sealed record HeatCell(DateOnly PeriodStart, decimal Intensity, bool Over, bool Current, PeriodState State);
+
 public sealed record CheckIn(Guid Id, Guid HabitId, DateOnly Date, decimal Amount, string? Note, DateTime RecordedAt);
 
-public sealed record NewHabit(string Name, decimal Amount, string Unit, decimal Step = 1, Direction Direction = Direction.Build, Period Period = Period.Day);
+/// <summary>What the Habit editor sends, for a new Habit or an edit. <see cref="Amount"/> is the Goal or Limit.</summary>
+public sealed record NewHabit(string Name, decimal Amount, string Unit, decimal Step = 1, Direction Direction = Direction.Build, Period Period = Period.Day,
+    string? Cue = null, string Icon = "flame", string Glaze = "slate", DisplayStyle Style = DisplayStyle.Tile, Guid? GroupId = null);
 
 /// <summary>A Habit's Progress in one Period. <see cref="Amount"/> is the Goal or Limit in force.</summary>
 public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress, PeriodState State, DateOnly PeriodStart, DateOnly PeriodEnd)
