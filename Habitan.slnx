@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Habitan.App/Habitan.App.csproj" />
+    <Project Path="src/Habitan.Core/Habitan.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Habitan.Core.Tests/Habitan.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,378 @@
+﻿@page "/"
+@using System.Globalization
+@inject Tracker Tracker
+
+<main class="main">
+    <section class="screen on" aria-labelledby="today-h">
+        <div class="appbar">Habitan</div>
+        <div class="head">
+            <div>
+                <h1 id="today-h">@today.ToString("dddd", En)</h1>
+                <div class="sub">@today.ToString("d MMMM", En) · @rows.Count(OnTrack) of @rows.Count on track</div>
+            </div>
+            <div class="btnrow">
+                <button class="iconbtn acc" aria-label="New habit" @onclick="OpenEditor"><svg class="i"><use href="#i-plus" /></svg></button>
+            </div>
+        </div>
+
+        @if (rows.Count == 0)
+        {
+            <p class="empty">No habits yet. Add one with the + button.</p>
+        }
+        <div class="group">
+            @foreach (var h in rows)
+            {
+                <div class="row @(h.Id == detailId ? "sel" : "")" style="--c:@Glaze(h)" @key="h.Id">
+                    <button class="@TileClass(h)" style="--p:@Pct(h)" aria-label="@TapLabel(h)"
+                            @onclick="() => Tap(h)" @onpointerdown="() => Down(h)" @onpointerup="Up" @onpointerleave="Up" @onpointercancel="Up"
+                            @oncontextmenu:preventDefault @onkeydown="e => Key(e, h)">
+                        @if (h.IsBreak)
+                        {
+                            <svg class="i"><use href="#@Icon(h)" /></svg>
+                            <span class="notches">@for (var i = 0; i < Notches(h); i++) { <i></i> }</span>
+                        }
+                        else
+                        {
+                            <span class="glaze"></span>
+                            <svg class="i"><use href="#@Icon(h)" /></svg>
+                            <svg class="i on" aria-hidden="true"><use href="#@Icon(h)" /></svg>
+                        }
+                    </button>
+                    <button class="open" @onclick="() => OpenDetail(h.Id)"><div class="name">@h.Name</div><div class="meta">@Meta(h)</div></button>
+                </div>
+            }
+        </div>
+    </section>
+</main>
+
+<aside class="side @(sideOpen ? "open" : "")" aria-label="Habit">
+    @if (editing)
+    {
+        <form @onsubmit="Save">
+            <button class="back" type="button" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>Cancel</button>
+            <div class="dhead" style="margin-bottom:22px">
+                @if (form.Direction == Direction.Break)
+                {
+                    <span class="tile brk"><svg class="i"><use href="#i-x" /></svg></span>
+                }
+                else
+                {
+                    <span class="tile full" style="--c:var(--g-slate);--p:60%"><span class="glaze"></span><svg class="i"><use href="#i-flame" /></svg></span>
+                }
+                <h2>New habit</h2>
+            </div>
+            <label class="field"><span>Name</span><input class="input" @bind="form.Name" placeholder="e.g. Drink water"></label>
+            <div class="field">
+                <span>Direction</span>
+                <div class="seg">
+                    @foreach (var d in Enum.GetValues<Direction>())
+                    {
+                        <label><input type="radio" name="dir" checked="@(form.Direction == d)" @onchange="() => form.Direction = d"><span>@d</span></label>
+                    }
+                </div>
+                <small>Build: reach a Goal. Break: stay within a Limit. This can't be changed later.</small>
+            </div>
+            <div class="field">
+                <span>Period</span>
+                <div class="seg">
+                    @foreach (var p in Enum.GetValues<Period>())
+                    {
+                        <label><input type="radio" name="per" checked="@(form.Period == p)" @onchange="() => form.Period = p"><span>@PeriodAdjective[p]</span></label>
+                    }
+                </div>
+                <small>Any time within the Period counts. This can't be changed later.</small>
+            </div>
+            <div class="pair">
+                <label class="field"><span>@(form.Direction == Direction.Break ? "Limit" : "Goal") per @form.Period.ToString().ToLowerInvariant()</span><input class="input" inputmode="decimal" @bind="form.Amount"></label>
+                <label class="field"><span>Unit</span><input class="input" @bind="form.Unit"></label>
+            </div>
+            <label class="field"><span>Step</span><input class="input" inputmode="decimal" @bind="form.Step"><small>What one tap adds.</small></label>
+            @if (form.Direction == Direction.Break)
+            {
+                <p class="field"><small>Break habits always use the oxblood outline, so they never look like Build habits.</small></p>
+            }
+            @if (error != null)
+            {
+                <p class="field err" role="alert">@error</p>
+            }
+            <button class="primary" type="submit">Save habit</button>
+        </form>
+    }
+    else if (Detail is { } d)
+    {
+        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>Today</button>
+        <div class="dhead">
+            <div class="@TileClass(d).Replace("firing", "")" style="--c:@Glaze(d);--p:@Pct(d)">
+                @if (!d.IsBreak) { <span class="glaze"></span> }
+                <svg class="i"><use href="#@Icon(d)" /></svg>
+            </div>
+            <div><h2>@d.Name</h2><div class="dmeta">@DetailMeta(d)</div></div>
+        </div>
+        <div class="section">
+            <h3>Check-ins @PeriodWord[d.Habit.Period]</h3>
+            <div class="list">
+                @foreach (var c in Tracker.CheckIns(d.Id, today))
+                {
+                    <div class="li" @key="c.Id">
+                        <span class="when">@(d.Habit.Period == Period.Day ? c.RecordedAt.ToString("HH:mm") : c.Date.ToString("ddd d", En))</span>
+                        <div class="grow"><div class="t">@Num(c.Amount) @d.Unit</div>@if (c.Note != null) { <div class="s">@c.Note</div> }</div>
+                        <button class="iconbtn" aria-label="Delete check-in @Num(c.Amount) @d.Unit at @c.RecordedAt.ToString("HH:mm")" @onclick="() => Delete(c.Id)"><svg class="i"><use href="#i-x" /></svg></button>
+                    </div>
+                }
+                @if (Tracker.CheckIns(d.Id, today).Count == 0)
+                {
+                    <div class="li"><span class="s">No Check-ins yet.</span></div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="empty">Choose a habit to see its Check-ins.</p>
+    }
+</aside>
+
+<div class="scrim @(sheet != null ? "on" : "")" @onclick="CloseSheet"></div>
+<div class="sheet @(sheet != null ? "on" : "")" role="dialog" aria-modal="true" aria-labelledby="sh-name" @onkeydown="SheetKey">
+    @if (sheet is { } s)
+    {
+        <h2 id="sh-name">@s.Name</h2>
+        <div class="sub">@Meta(s)</div>
+        <div class="amount"><label class="sr" for="sh-amt">Amount</label><input id="sh-amt" inputmode="decimal" @bind="sheetAmount" @ref="amountInput"><span>@s.Unit</span></div>
+        <div class="quick">
+            @foreach (var k in new[] { 1, 2, 4 })
+            {
+                <button type="button" @onclick="() => sheetAmount = Num(k * s.Habit.Step)">@Num(k * s.Habit.Step) @s.Unit</button>
+            }
+        </div>
+        <label class="field"><span>Note</span><input class="input" @bind="sheetNote" placeholder="Optional"></label>
+        @if (error != null)
+        {
+            <p class="field err" role="alert">@error</p>
+        }
+        <button class="primary" @onclick="AddFromSheet">Add</button>
+    }
+</div>
+
+<div class="toast @(toast != null ? "on" : "")" role="status">
+    <span>@toast</span>
+    <button @onclick="UndoLast"><svg class="i" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> Undo</button>
+</div>
+
+@code {
+    static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-GB");
+    static readonly Dictionary<Period, string> PeriodWord = new() { [Period.Day] = "today", [Period.Week] = "this week", [Period.Month] = "this month" };
+    static readonly Dictionary<Period, string> PeriodAdjective = new() { [Period.Day] = "Daily", [Period.Week] = "Weekly", [Period.Month] = "Monthly" };
+
+    List<HabitProgress> rows = [];
+    DateOnly today;
+    readonly HashSet<Guid> firing = [];
+
+    protected override void OnInitialized() => Refresh();
+
+    void Refresh()
+    {
+        today = DateOnly.FromDateTime(DateTime.Now);
+        rows = Tracker.MainList().ToList();
+    }
+
+    // ---- logging: tap pours one Step, hold opens the amount sheet ----
+    CancellationTokenSource? hold;
+    bool held;
+
+    async Task Down(HabitProgress h)
+    {
+        held = false;
+        hold?.Cancel();
+        hold = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(450, hold.Token);
+            held = true;
+            OpenSheet(h);
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    void Up() => hold?.Cancel();
+
+    void Tap(HabitProgress h)
+    {
+        if (held) { held = false; return; }
+        Log(h, null, null);
+    }
+
+    void Key(KeyboardEventArgs e, HabitProgress h)
+    {
+        // Shift+Enter is the keyboard long-press; the click that follows is swallowed via `held`.
+        if (e.Key == "Enter" && e.ShiftKey) { held = true; OpenSheet(h); }
+    }
+
+    void Log(HabitProgress h, decimal? amount, string? note)
+    {
+        var wasMet = h.State == PeriodState.Met;
+        Tracker.LogCheckIn(h.Id, amount, note);
+        Refresh();
+        firing.Clear();
+        var now = rows.Single(r => r.Id == h.Id);
+        if (!h.IsBreak && !wasMet && now.State == PeriodState.Met) firing.Add(h.Id);
+        ShowToast($"{(h.IsBreak ? "Logged" : "Added")} {Num(amount ?? h.Habit.Step)} {h.Unit} · {h.Name}");
+    }
+
+    void Delete(Guid checkInId)
+    {
+        Tracker.DeleteCheckIn(checkInId);
+        Refresh();
+    }
+
+    void UndoLast()
+    {
+        Tracker.Undo();
+        toast = null;
+        firing.Clear();
+        Refresh();
+    }
+
+    // ---- toast ----
+    string? toast;
+    CancellationTokenSource? toastTimer;
+
+    async void ShowToast(string message)
+    {
+        toast = message;
+        toastTimer?.Cancel();
+        toastTimer = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(4000, toastTimer.Token);
+            toast = null;
+            StateHasChanged();
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    // ---- long-press sheet ----
+    HabitProgress? sheet;
+    string sheetAmount = "";
+    string? sheetNote;
+    ElementReference amountInput;
+
+    void OpenSheet(HabitProgress h)
+    {
+        (sheet, sheetAmount, sheetNote, error) = (h, Num(h.Habit.Step), null, null);
+        _ = FocusAmount();
+    }
+
+    async Task FocusAmount()
+    {
+        await Task.Delay(50); // let the sheet render before focusing
+        try { await amountInput.FocusAsync(); } catch (InvalidOperationException) { }
+    }
+
+    void CloseSheet() => sheet = null;
+
+    void SheetKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") CloseSheet();
+        if (e.Key == "Enter") AddFromSheet();
+    }
+
+    void AddFromSheet()
+    {
+        if (sheet == null) return;
+        var amount = ParseAmount(sheetAmount);
+        if (amount is not > 0)
+        {
+            error = "Enter an amount greater than 0.";
+            return;
+        }
+        Log(sheet, amount,string.IsNullOrWhiteSpace(sheetNote) ? null : sheetNote.Trim());
+        CloseSheet();
+    }
+
+    // ---- side: detail and editor ----
+    bool sideOpen, editing;
+    Guid? detailId;
+    string? error;
+    HabitForm form = new();
+
+    // Wide screens always show a detail pane, as in the prototype; phones only when opened.
+    HabitProgress? Detail => rows.FirstOrDefault(r => r.Id == detailId) ?? rows.FirstOrDefault();
+
+    void OpenDetail(Guid id) => (detailId, editing, sideOpen) = (id, false, true);
+
+    void OpenEditor() => (form, error, editing, sideOpen) = (new HabitForm(), null, true, true);
+
+    void CloseSide() => (editing, sideOpen) = (false, false);
+
+    void Save()
+    {
+        var amount = ParseAmount(form.Amount);
+        var step = ParseAmount(form.Step);
+        if (amount == null || step == null) { error = "Goal, Limit and Step must be numbers."; return; }
+        try
+        {
+            var id = Tracker.CreateHabit(new NewHabit(form.Name, amount.Value, form.Unit, step.Value, form.Direction, form.Period));
+            Refresh();
+            OpenDetail(id);
+            sideOpen = false;
+        }
+        catch (ArgumentException e) { error = e.Message; }
+    }
+
+    sealed class HabitForm
+    {
+        public string Name { get; set; } = "";
+        public Direction Direction { get; set; }
+        public Period Period { get; set; }
+        public string Amount { get; set; } = "1";
+        public string Unit { get; set; } = "time";
+        public string Step { get; set; } = "1";
+    }
+
+    // ---- presentation ----
+    static bool OnTrack(HabitProgress h) => h.IsBreak ? h.State != PeriodState.Unmet : h.State == PeriodState.Met;
+
+    static decimal? ParseAmount(string? s) =>
+        decimal.TryParse(s?.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : null;
+
+    static string Num(decimal n) => Math.Round(n, 2).ToString("0.##", CultureInfo.InvariantCulture);
+
+    // shortcut: every Build Habit uses slate and a fixed icon until the full editor (ticket 06) adds glaze and icon choice.
+    static string Glaze(HabitProgress h) => h.IsBreak ? "var(--g-oxblood)" : "var(--g-slate)";
+    static string Icon(HabitProgress h) => h.IsBreak ? "i-x" : "i-flame";
+
+    static string Pct(HabitProgress h) =>
+        (h.IsBreak || h.Amount == 0 ? 0 : Math.Min(h.Progress / h.Amount, 1) * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+
+    static int Notches(HabitProgress h) => (int)Math.Min(Math.Ceiling(h.Progress), 6);
+
+    string TileClass(HabitProgress h) => string.Join(' ', new[]
+    {
+        "tile",
+        h.IsBreak ? "brk" : null,
+        h.IsBreak ? (h.State == PeriodState.Unmet ? "over" : "met") : (h.State == PeriodState.Met ? "met full" : null),
+        !h.IsBreak && h.Progress == 0 ? "empty" : null,
+        firing.Contains(h.Id) ? "firing" : null,
+    }.Where(c => c != null));
+
+    static string TapLabel(HabitProgress h) =>
+        $"{h.Name}: {(h.IsBreak ? "log" : "add")} {Num(h.Habit.Step)} {h.Unit}. Hold to enter an amount";
+
+    static string Meta(HabitProgress h)
+    {
+        var w = PeriodWord[h.Habit.Period];
+        if (h.IsBreak)
+        {
+            if (h.Amount == 0) return h.Progress == 0 ? $"None {w}" : $"{Num(h.Progress)} {w} · limit is none";
+            return h.State == PeriodState.Unmet
+                ? $"{Num(h.Progress)} {w} · over the limit of {Num(h.Amount)}"
+                : $"{Num(h.Progress)} of at most {Num(h.Amount)} {w} · {Num(h.Remaining)} more allowed";
+        }
+        if (h.Amount == 1 && h.Unit == "time") return h.Progress >= 1 ? $"Done {w}" : $"Not yet {w}";
+        return $"{Num(h.Progress)} of {Num(h.Amount)} {h.Unit} {w}";
+    }
+
+    static string DetailMeta(HabitProgress h) =>
+        $"{h.Habit.Direction} · {PeriodAdjective[h.Habit.Period].ToLowerInvariant()} · {(h.IsBreak ? "Limit" : "Goal")} {Num(h.Amount)} {h.Unit} · Step {Num(h.Habit.Step)} {h.Unit}";
+}
