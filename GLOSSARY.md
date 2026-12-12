@@ -1,0 +1,68 @@
+# Habit Tracker
+
+A personal habit tracker, in the style of *Atomic Habits*, for one person across their phone and PC.
+
+## Habits
+
+**Habit**:
+A behaviour the user wants to build or break, with a Direction, a Period and a Goal or Limit.
+_Avoid_: Task, routine, todo
+
+**Direction**:
+Whether a Habit is one to **Build** (reach a Goal) or **Break** (stay within a Limit).
+_Avoid_: Type, polarity, positive/negative habit
+
+**Limit**:
+The most a Break Habit may happen per Period, with a unit (e.g. at most 2 coffees). A Limit of 0 means not at all.
+_Avoid_: Maximum, cap
+
+**Group**:
+A named, ordered section of Habits. A Habit belongs to at most one Group.
+_Avoid_: Category, tag, folder
+
+**Archived Habit**:
+A Habit the user has stopped, hidden from the main list. Its recorded history stays unchanged.
+_Avoid_: Deleted, inactive, paused
+
+**Period**:
+The time window a Habit's Goal applies to: a day, a week or a month. There are no due dates; any point inside the Period counts.
+_Avoid_: Frequency, interval, schedule
+
+**Goal**:
+The amount a Habit needs per Period, with a unit (e.g. 2 L, 3 times). "3 times a week" is a Goal of 3 in the unit "times".
+_Avoid_: Target, quota
+
+**Check-in**:
+One recorded amount for a Habit at a point in time, with an optional note: progress toward a Goal, or an occurrence against a Limit. A Period can have many Check-ins.
+_Avoid_: Entry, log, record, completion
+
+**Step**:
+A Habit's default Check-in amount (e.g. 0.25 L, or 1 time).
+_Avoid_: Increment, default amount
+
+**Start**:
+The first day of a Habit's history: its creation date or its earliest Check-in, whichever is earlier. The Period containing the Start is never counted as unmet.
+_Avoid_: Created date, begin date
+
+**Progress**:
+The sum of a Period's Check-ins measured against the Goal, shown as a filling bar.
+
+**Met**:
+A Period whose Progress has reached the Goal (Build), or has ended without exceeding the Limit (Break).
+_Avoid_: Done, completed, achieved
+
+## Consistency
+
+**Streak**:
+The number of Met Periods in a row for a Habit, counted in that Habit's Periods. A single unmet Period does not break it, but it isn't counted either; two unmet Periods in a row reset it to zero. A Period still in progress is never unmet.
+_Avoid_: Chain, run
+
+**Habit Stack**:
+A cue attached to a Habit, in the form "After [cue], I will [Habit]".
+_Avoid_: Trigger, chain
+
+## Self-assessment
+
+**Scorecard**:
+A list of the user's existing behaviours, each rated as positive, negative or neutral, used to notice habits before changing them.
+_Avoid_: Audit, review

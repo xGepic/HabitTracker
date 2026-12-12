@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="cobalt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habitan · design prototype</title>
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="habitan.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol><symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /><path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /><path d="M3.477 10.896a4 4 0 0 1 .585-.396" /><path d="M19.938 10.5a4 4 0 0 1 .585.396" /><path d="M6 18a4 4 0 0 1-1.967-.516" /><path d="M19.967 17.484A4 4 0 0 1 18 18" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /><path d="M16 18h.01" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-cigarette-off" viewBox="0 0 24 24"><path d="M12 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h13" /><path d="M18 8c0-2.5-2-2.5-2-5" /><path d="m2 2 20 20" /><path d="M21 12a1 1 0 0 1 1 1v2a1 1 0 0 1-.5.866" /><path d="M22 8c0-2.5-2-2.5-2-5" /><path d="M7 12v4" /></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2" /><path d="M14 2v2" /><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /><path d="M6 2v2" /></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6" /><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /><path d="m21.5 21.5-1.4-1.4" /><path d="M3.9 3.9 2.5 2.5" /><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol><symbol id="i-grid-3x3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol></svg>
+<div class="app">
+
+<nav class="rail" aria-label="Main">
+  <div class="brand">Habitan</div>
+  <button class="tab" data-go="today" aria-current="page"><svg class="i"><use href="#i-calendar-days"/></svg>Today</button>
+  <button class="tab" data-go="maps"><svg class="i"><use href="#i-grid-3x3"/></svg>Heat maps</button>
+  <button class="tab" data-go="score"><svg class="i"><use href="#i-clipboard-list"/></svg>Scorecard</button>
+  <button class="tab" data-go="settings"><svg class="i"><use href="#i-settings"/></svg>Settings</button>
+  <div class="foot">Prototype · sample data</div>
+</nav>
+
+<main class="main">
+
+<!-- ================= TODAY ================= -->
+<section class="screen on" id="today" aria-labelledby="today-h">
+  <div class="appbar">Habitan</div>
+  <div class="head">
+    <div><h1 id="today-h">Saturday</h1><div class="sub" id="today-sub">12 December · <span id="ontrack">4 of 7</span> on track</div></div>
+    <div class="btnrow">
+      <button class="iconbtn" id="prev" aria-label="Previous day"><svg class="i"><use href="#i-chevron-left"/></svg></button>
+      <button class="iconbtn" id="next" aria-label="Next day" disabled><svg class="i"><use href="#i-chevron-right"/></svg></button>
+      <button class="iconbtn acc" data-edit="new" aria-label="New habit"><svg class="i"><use href="#i-plus"/></svg></button>
+    </div>
+  </div>
+  <div class="pastday" id="pastday" hidden><span id="pastday-t">Logging for Friday 11 December</span><button id="totoday">Back to today</button></div>
+  <div class="week" id="week" role="group" aria-label="This week, share of daily habits met"></div>
+
+  <div class="group"><h2 class="cap">Morning</h2>
+    <div class="row" data-id="water" data-dir="build" data-period="day" data-goal="2" data-step="0.25" data-unit="L" data-val="1.25" data-style="tile" style="--c:var(--g-slate)">
+      <button class="tile" aria-label="Drink water: add 0.25 L. Hold to enter an amount"><span class="glaze"></span><svg class="i"><use href="#i-droplet"/></svg></button>
+      <button class="open"><div class="name">Drink water</div><div class="meta"></div><div class="cue">After I pour my coffee</div></button>
+      <div class="streak"><b>23</b><span>days</span></div>
+    </div>
+    <div class="row" data-id="meditate" data-dir="build" data-period="day" data-goal="1" data-step="1" data-unit="time" data-val="1" data-style="tile" style="--c:var(--g-plum)">
+      <button class="tile" aria-label="Meditate: mark done. Hold to enter an amount"><span class="glaze"></span><svg class="i"><use href="#i-brain"/></svg></button>
+      <button class="open"><div class="name">Meditate</div><div class="meta"></div><div class="cue">After I make my bed</div></button>
+      <div class="streak"><b>41</b><span>days</span></div>
+    </div>
+    <div class="row" data-id="read" data-dir="build" data-period="day" data-goal="20" data-step="5" data-unit="pages" data-val="8" data-style="ring" style="--c:var(--g-teal)">
+      <button class="tile dish" aria-label="Read: add 5 pages. Hold to enter an amount"><svg class="i"><use href="#i-book-open"/></svg></button>
+      <button class="open"><div class="name">Read</div><div class="meta"></div></button>
+      <div class="streak"><b>12</b><span>days</span></div>
+    </div>
+  </div>
+
+  <div class="group"><h2 class="cap">Health</h2>
+    <div class="row" data-id="gym" data-dir="build" data-period="week" data-goal="3" data-step="1" data-unit="times" data-val="2" data-style="dots" style="--c:var(--g-jade)">
+      <button class="tile" aria-label="Gym: add 1 visit. Hold to enter an amount"><span class="glaze"></span><svg class="i"><use href="#i-dumbbell"/></svg></button>
+      <button class="open"><div class="name">Gym</div><div class="meta"></div><div class="chips"></div></button>
+      <div class="streak"><b>9</b><span>weeks</span></div>
+    </div>
+    <div class="row" data-id="coffee" data-dir="break" data-period="day" data-goal="2" data-step="1" data-unit="coffees" data-val="1" data-style="tile" style="--c:var(--g-oxblood)">
+      <button class="tile brk" aria-label="Coffee: log 1 coffee. Hold to enter an amount"><svg class="i"><use href="#i-coffee"/></svg><span class="notches"></span></button>
+      <button class="open"><div class="name">Coffee</div><div class="meta"></div></button>
+      <div class="streak"><b>14</b><span>days</span></div>
+    </div>
+    <div class="row" data-id="smoke" data-dir="break" data-period="day" data-goal="0" data-step="1" data-unit="cigarettes" data-val="0" data-style="mini" style="--c:var(--g-oxblood)">
+      <button class="tile brk" aria-label="No cigarettes: log 1 cigarette. Hold to enter an amount"><svg class="i"><use href="#i-cigarette-off"/></svg><span class="notches"></span></button>
+      <button class="open"><div class="name">No cigarettes</div><div class="meta"></div><div class="chips mini brk" data-hist="1,1,1,1,1,1,1,1,1,1,1,1"></div></button>
+      <div class="streak"><b>86</b><span>days</span></div>
+    </div>
+  </div>
+
+  <div class="group"><h2 class="cap">Money</h2>
+    <div class="row" data-id="finance" data-dir="build" data-period="month" data-goal="1" data-step="1" data-unit="time" data-val="1" data-style="mini" style="--c:var(--g-ochre)">
+      <button class="tile" aria-label="Review finances: mark done. Hold to enter an amount"><span class="glaze"></span><svg class="i"><use href="#i-wallet"/></svg></button>
+      <button class="open"><div class="name">Review finances</div><div class="meta"></div><div class="chips mini" data-hist="1,1,1,0,1,1,1,1,1,1,1,1"></div></button>
+      <div class="streak"><b>7</b><span>months</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HEAT MAPS ================= -->
+<section class="screen" id="maps" aria-labelledby="maps-h">
+  <div class="head"><div><h1 id="maps-h">Heat maps</h1><div class="sub">How much of each kind of Habit was Met</div></div></div>
+  <div class="map"><h2>Daily habits</h2><p><span id="day-span">Last 20 weeks</span> · 6 habits</p><div class="wall" id="wall-day"></div>
+    <div class="legend">0%<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>100%</div></div>
+  <div class="map"><h2>Weekly habits</h2><p>Last 52 weeks · 1 habit</p><div class="wall weeks" id="wall-week"></div></div>
+  <div class="map"><h2>Monthly habits</h2><p>2026 · 1 habit</p><div class="wall months" id="wall-month"></div>
+    <div class="months-l"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div></div>
+</section>
+
+<!-- ================= SCORECARD ================= -->
+<section class="screen" id="score" aria-labelledby="score-h">
+  <div class="head"><div><h1 id="score-h">Scorecard</h1><div class="sub">What you already do, honestly rated</div></div></div>
+  <form class="list" style="padding:12px 14px;display:flex;gap:10px" onsubmit="return false">
+    <label class="sr" for="newentry">New behaviour</label>
+    <input class="input" id="newentry" placeholder="Add a behaviour, e.g. check phone on waking">
+    <button class="iconbtn acc" aria-label="Add behaviour"><svg class="i"><use href="#i-plus"/></svg></button>
+  </form>
+  <div class="list" id="scorelist"></div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="screen" id="settings" aria-labelledby="set-h">
+  <div class="head"><div><h1 id="set-h">Settings</h1></div></div>
+  <div class="map"><h2>Accent glaze</h2><p>Colours the week strip, Met rims, heat maps and main buttons.</p>
+    <div class="swatches" role="radiogroup" aria-label="Accent">
+      <label><input type="radio" name="acc" value="cobalt" checked><span style="--c:#2747A8"></span><span class="sr">Cobalt</span></label>
+      <label><input type="radio" name="acc" value="jade"><span style="--c:#1F7A64"></span><span class="sr">Jade</span></label>
+      <label><input type="radio" name="acc" value="amber"><span style="--c:#9A5714"></span><span class="sr">Amber</span></label>
+    </div></div>
+  <div class="list">
+    <div class="li"><div class="grow"><div class="t">OneDrive sync</div><div class="s">Signed in · synced 2 minutes ago</div></div><button class="ghost">Sync now</button></div>
+    <div class="li"><div class="grow"><div class="t">Groups</div><div class="s">Morning, Health, Money</div></div><button class="link">Edit</button></div>
+    <div class="li"><div class="grow"><div class="t">Archived habits</div><div class="s">2 habits, history kept</div></div><button class="link" data-go="archive">Open</button></div>
+  </div>
+</section>
+
+<!-- ================= ARCHIVE ================= -->
+<section class="screen" id="archive" aria-labelledby="arc-h">
+  <div class="head"><div><button class="back" data-go="settings"><svg class="i"><use href="#i-chevron-left"/></svg>Settings</button><h1 id="arc-h">Archived habits</h1><div class="sub">Hidden from Today. Their history stays in every heat map.</div></div></div>
+  <div class="list">
+    <div class="li" style="flex-wrap:wrap"><div class="tile" style="--c:var(--g-moss);--p:100%;width:40px;height:40px"><span class="glaze"></span></div>
+      <div class="grow"><div class="t">Journal</div><div class="s">Archived 14 June<br>Daily · 112 Check-ins</div></div>
+      <button class="ghost">Restore</button><button class="link danger" data-del>Delete</button>
+      <div class="confirm" style="width:100%"><span>Delete Journal and all 112 Check-ins everywhere? This can't be undone.</span><button class="ghost danger">Delete permanently</button><button class="link" data-cancel>Keep it</button></div></div>
+    <div class="li" style="flex-wrap:wrap"><div class="tile" style="--c:var(--g-teal);--p:100%;width:40px;height:40px"><span class="glaze"></span></div>
+      <div class="grow"><div class="t">Cold shower</div><div class="s">Archived 2 March<br>Daily · 40 Check-ins</div></div>
+      <button class="ghost">Restore</button><button class="link danger" data-del>Delete</button>
+      <div class="confirm" style="width:100%"><span>Delete Cold shower and all 40 Check-ins everywhere? This can't be undone.</span><button class="ghost danger">Delete permanently</button><button class="link" data-cancel>Keep it</button></div></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= SIDE: detail / editor ================= -->
+<aside class="side" id="side" aria-label="Habit">
+  <div id="detail">
+    <button class="back" data-close><svg class="i"><use href="#i-chevron-left"/></svg>Today</button>
+    <div class="dhead"><div class="tile" id="d-tile" style="--c:var(--g-slate);--p:62%"><span class="glaze"></span><svg class="i"><use href="#i-droplet"/></svg><svg class="i on" aria-hidden="true"><use href="#i-droplet"/></svg></div>
+      <div><h2 id="d-name">Drink water</h2><div class="dmeta" id="d-meta">Build · daily · Goal 2 L · Step 0.25 L</div></div></div>
+    <div class="cue" id="d-cue">After I pour my coffee, I will drink water.</div>
+    <p class="momentum"><b id="d-streak">23</b><span id="d-unit">days</span> in a row · best 58</p>
+    <div class="section"><h3>Last 26 weeks</h3><div class="wall" id="wall-habit" style="--c:var(--g-slate)"></div>
+      <div class="legend" style="--c:var(--g-slate)">0%<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>Goal</div></div>
+    <div class="section"><h3>Check-ins today</h3>
+      <div class="list">
+        <div class="li"><span class="when">07:40</span><div class="grow"><div class="t">0.5 L</div></div><button class="iconbtn" aria-label="Delete check-in 0.5 L at 07:40"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <div class="li"><span class="when">10:15</span><div class="grow"><div class="t">0.5 L</div></div><button class="iconbtn" aria-label="Delete check-in 0.5 L at 10:15"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <div class="li"><span class="when">13:02</span><div class="grow"><div class="t">0.25 L</div><div class="s">After the run</div></div><button class="iconbtn" aria-label="Delete check-in 0.25 L at 13:02"><svg class="i"><use href="#i-x"/></svg></button></div>
+      </div></div>
+    <div class="actions section"><button class="ghost" data-edit="water"><svg class="i"><use href="#i-pencil"/></svg>Edit</button><button class="ghost"><svg class="i"><use href="#i-archive"/></svg>Archive</button></div>
+  </div>
+
+  <form id="editor" hidden onsubmit="return false">
+    <button class="back" data-close type="button"><svg class="i"><use href="#i-chevron-left"/></svg>Cancel</button>
+    <div class="dhead" style="margin-bottom:22px"><span class="tile full" id="e-prev" style="--c:var(--g-slate);--p:60%"><span class="glaze"></span><svg class="i"><use href="#i-droplet"/></svg></span><h2 id="e-title">New habit</h2></div>
+    <label class="field"><span>Name</span><input class="input" id="e-name" placeholder="e.g. Drink water"></label>
+    <div class="field"><span>Direction</span>
+      <div class="seg"><label><input type="radio" name="dir" value="build" checked><span>Build</span></label><label><input type="radio" name="dir" value="break"><span>Break</span></label></div>
+      <small>Build: reach a Goal. Break: stay within a Limit. This can't be changed later.</small></div>
+    <div class="field"><span>Period</span>
+      <div class="seg"><label><input type="radio" name="per" value="day" checked><span>Daily</span></label><label><input type="radio" name="per" value="week"><span>Weekly</span></label><label><input type="radio" name="per" value="month"><span>Monthly</span></label></div>
+      <small>Any time within the Period counts. This can't be changed later.</small></div>
+    <div class="pair">
+      <label class="field"><span id="e-goal-l">Goal per day</span><input class="input" id="e-goal" inputmode="decimal" value="1"></label>
+      <label class="field"><span>Unit</span><input class="input" id="e-unit" value="time"></label>
+    </div>
+    <label class="field"><span>Step</span><input class="input" id="e-step" inputmode="decimal" value="1"><small>What one tap adds.</small></label>
+    <label class="field"><span>Habit Stack</span><input class="input" id="e-cue" placeholder="After I …"><small>The habit you already do, which this one follows.</small></label>
+    <div class="field" id="e-glaze"><span>Glaze</span>
+      <div class="swatches">
+        <label><input type="radio" name="glaze" value="slate" checked><span style="--c:var(--g-slate)"></span><span class="sr">Slate</span></label>
+        <label><input type="radio" name="glaze" value="jade"><span style="--c:var(--g-jade)"></span><span class="sr">Jade</span></label>
+        <label><input type="radio" name="glaze" value="moss"><span style="--c:var(--g-moss)"></span><span class="sr">Moss</span></label>
+        <label><input type="radio" name="glaze" value="ochre"><span style="--c:var(--g-ochre)"></span><span class="sr">Ochre</span></label>
+        <label><input type="radio" name="glaze" value="teal"><span style="--c:var(--g-teal)"></span><span class="sr">Teal</span></label>
+        <label><input type="radio" name="glaze" value="plum"><span style="--c:var(--g-plum)"></span><span class="sr">Plum</span></label>
+        
+        <label><input type="radio" name="glaze" value="graphite"><span style="--c:var(--g-graphite)"></span><span class="sr">Graphite</span></label>
+      </div><small id="e-glaze-note">Break habits always use the oxblood outline, so they never look like Build habits.</small></div>
+    <div class="field"><span>Icon</span>
+      <div class="swatches" style="--c:var(--bisque-sunk)">
+        <label><input type="radio" name="icon" checked><span class="iconbtn"><svg class="i"><use href="#i-droplet"/></svg></span><span class="sr">Droplet</span></label>
+        <label><input type="radio" name="icon"><span class="iconbtn"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="sr">Dumbbell</span></label>
+        <label><input type="radio" name="icon"><span class="iconbtn"><svg class="i"><use href="#i-book-open"/></svg></span><span class="sr">Book</span></label>
+        <label><input type="radio" name="icon"><span class="iconbtn"><svg class="i"><use href="#i-brain"/></svg></span><span class="sr">Mind</span></label>
+        <label><input type="radio" name="icon"><span class="iconbtn"><svg class="i"><use href="#i-coffee"/></svg></span><span class="sr">Coffee</span></label>
+        <label><input type="radio" name="icon"><span class="iconbtn"><svg class="i"><use href="#i-wallet"/></svg></span><span class="sr">Wallet</span></label>
+      </div></div>
+    <div class="field"><span>Show as</span>
+      <div class="styles" style="--c:var(--g-slate)">
+        <label><input type="radio" name="sty" checked><span><span class="tile" style="--p:60%"><span class="glaze"></span></span>Tile</span></label>
+        <label><input type="radio" name="sty"><span><span class="tile dish" style="--p:60%"></span>Ring</span></label>
+        <label><input type="radio" name="sty"><span><span class="chips" style="margin:9px 0"><i class="on"></i><i class="on"></i><i></i></span>Dots</span></label>
+        <label><input type="radio" name="sty"><span><span class="chips mini" style="margin:11px 0"><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span>Mini map</span></label>
+      </div></div>
+    <label class="field"><span>Group</span><select class="input"><option>Morning</option><option>Health</option><option>Money</option><option>No group</option></select></label>
+    <button class="primary" data-close>Save habit</button>
+  </form>
+</aside>
+</div>
+
+<!-- long-press sheet -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
+  <h2 id="sh-name">Drink water</h2><div class="sub" id="sh-sub">1.25 of 2 L today</div>
+  <div class="amount"><label class="sr" for="sh-amt">Amount</label><input id="sh-amt" inputmode="decimal" value="0.5"><span id="sh-unit">L</span></div>
+  <div class="quick" id="sh-quick"></div>
+  <label class="field"><span>Note</span><input class="input" id="sh-note" placeholder="Optional"></label>
+  <button class="primary" id="sh-add">Add</button>
+</div>
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-undo"><svg class="i" style="vertical-align:-4px"><use href="#i-undo-2"/></svg> Undo</button></div>
+
+<script src="prototype.js"></script>
+</body>
+</html>

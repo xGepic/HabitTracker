@@ -1,0 +1,292 @@
+# Habitan v1: Tickets
+
+Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.md). A ticket can start once every ticket in its "Blocked by" list is done.
+
+## Status
+
+| # | Ticket | Blocked by | Ready for agent | Done |
+|---|--------|------------|:---------------:|:----:|
+| 01 | Spike: OneDrive sign-in and app-folder read/write | None | [x] | [ ] |
+| 02 | Tracer bullet: daily Build Habit, tap to log, Progress on the main list | None | [x] | [ ] |
+| 03 | Weekly and monthly Periods | 02 | [x] | [ ] |
+| 04 | Long-press amount and note, undo, delete Check-in | 02 | [x] | [ ] |
+| 05 | Break Habits | 02 | [x] | [ ] |
+| 06 | Full Habit editor and display styles | 02 | [x] | [ ] |
+| 07 | Date stepping and backfill | 03, 04 | [x] | [ ] |
+| 08 | Habit detail screen with never-miss-twice Streak | 03, 05 | [x] | [ ] |
+| 09 | Per-Habit heat map and mini heat map display style | 06, 08 | [x] | [ ] |
+| 10 | Groups | 02 | [x] | [ ] |
+| 11 | Archive, restore, permanent delete | 08 | [x] | [ ] |
+| 12 | Overall heat maps (day, week, month) | 09, 11 | [x] | [ ] |
+| 13 | Scorecard | 05, 06 | [x] | [ ] |
+| 14 | Settings: accent colour | 02 | [x] | [ ] |
+| 15 | Sync engine with in-memory remote store | 04, 06 | [x] | [ ] |
+| 16 | OneDrive remote store and sync triggers | 01, 14, 15 | [x] | [ ] |
+
+Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
+
+---
+
+# 01: Spike: OneDrive sign-in and app-folder read/write
+
+**What to build:** A throwaway MAUI Blazor Hybrid app that proves the biggest technical risk: a Microsoft sign-in through MSAL, then a read and a write of a file in the app's own OneDrive folder (`Files.ReadWrite.AppFolder` scope) through Microsoft Graph, on both Android and Windows.
+
+**Blocked by:** None (can start immediately)
+
+**Status:** ready-for-agent
+
+- [ ] Sign-in works on a real Android phone and on Windows, and the token is reused on the next launch without signing in again
+- [ ] A file written from one device can be read from the other through the app folder
+- [ ] The Android WebView version is checked to be Chrome 111 or later (the design CSS needs `color-mix()` and `@property`)
+- [ ] Findings (app registration settings, redirect URIs, platform quirks) are written down for ticket 16
+
+---
+
+# 02: Tracer bullet: daily Build Habit, tap to log, Progress on the main list
+
+**What to build:** The first end-to-end slice. The user creates a daily Build Habit with a name and a Goal (amount plus free-text unit), sees it on the main list, taps it to add one Step as a Check-in, and watches the tile fill with Progress. Closing and reopening the app keeps everything.
+
+This ticket sets up the solution structure from the spec:
+- a Core domain library with no MAUI dependency, which exposes a facade of commands and queries and takes "today" from an injected clock
+- a SQLite local store that records every change as an operation
+- the Blazor UI shell, styled with the prototype's habitan.css and its self-hosted Figtree font
+- an xUnit test project that drives the Core facade with a fake clock
+
+**Blocked by:** None (can start immediately)
+
+**Status:** ready-for-agent
+
+- [ ] The user can create a daily Build Habit with a name, a Goal amount and a unit, and it appears on the main list
+- [ ] Tapping the Habit adds one Step (default 1) as a Check-in for today, and Progress against the Goal updates immediately
+- [ ] The current Period shows as Met once Progress reaches the Goal, and Progress can go past the Goal
+- [ ] A Check-in recorded at 00:30 counts for the new day
+- [ ] Data survives an app restart (SQLite)
+- [ ] Every change is also recorded as a sync operation
+- [ ] The UI reaches Core only through the facade
+- [ ] Core tests cover Progress, Met and the midnight boundary through the facade with a fake clock
+- [ ] The main list matches DESIGN.md and the prototype
+
+---
+
+# 03: Weekly and monthly Periods
+
+**What to build:** The user can choose a Period of day, week or month when creating a Habit. Weekly and monthly Habits show on the same main list as daily ones, with Progress for their current Period. "3 times a week" means any three days in the week, and a monthly Habit counts whenever it is done in the month.
+
+**Blocked by:** 02
+
+**Status:** ready-for-agent
+
+- [ ] The Period can be chosen at creation and cannot be changed afterwards
+- [ ] Weeks start on Monday and months are calendar months, in the device's local dates
+- [ ] Progress sums every Check-in in the current Period
+- [ ] Core tests cover the Monday week start, month edges (including February and 31-day months) and the Period before a given Period
+
+---
+
+# 04: Long-press amount and note, undo, delete Check-in
+
+**What to build:** A long-press on a Habit opens an amount field and an optional note, so the user can log 1 L when the Step is 0.25 L. Several Check-ins can be logged in one Period. The user can undo the most recent Check-in and delete any Check-in. Check-ins are never edited in place: a wrong amount is fixed by deleting the Check-in and adding a new one.
+
+**Blocked by:** 02
+
+**Status:** ready-for-agent
+
+- [ ] A long-press logs any amount greater than 0, with an optional note
+- [ ] Several Check-ins in one Period add up in Progress
+- [ ] Undo deletes the most recent Check-in
+- [ ] Any Check-in can be deleted, and the delete is stored as a tombstone (an operation) rather than removing it without trace
+- [ ] No way exists to edit a Check-in in place
+- [ ] Core tests cover several Check-ins per Period, undo and delete
+
+---
+
+# 05: Break Habits
+
+**What to build:** The user can create a Break Habit with a Limit (amount and unit, e.g. at most 0 cigarettes, at most 2 coffees) and log each time it happens. A Period is Met when it ends without going over the Limit, including when there are no Check-ins at all. In the current Period the Habit shows "on track" while within the Limit, and "over the Limit" as soon as Progress passes it. Break Habits always use the oxblood outline, so they never look like Build Habits.
+
+**Blocked by:** 02
+
+**Status:** ready-for-agent
+
+- [ ] The Direction (Build or Break) can be chosen at creation and cannot be changed afterwards
+- [ ] A Break Habit has a Limit instead of a Goal, and the UI shows how much is still allowed
+- [ ] An ended Period with no Check-ins is Met
+- [ ] The current Period is on track within the Limit and unmet once over it
+- [ ] Break Habits always render in oxblood, and no colour choice is offered for them
+- [ ] Core tests cover the Break Met rules, including the empty Period and the over-Limit current Period
+
+---
+
+# 06: Full Habit editor and display styles
+
+**What to build:** The Habit editor has every field from the spec, and existing Habits can be edited. Each Habit shows its Progress in its chosen display style. A changed Goal or Limit applies from the current Period onward, so earlier Periods are still judged by the Goal that was in force at the time.
+
+**Blocked by:** 02
+
+**Status:** ready-for-agent
+
+- [ ] The editor sets name, unit, Step, Habit Stack cue (free text), icon, glaze colour from the kiln set (Build only) and display style
+- [ ] The tile, ring and dots display styles all render Progress (the mini heat map style comes in ticket 09)
+- [ ] A Habit with a Goal of 1 shows as a simple checkbox
+- [ ] Name, colour, icon, display style, unit, Step, Habit Stack cue and Goal or Limit can be edited later; Period and Direction cannot
+- [ ] Changing the Goal or Limit adds a Goal/Limit version effective from the current Period; versions are only ever added
+- [ ] Core tests show old Periods keeping the old Goal and the current Period using the new one
+
+---
+
+# 07: Date stepping and backfill
+
+**What to build:** From the main list the user can step back to earlier days and see each Habit's Progress for the Period containing that day. They can add and delete Check-ins on that date to backfill days they forgot. Backfilling before a Habit's creation date moves its Start back.
+
+**Blocked by:** 03, 04
+
+**Status:** ready-for-agent
+
+- [ ] The main list can step to earlier days and back to today
+- [ ] Tap, long-press, undo and delete all work against the selected date
+- [ ] A Habit's Start is the earlier of its creation date and its earliest Check-in
+- [ ] Core tests cover backfilling before creation moving the Start back
+
+---
+
+# 08: Habit detail screen with never-miss-twice Streak
+
+**What to build:** Opening a Habit shows its detail screen with its Streak and its Check-ins. The Streak is counted in the Habit's own Periods and forgives a single miss: one unmet Period leaves it intact without adding to it, and two in a row reset it to zero. Single misses are never flagged or highlighted.
+
+**Blocked by:** 03, 05
+
+**Status:** ready-for-agent
+
+- [ ] The detail screen opens from the main list and shows the Streak and the list of Check-ins
+- [ ] A Met Period adds 1 and resets the miss count; a second unmet ended Period in a row resets the Streak to 0
+- [ ] The current Period counts only if Met and is never a miss
+- [ ] The Period containing the Start counts only if Met and is never a miss
+- [ ] Single misses are not flagged anywhere in the UI
+- [ ] Core tests cover one miss, two misses, the current Period and the Start Period, for daily, weekly and monthly Habits and for Build and Break
+
+---
+
+# 09: Per-Habit heat map and mini heat map display style
+
+**What to build:** The Habit detail screen shows a heat map with one cell per Period from the Start onward. Build cells are coloured by Progress against the Goal. Break cells show within the Limit or over it. The same cells, limited to the 12 most recent Periods, are available as the "mini heat map" display style on the main list.
+
+**Blocked by:** 06, 08
+
+**Status:** ready-for-agent
+
+- [ ] Build cell intensity is Progress divided by the Goal in force for that Period, capped at 1
+- [ ] Break cells show within the Limit or over it
+- [ ] The mini heat map can be chosen as a display style and shows the 12 most recent Periods
+- [ ] Core tests cover heat map intensities, including a Goal change part-way through history
+
+---
+
+# 10: Groups
+
+**What to build:** The user can create, rename, reorder and delete Groups (e.g. "Morning", "Health") and sort Habits into them. A Habit is in at most one Group or stays ungrouped. Habits can be reordered by hand within their Group. Deleting a Group makes its Habits ungrouped.
+
+**Blocked by:** 02
+
+**Status:** ready-for-agent
+
+- [ ] Groups can be created, renamed, reordered and deleted
+- [ ] A Habit's Group can be set or cleared in the Habit editor
+- [ ] Habits can be reordered within a Group, and the main list follows that order
+- [ ] Deleting a Group keeps its Habits, now ungrouped
+- [ ] Core tests cover the Group delete behaviour and ordering
+
+---
+
+# 11: Archive, restore, permanent delete
+
+**What to build:** The user can archive a Habit they've stopped. It leaves the main list, and its history stays unchanged. An archive view lists the Archived Habits, and each one can be restored with its history intact or permanently deleted after a confirmation.
+
+**Blocked by:** 08
+
+**Status:** ready-for-agent
+
+- [ ] Archiving removes the Habit from the main list and records the archive date
+- [ ] The archive view lists Archived Habits and opens their detail screen
+- [ ] Restoring returns the Habit to the main list with all its history
+- [ ] Permanent delete asks for confirmation and removes the Habit and its data
+- [ ] An Archived Habit's Streak is walked only up to its archive date
+- [ ] Core tests cover archive, restore, permanent delete and the archived Streak
+
+---
+
+# 12: Overall heat maps (day, week, month)
+
+**What to build:** An overall heat maps screen with three maps: daily Habits (one cell per day), weekly Habits (one cell per week) and monthly Habits (one cell per month). Each cell is coloured by the share of eligible Habits with that Period that were Met.
+
+**Blocked by:** 09, 11
+
+**Status:** ready-for-agent
+
+- [ ] A Habit is eligible for a Period if its Start is on or before the end of that Period and it was not archived before the Period began
+- [ ] Archived Habits still count for Periods before they were archived, and not after
+- [ ] Permanently deleted Habits are excluded from every heat map
+- [ ] In the current Period, Break Habits that are on track count as Met
+- [ ] A Period with no eligible Habits is shown empty, not as 0%
+- [ ] Core tests cover eligibility, archiving and deleting, the current-Period Break rule and the empty cell
+
+---
+
+# 13: Scorecard
+
+**What to build:** A Scorecard screen where the user lists existing behaviours and rates each one positive, negative or neutral. Entries can be edited, reordered and deleted. One tap turns an entry into a Habit: positive and neutral entries become Build Habits and negative entries become Break Habits. The entry's text becomes the Habit's name, and the Habit editor opens to finish it. The Scorecard entry stays.
+
+**Blocked by:** 05, 06
+
+**Status:** ready-for-agent
+
+- [ ] Entries can be added, rated, edited, reordered and deleted
+- [ ] Converting opens the Habit editor with the name and Direction filled in
+- [ ] The Scorecard entry remains after conversion
+- [ ] Core tests cover conversion for each rating
+
+---
+
+# 14: Settings: accent colour
+
+**What to build:** A settings screen where the user picks the accent colour, Cobalt (default), Jade or Amber, and the whole app restyles to it. The screen is also where Microsoft sign-in goes in ticket 16.
+
+**Blocked by:** 02
+
+**Status:** ready-for-agent
+
+- [ ] Settings shows the three accent colours, with Cobalt selected by default
+- [ ] Choosing a colour applies it across the app immediately and keeps it after a restart
+- [ ] The choice is recorded as a sync operation
+
+---
+
+# 15: Sync engine with in-memory remote store
+
+**What to build:** The sync engine that merges a device's local operations with every other device's operations (ADR 0002). It is pure merge logic behind a remote-store interface. An in-memory remote store lets two simulated devices make changes offline, sync, and end up identical, with no conflict prompt ever needed.
+
+**Blocked by:** 04, 06
+
+**Status:** ready-for-agent
+
+- [ ] Check-ins merge by union of additions minus union of deletions, so a delete always wins
+- [ ] Goal/Limit versions merge by union
+- [ ] Habits, Groups, Scorecard entries and settings merge by last write wins on a per-entity timestamp, with deletes for permanent removal
+- [ ] Each device writes only its own operations and reads everyone else's
+- [ ] Running the same sync twice changes nothing
+- [ ] Sync-engine tests with two simulated devices cover: concurrent Check-in additions (both kept), a delete on one device winning over the other, last-write-wins Habit edits, union of Goal versions, and idempotent sync
+
+---
+
+# 16: OneDrive remote store and sync triggers
+
+**What to build:** Real sync between the user's phone and PC through their own OneDrive. The user signs in to their Microsoft account once per device from settings. After that, the app syncs when it opens, a few seconds after each change, and on pull-to-refresh. It works fully offline and sends queued changes once it's back online. The user never sees a conflict prompt.
+
+**Blocked by:** 01, 14, 15
+
+**Status:** ready-for-agent
+
+- [ ] The OneDrive remote store implements the remote-store interface using Microsoft Graph and the app folder, and each device writes only its own operations file
+- [ ] Sign-in through MSAL works from settings on Android and Windows, once per device
+- [ ] Sync runs on app open, debounced after changes, and on pull-to-refresh
+- [ ] Changes made offline are queued and sent when back online
+- [ ] Checked by hand on a real Android phone and a Windows PC: Check-ins made offline on both are kept, a delete on one stays deleted, and Habit edits end up identical
