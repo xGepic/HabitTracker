@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @using System.Globalization
 @inject Tracker Tracker
 
@@ -8,7 +8,7 @@
         <div class="head">
             <div>
                 <h1 id="today-h">@today.ToString("dddd", En)</h1>
-                <div class="sub">@today.ToString("d MMMM", En) · @rows.Count(OnTrack) of @rows.Count on track</div>
+                <div class="sub">@today.ToString("d MMMM", En) · @rows.Count(r => r.OnTrack) of @rows.Count on track</div>
             </div>
             <div class="btnrow">
                 <button class="iconbtn acc" aria-label="New habit" @onclick="OpenEditor"><svg class="i"><use href="#i-plus" /></svg></button>
@@ -111,7 +111,8 @@
         <div class="section">
             <h3>Check-ins @PeriodWord[d.Habit.Period]</h3>
             <div class="list">
-                @foreach (var c in Tracker.CheckIns(d.Id, today))
+                @{ var checkIns = Tracker.CheckIns(d.Id, today); }
+                @foreach (var c in checkIns)
                 {
                     <div class="li" @key="c.Id">
                         <span class="when">@(d.Habit.Period == Period.Day ? c.RecordedAt.ToString("HH:mm") : c.Date.ToString("ddd d", En))</span>
@@ -119,7 +120,7 @@
                         <button class="iconbtn" aria-label="Delete check-in @Num(c.Amount) @d.Unit at @c.RecordedAt.ToString("HH:mm")" @onclick="() => Delete(c.Id)"><svg class="i"><use href="#i-x" /></svg></button>
                     </div>
                 }
-                @if (Tracker.CheckIns(d.Id, today).Count == 0)
+                @if (checkIns.Count == 0)
                 {
                     <div class="li"><span class="s">No Check-ins yet.</span></div>
                 }
@@ -172,7 +173,7 @@
 
     void Refresh()
     {
-        today = DateOnly.FromDateTime(DateTime.Now);
+        today = Tracker.Today;
         rows = Tracker.MainList().ToList();
     }
 
@@ -331,8 +332,6 @@
     }
 
     // ---- presentation ----
-    static bool OnTrack(HabitProgress h) => h.IsBreak ? h.State != PeriodState.Unmet : h.State == PeriodState.Met;
-
     static decimal? ParseAmount(string? s) =>
         decimal.TryParse(s?.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : null;
 

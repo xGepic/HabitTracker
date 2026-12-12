@@ -7,10 +7,10 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | # | Ticket | Blocked by | Ready for agent | Done |
 |---|--------|------------|:---------------:|:----:|
 | 01 | Spike: OneDrive sign-in and app-folder read/write | None | [x] | [ ] |
-| 02 | Tracer bullet: daily Build Habit, tap to log, Progress on the main list | None | [x] | [ ] |
-| 03 | Weekly and monthly Periods | 02 | [x] | [ ] |
-| 04 | Long-press amount and note, undo, delete Check-in | 02 | [x] | [ ] |
-| 05 | Break Habits | 02 | [x] | [ ] |
+| 02 | Tracer bullet: daily Build Habit, tap to log, Progress on the main list | None | [x] | [x] |
+| 03 | Weekly and monthly Periods | 02 | [x] | [x] |
+| 04 | Long-press amount and note, undo, delete Check-in | 02 | [x] | [x] |
+| 05 | Break Habits | 02 | [x] | [x] |
 | 06 | Full Habit editor and display styles | 02 | [x] | [ ] |
 | 07 | Date stepping and backfill | 03, 04 | [x] | [ ] |
 | 08 | Habit detail screen with never-miss-twice Streak | 03, 05 | [x] | [ ] |
@@ -33,7 +33,7 @@ Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, 
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** in progress. The spike app is built (`spikes/OneDriveSpike`); it still needs an Entra client ID and a run on real devices. Steps and findings so far: [spike-01-onedrive.md](spike-01-onedrive.md).
 
 - [ ] Sign-in works on a real Android phone and on Windows, and the token is reused on the next launch without signing in again
 - [ ] A file written from one device can be read from the other through the app folder
@@ -54,17 +54,17 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The user can create a daily Build Habit with a name, a Goal amount and a unit, and it appears on the main list
-- [ ] Tapping the Habit adds one Step (default 1) as a Check-in for today, and Progress against the Goal updates immediately
-- [ ] The current Period shows as Met once Progress reaches the Goal, and Progress can go past the Goal
-- [ ] A Check-in recorded at 00:30 counts for the new day
-- [ ] Data survives an app restart (SQLite)
-- [ ] Every change is also recorded as a sync operation
-- [ ] The UI reaches Core only through the facade
-- [ ] Core tests cover Progress, Met and the midnight boundary through the facade with a fake clock
-- [ ] The main list matches DESIGN.md and the prototype
+- [x] The user can create a daily Build Habit with a name, a Goal amount and a unit, and it appears on the main list
+- [x] Tapping the Habit adds one Step (default 1) as a Check-in for today, and Progress against the Goal updates immediately
+- [x] The current Period shows as Met once Progress reaches the Goal, and Progress can go past the Goal
+- [x] A Check-in recorded at 00:30 counts for the new day
+- [x] Data survives an app restart (SQLite)
+- [x] Every change is also recorded as a sync operation
+- [x] The UI reaches Core only through the facade
+- [x] Core tests cover Progress, Met and the midnight boundary through the facade with a fake clock
+- [x] The main list matches DESIGN.md and the prototype
 
 ---
 
@@ -74,12 +74,12 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Period can be chosen at creation and cannot be changed afterwards
-- [ ] Weeks start on Monday and months are calendar months, in the device's local dates
-- [ ] Progress sums every Check-in in the current Period
-- [ ] Core tests cover the Monday week start, month edges (including February and 31-day months) and the Period before a given Period
+- [x] The Period can be chosen at creation and cannot be changed afterwards
+- [x] Weeks start on Monday and months are calendar months, in the device's local dates
+- [x] Progress sums every Check-in in the current Period
+- [x] Core tests cover the Monday week start, month edges (including February and 31-day months) and the Period before a given Period
 
 ---
 
@@ -89,14 +89,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A long-press logs any amount greater than 0, with an optional note
-- [ ] Several Check-ins in one Period add up in Progress
-- [ ] Undo deletes the most recent Check-in
-- [ ] Any Check-in can be deleted, and the delete is stored as a tombstone (an operation) rather than removing it without trace
-- [ ] No way exists to edit a Check-in in place
-- [ ] Core tests cover several Check-ins per Period, undo and delete
+- [x] A long-press logs any amount greater than 0, with an optional note
+- [x] Several Check-ins in one Period add up in Progress
+- [x] Undo deletes the most recent Check-in
+- [x] Any Check-in can be deleted, and the delete is stored as a tombstone (an operation) rather than removing it without trace
+- [x] No way exists to edit a Check-in in place
+- [x] Core tests cover several Check-ins per Period, undo and delete
 
 ---
 
@@ -106,14 +106,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Direction (Build or Break) can be chosen at creation and cannot be changed afterwards
-- [ ] A Break Habit has a Limit instead of a Goal, and the UI shows how much is still allowed
-- [ ] An ended Period with no Check-ins is Met
-- [ ] The current Period is on track within the Limit and unmet once over it
-- [ ] Break Habits always render in oxblood, and no colour choice is offered for them
-- [ ] Core tests cover the Break Met rules, including the empty Period and the over-Limit current Period
+- [x] The Direction (Build or Break) can be chosen at creation and cannot be changed afterwards
+- [x] A Break Habit has a Limit instead of a Goal, and the UI shows how much is still allowed
+- [x] An ended Period with no Check-ins is Met
+- [x] The current Period is on track within the Limit and unmet once over it
+- [x] Break Habits always render in oxblood, and no colour choice is offered for them
+- [x] Core tests cover the Break Met rules, including the empty Period and the over-Limit current Period
 
 ---
 

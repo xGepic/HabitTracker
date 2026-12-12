@@ -91,6 +91,7 @@ public sealed class OneDrive
         {
             var id = item.GetProperty("id").GetString();
             var body = await http.SendAsync(await Request(HttpMethod.Get, $"https://graph.microsoft.com/v1.0/me/drive/items/{id}/content"));
+            body.EnsureSuccessStatusCode();
             lines.Add($"{item.GetProperty("name").GetString()}: {await body.Content.ReadAsStringAsync()}");
         }
         return lines;

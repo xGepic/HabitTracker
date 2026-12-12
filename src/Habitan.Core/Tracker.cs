@@ -17,7 +17,8 @@ public sealed class Tracker
         foreach (var op in log.Load()) Apply(op);
     }
 
-    DateOnly Today => DateOnly.FromDateTime(clock.Now);
+    /// <summary>The local date from the injected clock; the UI uses this, never the system clock.</summary>
+    public DateOnly Today => DateOnly.FromDateTime(clock.Now);
 
     public Guid CreateHabit(NewHabit h)
     {
@@ -74,7 +75,9 @@ public sealed class Tracker
     HabitProgress Progress(Habit h, DateOnly day)
     {
         var (start, end) = (Periods.Start(h.Period, day), Periods.End(h.Period, day));
-        var amount = goals.Last(g => g.HabitId == h.Id).Amount;
+        // The version in force: the latest one starting on or before this Period, else the earliest (backfill before creation).
+        var versions = goals.Where(g => g.HabitId == h.Id).OrderBy(g => g.From).ToList();
+        var amount = (versions.LastOrDefault(g => g.From <= start) ?? versions[0]).Amount;
         var progress = InPeriod(h.Id, start, end).Sum(c => c.Amount);
         var ended = end < Today;
         var state = h.Direction == Direction.Build

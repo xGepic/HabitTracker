@@ -28,6 +28,8 @@ public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress
     public string Name => Habit.Name;
     public string Unit => Habit.Unit;
     public bool IsBreak => Habit.Direction == Direction.Break;
+    /// <summary>Met, or for a Break Habit not yet over its Limit.</summary>
+    public bool OnTrack => IsBreak ? State != PeriodState.Unmet : State == PeriodState.Met;
     /// <summary>For a Break Habit: how much is still allowed this Period.</summary>
     public decimal Remaining => Math.Max(0, Amount - Progress);
 }
