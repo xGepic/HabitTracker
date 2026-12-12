@@ -87,6 +87,17 @@ public class GroupTests
     }
 
     [Fact]
+    public void A_deleted_group_stays_deleted_even_if_a_rename_arrives_later()
+    {
+        var morning = tracker.CreateGroup("Morning");
+        var rename = new GroupUpserted(clock.Now, new Group(morning, "Mornings", 0)); // e.g. from another device, synced late
+        tracker.DeleteGroup(morning);
+        log.Append(rename);
+
+        Assert.Empty(new Tracker(clock, log).Groups());
+    }
+
+    [Fact]
     public void A_habit_cannot_join_a_group_that_does_not_exist() =>
         Assert.Throws<ArgumentException>(() => Habit("Water", Guid.NewGuid()));
 }

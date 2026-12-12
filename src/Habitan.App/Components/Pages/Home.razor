@@ -52,11 +52,12 @@
                             @if (h.Habit.Style == DisplayStyle.MiniMap)
                             {
                                 var mini = Tracker.MiniHeatMap(h.Id);
-                                <div class="chips mini @(h.IsBreak ? "brk" : "")" aria-hidden="true">
+                                <div class="chips mini" aria-hidden="true">
                                     @for (var i = mini.Count; i < 12; i++) { <i class="none"></i> }
                                     @foreach (var c in mini)
                                     {
-                                        <i class="@(c.State == PeriodState.Met || (c.Current && c.State == PeriodState.OnTrack) ? "on" : "")" style="@(c.Current ? "outline:1.5px solid var(--ink);outline-offset:1px" : null)"></i>
+                                        var level = Ui.Level(c.Intensity);
+                                        <i class="cell @(c.Over ? "brk-over" : "") @(c.Current ? "now" : "")" data-l="@(level > 0 && !c.Over ? level : null)"></i>
                                     }
                                 </div>
                             }
@@ -299,10 +300,10 @@
     void Tap(HabitProgress h)
     {
         if (held) { held = false; return; }
-        if (Ui.IsCheckbox(h) && h.State == PeriodState.Met)
+        if (Ui.IsCheckbox(h) && h.State == PeriodState.Met && Tracker.CheckIns(h.Id, Day).LastOrDefault(c => c.Date == Day) is { } done)
         {
-            // A checkbox unchecks: remove the Period's latest Check-in.
-            Tracker.DeleteCheckIn(Tracker.CheckIns(h.Id, Day)[^1].Id);
+            // A checkbox unchecks, but only a Check-in on the selected day; another day's stays.
+            Tracker.DeleteCheckIn(done.Id);
             firing.Clear();
             Refresh();
             return;

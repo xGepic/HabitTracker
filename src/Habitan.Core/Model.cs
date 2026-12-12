@@ -9,7 +9,6 @@ public enum Direction { Build, Break }
 
 public enum Period { Day, Week, Month }
 
-/// <summary>Build: InProgress until Met, Unmet once ended short. Break: OnTrack while within the Limit, Met once ended within it, Unmet as soon as it goes over.</summary>
 /// <summary>How a Habit shows its Progress on the main list.</summary>
 public enum DisplayStyle { Tile, Ring, Dots, MiniMap }
 
@@ -20,6 +19,7 @@ public static class Glazes
     public static readonly IReadOnlyList<string> Kiln = ["slate", "jade", "moss", "ochre", "teal", "plum", "graphite"];
 }
 
+/// <summary>Build: InProgress until Met, Unmet once ended short. Break: OnTrack while within the Limit, Met once ended within it, Unmet as soon as it goes over.</summary>
 public enum PeriodState { InProgress, OnTrack, Met, Unmet }
 
 public sealed record Habit(Guid Id, string Name, Direction Direction, Period Period, string Unit, decimal Step, DateOnly Created,

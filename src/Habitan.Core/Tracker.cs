@@ -7,6 +7,7 @@ public sealed class Tracker
     readonly IOpLog log;
     readonly Dictionary<Guid, Habit> habits = [];
     readonly Dictionary<Guid, Group> groups = [];
+    readonly HashSet<Guid> deletedGroups = [];
     readonly List<GoalVersion> goals = [];
     readonly List<CheckIn> checkIns = []; // in recording order, so ties on RecordedAt go to the later one
     readonly HashSet<Guid> live = [], deleted = [];
@@ -229,8 +230,8 @@ public sealed class Tracker
         switch (op)
         {
             case HabitUpserted u: habits[u.Habit.Id] = u.Habit; break;
-            case GroupUpserted g: groups[g.Group.Id] = g.Group; break;
-            case GroupDeleted g: groups.Remove(g.GroupId); break;
+            case GroupUpserted g when !deletedGroups.Contains(g.Group.Id): groups[g.Group.Id] = g.Group; break;
+            case GroupDeleted g: deletedGroups.Add(g.GroupId); groups.Remove(g.GroupId); break; // a tombstone: later upserts can't revive it
             case GoalVersionAdded g: goals.Add(g.Version); break;
             case CheckInAdded c when !deleted.Contains(c.CheckIn.Id) && live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d:

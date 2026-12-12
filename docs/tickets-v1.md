@@ -11,11 +11,11 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 03 | Weekly and monthly Periods | 02 | [x] | [x] |
 | 04 | Long-press amount and note, undo, delete Check-in | 02 | [x] | [x] |
 | 05 | Break Habits | 02 | [x] | [x] |
-| 06 | Full Habit editor and display styles | 02 | [x] | [ ] |
-| 07 | Date stepping and backfill | 03, 04 | [x] | [ ] |
-| 08 | Habit detail screen with never-miss-twice Streak | 03, 05 | [x] | [ ] |
-| 09 | Per-Habit heat map and mini heat map display style | 06, 08 | [x] | [ ] |
-| 10 | Groups | 02 | [x] | [ ] |
+| 06 | Full Habit editor and display styles | 02 | [x] | [x] |
+| 07 | Date stepping and backfill | 03, 04 | [x] | [x] |
+| 08 | Habit detail screen with never-miss-twice Streak | 03, 05 | [x] | [x] |
+| 09 | Per-Habit heat map and mini heat map display style | 06, 08 | [x] | [x] |
+| 10 | Groups | 02 | [x] | [x] |
 | 11 | Archive, restore, permanent delete | 08 | [x] | [ ] |
 | 12 | Overall heat maps (day, week, month) | 09, 11 | [x] | [ ] |
 | 13 | Scorecard | 05, 06 | [x] | [ ] |
@@ -123,14 +123,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The editor sets name, unit, Step, Habit Stack cue (free text), icon, glaze colour from the kiln set (Build only) and display style
-- [ ] The tile, ring and dots display styles all render Progress (the mini heat map style comes in ticket 09)
-- [ ] A Habit with a Goal of 1 shows as a simple checkbox
-- [ ] Name, colour, icon, display style, unit, Step, Habit Stack cue and Goal or Limit can be edited later; Period and Direction cannot
-- [ ] Changing the Goal or Limit adds a Goal/Limit version effective from the current Period; versions are only ever added
-- [ ] Core tests show old Periods keeping the old Goal and the current Period using the new one
+- [x] The editor sets name, unit, Step, Habit Stack cue (free text), icon, glaze colour from the kiln set (Build only) and display style
+- [x] The tile, ring and dots display styles all render Progress (the mini heat map style comes in ticket 09)
+- [x] A Habit with a Goal of 1 shows as a simple checkbox
+- [x] Name, colour, icon, display style, unit, Step, Habit Stack cue and Goal or Limit can be edited later; Period and Direction cannot
+- [x] Changing the Goal or Limit adds a Goal/Limit version effective from the current Period; versions are only ever added
+- [x] Core tests show old Periods keeping the old Goal and the current Period using the new one
 
 ---
 
@@ -140,12 +140,12 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The main list can step to earlier days and back to today
-- [ ] Tap, long-press, undo and delete all work against the selected date
-- [ ] A Habit's Start is the earlier of its creation date and its earliest Check-in
-- [ ] Core tests cover backfilling before creation moving the Start back
+- [x] The main list can step to earlier days and back to today
+- [x] Tap, long-press, undo and delete all work against the selected date
+- [x] A Habit's Start is the earlier of its creation date and its earliest Check-in
+- [x] Core tests cover backfilling before creation moving the Start back
 
 ---
 
@@ -155,14 +155,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 03, 05
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The detail screen opens from the main list and shows the Streak and the list of Check-ins
-- [ ] A Met Period adds 1 and resets the miss count; a second unmet ended Period in a row resets the Streak to 0
-- [ ] The current Period counts only if Met and is never a miss
-- [ ] The Period containing the Start counts only if Met and is never a miss
-- [ ] Single misses are not flagged anywhere in the UI
-- [ ] Core tests cover one miss, two misses, the current Period and the Start Period, for daily, weekly and monthly Habits and for Build and Break
+- [x] The detail screen opens from the main list and shows the Streak and the list of Check-ins
+- [x] A Met Period adds 1 and resets the miss count; a second unmet ended Period in a row resets the Streak to 0
+- [x] The current Period counts only if Met and is never a miss
+- [x] The Period containing the Start counts only if Met and is never a miss
+- [x] Single misses are not flagged anywhere in the UI
+- [x] Core tests cover one miss, two misses, the current Period and the Start Period, for daily, weekly and monthly Habits and for Build and Break
 
 ---
 
@@ -172,12 +172,12 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 06, 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Build cell intensity is Progress divided by the Goal in force for that Period, capped at 1
-- [ ] Break cells show within the Limit or over it
-- [ ] The mini heat map can be chosen as a display style and shows the 12 most recent Periods
-- [ ] Core tests cover heat map intensities, including a Goal change part-way through history
+- [x] Build cell intensity is Progress divided by the Goal in force for that Period, capped at 1
+- [x] Break cells show within the Limit or over it
+- [x] The mini heat map can be chosen as a display style and shows the 12 most recent Periods
+- [x] Core tests cover heat map intensities, including a Goal change part-way through history
 
 ---
 
@@ -187,13 +187,13 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Groups can be created, renamed, reordered and deleted
-- [ ] A Habit's Group can be set or cleared in the Habit editor
-- [ ] Habits can be reordered within a Group, and the main list follows that order
-- [ ] Deleting a Group keeps its Habits, now ungrouped
-- [ ] Core tests cover the Group delete behaviour and ordering
+- [x] Groups can be created, renamed, reordered and deleted
+- [x] A Habit's Group can be set or cleared in the Habit editor
+- [x] Habits can be reordered within a Group, and the main list follows that order
+- [x] Deleting a Group keeps its Habits, now ungrouped
+- [x] Core tests cover the Group delete behaviour and ordering
 
 ---
 

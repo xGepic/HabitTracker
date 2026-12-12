@@ -59,6 +59,29 @@ public class StreakTests
         On(2027, 1, 4); Assert.Equal(0, tracker.Streak(gym));       // and again: reset
     }
 
+    static DateOnly Dec2() => new(2026, 12, 2);
+
+    [Theory]
+    [InlineData(Period.Week)]
+    [InlineData(Period.Month)]
+    public void The_current_week_or_month_is_never_a_miss(Period period)
+    {
+        var id = tracker.CreateHabit(new NewHabit("x", 1, "time", Period: period));
+        tracker.LogCheckIn(id);
+        clock.Now = Periods.Next(period, Periods.Next(period, Dec2())).ToDateTime(new TimeOnly(9, 0)); // two Periods on: one ended miss, one open
+        Assert.Equal(1, tracker.Streak(id));
+    }
+
+    [Fact]
+    public void An_unmet_start_month_is_not_a_miss()
+    {
+        On(2026, 1, 30);
+        var id = tracker.CreateHabit(new NewHabit("Review finances", 1, "time", Period: Period.Month));
+        On(2026, 2, 10); tracker.LogCheckIn(id);       // January unmet (Start), February Met
+        On(2026, 4, 1);                                // March missed once
+        Assert.Equal(1, tracker.Streak(id));
+    }
+
     [Fact]
     public void Monthly_streaks_count_months()
     {
