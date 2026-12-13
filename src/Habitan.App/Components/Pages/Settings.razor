@@ -2,7 +2,6 @@
 @inherits SyncedPage
 @inject OneDriveAccount Account
 @inject Tracker Tracker
-@inject IJSRuntime JS
 @inject NavigationManager Nav
 
 <main class="main">
@@ -66,17 +65,10 @@
     static (Accent, string, string)[] Swatches =>
         [(Accent.Cobalt, "#2747A8", T("Cobalt")), (Accent.Jade, "#1F7A64", T("Jade")), (Accent.Amber, "#9A5714", T("Amber"))];
 
-    async Task PickAccent(Accent accent)
-    {
-        Tracker.SetAccent(accent);
-        await Ui.ApplyLook(JS, Tracker);
-    }
+    // MainLayout applies the look and language on every change.
+    void PickAccent(Accent accent) => Tracker.SetAccent(accent);
 
-    async Task PickTheme(Theme theme)
-    {
-        Tracker.SetTheme(theme);
-        await Ui.ApplyLook(JS, Tracker);
-    }
+    void PickTheme(Theme theme) => Tracker.SetTheme(theme);
 
     bool busy;
     string? error;
@@ -100,7 +92,7 @@
         SyncState.Syncing => T("Syncing…"),
         SyncState.Offline => T("Offline. Changes are kept and sent when you're back online."),
         SyncState.Failed => T("Sync failed: {0}", Sync.Error),
-        _ when Sync.LastSynced is { } at => T("Last synced {0}", at.Date == DateTime.Today ? at.ToString("HH:mm") : at.ToString(T("d MMM"), Ui.Culture) + " " + at.ToString("HH:mm")),
+        _ when Sync.LastSynced is { } at => T("Last synced {0}", DateOnly.FromDateTime(at) == Tracker.Today ? at.ToString("HH:mm") : at.ToString(T("d MMM"), Ui.Culture) + " " + at.ToString("HH:mm")),
         _ => T("Not synced yet"),
     };
 
@@ -134,10 +126,5 @@
         finally { busy = false; }
     }
 
-    async Task PickLanguage(Language language)
-    {
-        Tracker.SetLanguage(language);
-        Ui.SetLanguage(language);
-        await Ui.ApplyLook(JS, Tracker);
-    }
+    void PickLanguage(Language language) => Tracker.SetLanguage(language);
 }

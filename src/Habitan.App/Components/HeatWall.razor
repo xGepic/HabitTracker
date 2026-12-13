@@ -46,8 +46,8 @@
     {
         var (first, count) = Period switch
         {
-            Period.Day => (Periods.Start(Period.Week, Today).AddDays(-7 * 25), 26 * 7),
-            Period.Week => (Periods.Start(Period.Week, Today).AddDays(-7 * 51), 52),
+            Period.Day => (Periods.WeeksBack(Today, 25), 26 * 7),
+            Period.Week => (Periods.WeeksBack(Today, 51), 52),
             _ => (new DateOnly(Today.Year, 1, 1), 12),
         };
         for (var (p, i) = (first, 0); i < count; p = Periods.Next(Period, p), i++) yield return p;

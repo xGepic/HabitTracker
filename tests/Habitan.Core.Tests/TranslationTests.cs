@@ -21,7 +21,8 @@ public partial class TranslationTests
         Directory.EnumerateFiles(Path.Combine(Root, "src", "Habitan.App", "Components"), "*.*", SearchOption.AllDirectories)
             .Where(f => f.EndsWith(".razor") || f.EndsWith(".cs"))
             .SelectMany(f => UiText().Matches(File.ReadAllText(f)))
-            .Concat(CoreMessage().Matches(File.ReadAllText(Path.Combine(Root, "src", "Habitan.Core", "Tracker.cs"))))
+            .Concat(Directory.EnumerateFiles(Path.Combine(Root, "src", "Habitan.Core"), "*.cs")
+                .SelectMany(f => CoreMessage().Matches(File.ReadAllText(f))))
             .Select(m => Regex.Unescape(m.Groups[1].Value))
             .Distinct();
 

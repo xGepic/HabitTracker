@@ -1,0 +1,72 @@
+namespace Habitan.Core;
+
+/// <summary>
+/// One Habit's record over time: each Period judged against the Goal or Limit in force then, its Streak and its heat map.
+/// Pure: built from the Habit's own Goal versions and Check-ins, so it knows nothing about the log or other Habits.
+/// </summary>
+sealed class HabitHistory
+{
+    readonly List<GoalVersion> versions;
+    readonly Dictionary<DateOnly, decimal> sums;
+    readonly DateOnly today;
+
+    public HabitHistory(Habit habit, IEnumerable<GoalVersion> goals, IEnumerable<CheckIn> checkIns, DateOnly today)
+    {
+        var ins = checkIns.ToList();
+        (Habit, this.today) = (habit, today);
+        versions = goals.OrderBy(g => g.From).ToList();
+        sums = ins.GroupBy(c => Periods.Start(habit.Period, c.Date)).ToDictionary(g => g.Key, g => g.Sum(c => c.Amount));
+        Start = ins.Select(c => c.Date).Append(habit.Created).Min();
+    }
+
+    public Habit Habit { get; }
+
+    /// <summary>The first day of the history: the creation date or the earliest Check-in, whichever is earlier.</summary>
+    public DateOnly Start { get; }
+
+    /// <summary>The Period starting on <paramref name="start"/>, with its Progress and state.</summary>
+    public HabitProgress Judge(DateOnly start)
+    {
+        var end = Periods.End(Habit.Period, start);
+        var progress = sums.GetValueOrDefault(start);
+        // The version in force: the latest one starting on or before this Period, else the earliest (backfill before creation).
+        var amount = (versions.LastOrDefault(g => g.From <= start) ?? versions[0]).Amount;
+        var ended = end < today;
+        var state = Habit.Direction == Direction.Build
+            ? progress >= amount ? PeriodState.Met : ended ? PeriodState.Unmet : PeriodState.InProgress
+            : progress > amount ? PeriodState.Unmet : ended ? PeriodState.Met : PeriodState.OnTrack;
+        return new HabitProgress(Habit, amount, progress, state, start, end);
+    }
+
+    /// <summary>Every Period from the one containing the Start to the current one (or the archive date's), oldest first.</summary>
+    public List<HabitProgress> All()
+    {
+        var last = Habit.Archived is { } a && a < today ? a : today;
+        var list = new List<HabitProgress>();
+        for (var p = Periods.Start(Habit.Period, Start); p <= last; p = Periods.Next(Habit.Period, p)) list.Add(Judge(p));
+        return list;
+    }
+
+    /// <inheritdoc cref="Tracker.Streak"/>
+    public int Streak()
+    {
+        var history = All();
+        int streak = 0, misses = 0;
+        for (var i = 0; i < history.Count; i++)
+        {
+            var state = history[i].State;
+            if (state == PeriodState.Met) (streak, misses) = (streak + 1, 0);
+            else if (state == PeriodState.Unmet && i > 0 && i < history.Count - 1 && ++misses >= 2) streak = 0;
+        }
+        return streak;
+    }
+
+    /// <summary>One cell per Period from the Start to the current Period.</summary>
+    public IReadOnlyList<HeatCell> HeatMap()
+    {
+        var current = Periods.Start(Habit.Period, today);
+        return All().Select(p => new HeatCell(p.PeriodStart,
+            p.IsBreak ? (p.Progress > p.Amount ? 0 : 1) : Math.Min(p.Progress / p.Amount, 1),
+            p.IsBreak && p.Progress > p.Amount, p.PeriodStart == current, p.State)).ToList();
+    }
+}

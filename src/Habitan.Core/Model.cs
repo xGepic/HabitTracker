@@ -63,6 +63,8 @@ public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress
     public string Name => Habit.Name;
     public string Unit => Habit.Unit;
     public bool IsBreak => Habit.Direction == Direction.Break;
+    /// <summary>A Build Habit with a Goal of 1 is a simple checkbox: a tap marks it done or not done.</summary>
+    public bool IsCheckbox => !IsBreak && Amount == 1;
     /// <summary>Met, or for a Break Habit not yet over its Limit.</summary>
     public bool OnTrack => IsBreak ? State != PeriodState.Unmet : State == PeriodState.Met;
     /// <summary>For a Break Habit: how much is still allowed this Period.</summary>

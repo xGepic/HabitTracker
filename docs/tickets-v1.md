@@ -587,3 +587,66 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] Every screen stays readable in dark: inputs, toasts, sheets, heat maps and Break Habit outlines included
 - [x] The setting syncs and survives a restart; Core tests cover it
 
+
+---
+
+# 33: Each Op declares what it depends on
+
+**What to build:** Every Op says which ids its data depends on (`DiesWith`) and, if it is a delete, which id it removes (`Tombstone`). Replay and purge use these two answers instead of a hand-kept list per Op type, so a new Op can't be left out of the purge.
+
+**Source:** architecture review, candidate 1.
+
+**Blocked by:** 26
+
+**Status:** done
+
+- [x] One tombstone set replaces the five per-entity sets; Apply only changes state
+- [x] Purge and the purge-after-delete trigger come from the Ops' own answers
+- [x] `DiesWith` is abstract, so the compiler asks every new Op for it; all existing tests pass unchanged
+
+---
+
+# 34: Screen rules move into Core
+
+**What to build:** Move what the Today screen, the Journal's writing row and the bell decide into Core: a Today list (shown day, tap to log or uncheck, Undo, the glow on reaching Met), a Journal draft (marked Mood, "Save mood" or "Save entry", following a Mood picked elsewhere) and the bell's count. The pages only render these and handle toasts, sheets and focus.
+
+**Source:** architecture review, candidate 2.
+
+**Blocked by:** 27, 31
+
+**Status:** done
+
+- [x] `TodayList`, `JournalDraft` and `Tracker.OpenToday()` live in Core with xUnit tests
+- [x] Home, Journal and the bell use them; checked in the Windows app
+- [x] "Is a checkbox" is a property of a Habit's Progress, not a UI helper
+
+---
+
+# 35: One owner for language and look
+
+**What to build:** MainLayout applies the language, accent and theme whenever the Tracker changes or a sync merges, so Settings only records the choice. The look is only re-sent to the page when one of the three actually changed.
+
+**Source:** architecture review, candidate 3.
+
+**Blocked by:** 17, 32
+
+**Status:** done
+
+- [x] Settings no longer calls the language or look code itself
+- [x] Switching language or theme updates the page and the rail at once; checked in the Windows app
+
+---
+
+# 36: A Habit's history as its own module
+
+**What to build:** Move judging Periods, the Streak and the heat map out of Tracker into a pure module built from one Habit's Goal versions and Check-ins. Tracker keeps the same methods and hands over. The "Monday N weeks ago" window maths used by the heat walls and the Journal calendar becomes one Periods helper.
+
+**Source:** architecture review, candidate 4.
+
+**Blocked by:** 07, 08
+
+**Status:** done
+
+- [x] `HabitHistory` holds Period judging, the Streak and the heat map; the existing Streak and heat map tests pass unchanged
+- [x] `Periods.WeeksBack` replaces four copies of the window maths
+- [x] The German-text check scans every Core file, not only Tracker.cs

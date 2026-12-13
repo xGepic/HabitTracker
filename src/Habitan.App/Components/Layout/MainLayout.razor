@@ -9,7 +9,7 @@
 <div class="app" data-screen="@(Path == "" ? "today" : null)">
     <nav class="rail" aria-label="@T("Main")">
         <div class="brand">Habitan</div>
-        @{ var todo = Tracker.StillToDo(); var noMood = Tracker.MoodOn(Tracker.Today) == null; var open = todo.Count + (noMood ? 1 : 0); }
+        @{ var todo = Tracker.StillToDo(); var noMood = Tracker.MoodOn(Tracker.Today) == null; var open = Tracker.OpenToday(); }
         <button class="bell" aria-expanded="@todoOpen" aria-label="@T("Still to do today: {0}", open)" @onclick="() => todoOpen = !todoOpen">
             <svg class="i"><use href="#i-bell" /></svg>@if (open > 0) { <span class="badge" aria-hidden="true">@open</span> }
         </button>
@@ -52,7 +52,7 @@
                             <div class="tile small" style="--c:@Ui.Glaze(p.Habit);--p:@Ui.Pct(p)"><span class="glaze"></span></div>
                             <div class="grow"><div class="t">@p.Habit.Name</div><div class="s">@Ui.Meta(p, Tracker.Today)</div></div>
                         </button>
-                        @if (Ui.IsCheckbox(p))
+                        @if (p.IsCheckbox)
                         {
                             @* Ticket 28: a checkbox Habit is logged right here; the panel stays open. *@
                             <button class="iconbtn" aria-label="@T("Mark {0} done", p.Habit.Name)" @onclick="() => Tracker.LogCheckIn(p.Habit.Id)"><svg class="i"><use href="#i-check" /></svg></button>
@@ -89,9 +89,8 @@
     {
         Ui.SetLanguage(Tracker.Language); // before any page renders
         Nav.LocationChanged += OnLocationChanged;
-        Ui.LanguageChanged += Rerender;
-        Sync.Merged += OnMerged;
-        Tracker.Changed += Rerender; // the bell's count follows every Check-in
+        Sync.Merged += OnChanged;
+        Tracker.Changed += OnChanged; // the bell's count follows every Check-in
         Sync.StatusChanged += OnStatus;
         Connectivity.Current.ConnectivityChanged += OnConnectivity;
     }
@@ -126,28 +125,35 @@
         if (pulled) _ = InvokeAsync(StateHasChanged);
     }
 
-    // Another device may have changed the accent or language too.
-    async void OnMerged()
+    // The one place language and look follow the settings, whether Settings or another device changed them.
+    (Accent, Language, Theme) applied;
+
+    async void OnChanged()
     {
         try
         {
             await InvokeAsync(async () =>
             {
-                if (Ui.Lang != Tracker.Language) Ui.SetLanguage(Tracker.Language);
-                await Ui.ApplyLook(JS, Tracker);
+                if (Ui.Lang != Tracker.Language) Ui.SetLanguage(Tracker.Language); // runs inline on Settings' click, before it re-renders
+                StateHasChanged();
+                if (applied != (Tracker.Accent, Tracker.Language, Tracker.Theme)) await ApplyLook();
             });
         }
         catch (Exception e) when (e is ObjectDisposedException or JSException) { } // the window closed meanwhile
     }
 
-    void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
+    async Task ApplyLook()
+    {
+        applied = (Tracker.Accent, Tracker.Language, Tracker.Theme);
+        await Ui.ApplyLook(JS, Tracker);
+    }
 
-    void Rerender() => InvokeAsync(StateHasChanged);
+    void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await Ui.ApplyLook(JS, Tracker);
+        await ApplyLook();
         self = DotNetObjectReference.Create(this);
         try { await JS.InvokeVoidAsync("habitanPull", self); } catch (JSException) { } // no gesture script, e.g. a stale index.html: Sync now in Settings still works
         await StartSyncAsync();
@@ -156,9 +162,8 @@
     public void Dispose()
     {
         Nav.LocationChanged -= OnLocationChanged;
-        Ui.LanguageChanged -= Rerender;
-        Sync.Merged -= OnMerged;
-        Tracker.Changed -= Rerender;
+        Sync.Merged -= OnChanged;
+        Tracker.Changed -= OnChanged;
         Sync.StatusChanged -= OnStatus;
         Connectivity.Current.ConnectivityChanged -= OnConnectivity;
         self?.Dispose();

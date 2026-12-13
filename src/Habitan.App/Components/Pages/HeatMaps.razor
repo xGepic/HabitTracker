@@ -73,7 +73,7 @@
     protected override void Reload() => (moods, byHabit) = (Tracker.Moods(), Tracker.MoodByHabit());
 
     /// <summary>Monday 25 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
-    DateOnly MoodStart => Periods.Start(Period.Week, Tracker.Today).AddDays(-7 * 25);
+    DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 25);
 
     static string Avg(double average) => $"{Face(NearestMood(average))} {MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
 

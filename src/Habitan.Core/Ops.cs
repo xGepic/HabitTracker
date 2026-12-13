@@ -27,36 +27,45 @@ public abstract record Op(DateTime At)
     public Guid Id { get; init; } = Guid.NewGuid();
     /// <summary>The device that made the change.</summary>
     public string? Device { get; init; }
+
+    /// <summary>
+    /// The ids whose deletion kills this Op's data: once one of them is a tombstone, replay skips the Op and the log purges
+    /// it (ADR 0002). Abstract, so every new Op has to decide.
+    /// </summary>
+    public abstract Guid[] DiesWith();
+
+    /// <summary>The id this Op deletes for good, kept as a tombstone; null for every Op that isn't a delete.</summary>
+    public virtual Guid? Tombstone() => null;
 }
 
-public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At);
+public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At) { public override Guid[] DiesWith() => [Habit.Id]; }
 /// <summary>Permanent removal: a tombstone, so the Habit and everything of it stay gone whatever arrives later.</summary>
-public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At);
+public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => HabitId; }
 /// <summary>Archives a Habit, changing nothing else about it, so an edit made earlier on another device still applies.</summary>
-public sealed record HabitArchived(DateTime At, Guid HabitId, DateOnly On) : Op(At);
+public sealed record HabitArchived(DateTime At, Guid HabitId, DateOnly On) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
 /// <summary>Brings an Archived Habit back. The only way out of the archive, so an edit made offline elsewhere can't.</summary>
-public sealed record HabitRestored(DateTime At, Guid HabitId) : Op(At);
-public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At);
-public sealed record CheckInAdded(DateTime At, CheckIn CheckIn) : Op(At);
+public sealed record HabitRestored(DateTime At, Guid HabitId) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
+public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At) { public override Guid[] DiesWith() => [Version.HabitId]; }
+public sealed record CheckInAdded(DateTime At, CheckIn CheckIn) : Op(At) { public override Guid[] DiesWith() => [CheckIn.Id, CheckIn.HabitId]; }
 /// <summary>A tombstone: the Check-in stays deleted whatever order Ops arrive in.</summary>
-public sealed record CheckInDeleted(DateTime At, Guid CheckInId) : Op(At);
+public sealed record CheckInDeleted(DateTime At, Guid CheckInId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => CheckInId; }
 
-public sealed record GroupUpserted(DateTime At, Group Group) : Op(At);
+public sealed record GroupUpserted(DateTime At, Group Group) : Op(At) { public override Guid[] DiesWith() => [Group.Id]; }
 /// <summary>Its Habits become ungrouped when read; they are not rewritten.</summary>
-public sealed record GroupDeleted(DateTime At, Guid GroupId) : Op(At);
+public sealed record GroupDeleted(DateTime At, Guid GroupId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => GroupId; }
 
-public sealed record EntryUpserted(DateTime At, ScorecardEntry Entry) : Op(At);
-public sealed record EntryDeleted(DateTime At, Guid EntryId) : Op(At);
+public sealed record EntryUpserted(DateTime At, ScorecardEntry Entry) : Op(At) { public override Guid[] DiesWith() => [Entry.Id]; }
+public sealed record EntryDeleted(DateTime At, Guid EntryId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => EntryId; }
 
-public sealed record AccentSet(DateTime At, Accent Accent) : Op(At);
-public sealed record LanguageSet(DateTime At, Language Language) : Op(At);
-public sealed record ThemeSet(DateTime At, Theme Theme) : Op(At);
+public sealed record AccentSet(DateTime At, Accent Accent) : Op(At) { public override Guid[] DiesWith() => []; }
+public sealed record LanguageSet(DateTime At, Language Language) : Op(At) { public override Guid[] DiesWith() => []; }
+public sealed record ThemeSet(DateTime At, Theme Theme) : Op(At) { public override Guid[] DiesWith() => []; }
 
-public sealed record JournalUpserted(DateTime At, JournalEntry Entry) : Op(At);
+public sealed record JournalUpserted(DateTime At, JournalEntry Entry) : Op(At) { public override Guid[] DiesWith() => [Entry.Id]; }
 /// <summary>A tombstone, so a delete wins over an edit made offline elsewhere.</summary>
-public sealed record JournalDeleted(DateTime At, Guid EntryId) : Op(At);
+public sealed record JournalDeleted(DateTime At, Guid EntryId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => EntryId; }
 /// <summary>The day's Mood, latest write wins; null clears it.</summary>
-public sealed record MoodSet(DateTime At, DateOnly Date, Mood? Mood) : Op(At);
+public sealed record MoodSet(DateTime At, DateOnly Date, Mood? Mood) : Op(At) { public override Guid[] DiesWith() => []; }
 
 public interface IOpLog
 {

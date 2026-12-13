@@ -9,16 +9,13 @@ public static class Ui
 {
     // ---- language (ticket 17) ----
 
-    /// <summary>The language every screen renders in; MainLayout sets it from the Tracker on start.</summary>
+    /// <summary>The language every screen renders in; only MainLayout sets it, from the Tracker, on start and on every change.</summary>
     public static Language Lang { get; private set; }
     public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("en-GB");
-    /// <summary>Raised on a switch, so the always-mounted layout re-renders too.</summary>
-    public static event Action? LanguageChanged;
 
     public static void SetLanguage(Language language)
     {
         (Lang, Culture) = (language, CultureInfo.GetCultureInfo(language == Language.German ? "de-AT" : "en-GB"));
-        LanguageChanged?.Invoke();
     }
 
     /// <summary>A UI text in the current language. Keys are the English text; German lives in Core's <see cref="German"/>.</summary>
@@ -67,9 +64,6 @@ public static class Ui
         };
     }
 
-    /// <summary>A Build Habit with a Goal of 1 is a simple checkbox.</summary>
-    public static bool IsCheckbox(HabitProgress h) => !h.IsBreak && h.Amount == 1;
-
     public static string Meta(HabitProgress h, DateOnly today)
     {
         var w = PeriodWord(h, today);
@@ -80,7 +74,7 @@ public static class Ui
                 ? T("{0} {1} · over the limit of {2}", Num(h.Progress), w, Num(h.Amount))
                 : T("{0} of at most {1} {2} · {3} more allowed", Num(h.Progress), Num(h.Amount), w, Num(h.Remaining));
         }
-        if (IsCheckbox(h)) return h.State == PeriodState.Met ? T("Done {0}", w) : T("Not yet {0}", w);
+        if (h.IsCheckbox) return h.State == PeriodState.Met ? T("Done {0}", w) : T("Not yet {0}", w);
         return T("{0} of {1} {2} {3}", Num(h.Progress), Num(h.Amount), h.Unit, w);
     }
 
@@ -115,10 +109,6 @@ public static class Ui
         return (n, (int)Math.Floor(Math.Min(h.Progress / h.Amount, 1) * n));
     }
 
-    /// <summary>
-    /// Restyles the whole app: habitan.css keys every accent colour off data-accent on the html element, and lang
-    /// tells screen readers which voice to use.
-    /// </summary>
     /// <summary>The Moods from good to bad, as the Journal's day row shows them.</summary>
     public static readonly Mood[] Faces = [Mood.Great, Mood.Good, Mood.Okay, Mood.Bad, Mood.Awful];
 

@@ -12,14 +12,14 @@
                 <div class="sub">@Day.ToString(T("d MMMM"), Ui.Culture) · @T("{0} of {1} on track", rows.Count(r => r.OnTrack), rows.Count)</div>
             </div>
             <div class="btnrow">
-                <button class="iconbtn" aria-label="@T("Previous day")" @onclick="() => Step(-1)"><svg class="i"><use href="#i-chevron-left" /></svg></button>
-                <button class="iconbtn" aria-label="@T("Next day")" disabled="@(Day >= today)" @onclick="() => Step(1)"><svg class="i"><use href="#i-chevron-right" /></svg></button>
+                <button class="iconbtn" aria-label="@T("Previous day")" @onclick="() => list.Step(-1)"><svg class="i"><use href="#i-chevron-left" /></svg></button>
+                <button class="iconbtn" aria-label="@T("Next day")" disabled="@(Day >= today)" @onclick="() => list.Step(1)"><svg class="i"><use href="#i-chevron-right" /></svg></button>
                 <button class="iconbtn acc" aria-label="@T("New habit")" @onclick="() => OpenEditor(null)"><svg class="i"><use href="#i-plus" /></svg></button>
             </div>
         </div>
         @if (Day < today)
         {
-            <div class="pastday"><span>@T("Logging for {0}", Day.ToString(T("dddd d MMMM"), Ui.Culture))</span><button @onclick="() => selected = null">@T("Back to today")</button></div>
+            <div class="pastday"><span>@T("Logging for {0}", Day.ToString(T("dddd d MMMM"), Ui.Culture))</span><button @onclick="list.BackToToday">@T("Back to today")</button></div>
         }
 
         @if (rows.Count == 0)
@@ -37,8 +37,8 @@
                 {
                     var (streak, dots) = (Tracker.Streak(h.Id), Ui.Dots(h));
                     <div class="row @(h.Id == Detail?.Id && sideOpen ? "sel" : "")" style="--c:@Ui.Glaze(h.Habit)" @key="h.Id">
-                        <button class="@Ui.TileClass(h, firing.Contains(h.Id))" style="--p:@Ui.Pct(h)" aria-label="@TapLabel(h)"
-                                role="@(Ui.IsCheckbox(h) ? "checkbox" : null)" aria-checked="@(Ui.IsCheckbox(h) ? (h.State == PeriodState.Met ? "true" : "false") : null)"
+                        <button class="@Ui.TileClass(h, list.IsFiring(h.Id))" style="--p:@Ui.Pct(h)" aria-label="@TapLabel(h)"
+                                role="@(h.IsCheckbox ? "checkbox" : null)" aria-checked="@(h.IsCheckbox ? (h.State == PeriodState.Met ? "true" : "false") : null)"
                                 @onclick="() => Tap(h)" @onpointerdown="() => Down(h)" @onpointerup="Up" @onpointerleave="Up" @onpointercancel="Up"
                                 @oncontextmenu:preventDefault @onkeydown="e => Key(e, h)">
                             <TileInner H="h" />
@@ -256,12 +256,11 @@
 </div>
 
 @code {
-    List<HabitProgress> rows = [];
-    IReadOnlyList<Group> groups = [];
-    DateOnly today;
-    DateOnly? selected; // null means today, so the list follows the date across midnight
-    DateOnly Day => selected ?? today;
-    readonly HashSet<Guid> firing = [];
+    TodayList list = null!;
+    IReadOnlyList<HabitProgress> rows => list.Rows;
+    IReadOnlyList<Group> groups => list.Groups;
+    DateOnly today => list.Today;
+    DateOnly Day => list.Day;
 
     [SupplyParameterFromQuery] public Guid? Draft { get; set; }
     [SupplyParameterFromQuery] public bool Groups { get; set; }
@@ -271,6 +270,7 @@
 
     protected override void OnInitialized()
     {
+        list = new TodayList(Tracker);
         base.OnInitialized();
         if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
         else if (Groups) OpenGroups();
@@ -284,20 +284,7 @@
         Nav.NavigateTo("", replace: true); // drop the query, so tapping the same Habit again opens it again
     }
 
-    void Refresh()
-    {
-        today = Tracker.Today;
-        if (selected >= today) selected = null;
-        groups = Tracker.Groups();
-        rows = Tracker.MainList(Day).ToList();
-    }
-
-    void Step(int days)
-    {
-        selected = Day.AddDays(days);
-        firing.Clear();
-        Refresh();
-    }
+    void Refresh() => list.Refresh();
 
     // ---- logging: tap pours one Step, hold opens the amount sheet ----
     CancellationTokenSource? hold;
@@ -322,15 +309,7 @@
     void Tap(HabitProgress h)
     {
         if (held) { held = false; return; }
-        if (Ui.IsCheckbox(h) && h.State == PeriodState.Met && Tracker.CheckIns(h.Id, Day).LastOrDefault(c => c.Date == Day) is { } done)
-        {
-            // A checkbox unchecks, but only a Check-in on the selected day; another day's stays.
-            Tracker.DeleteCheckIn(done.Id);
-            firing.Clear();
-            Refresh();
-            return;
-        }
-        Log(h, null, null);
+        if (list.Tap(h)) Logged(h, null);
     }
 
     void Key(KeyboardEventArgs e, HabitProgress h)
@@ -339,29 +318,19 @@
         if (e.Key == "Enter" && e.ShiftKey) { held = true; OpenSheet(h); }
     }
 
-    DateOnly loggedOn;
-
-    void Log(HabitProgress h, decimal? amount, string? note)
+    void Logged(HabitProgress h, decimal? amount)
     {
-        var wasMet = h.State == PeriodState.Met;
-        Tracker.LogCheckIn(h.Id, amount, note, Day);
-        loggedOn = Day;
-        Refresh();
-        firing.Clear();
-        if (!h.IsBreak && !wasMet && rows.Single(r => r.Id == h.Id).State == PeriodState.Met) firing.Add(h.Id);
         var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), h.Unit);
         ShowToast(h.IsBreak ? T("Logged {0} {1} · {2}", n, unit, h.Name) : T("Added {0} {1} · {2}", n, unit, h.Name));
     }
 
     void UndoLast()
     {
-        Tracker.Undo(loggedOn);
+        list.Undo();
         toast = null;
-        firing.Clear();
-        Refresh();
     }
 
-    string TapLabel(HabitProgress h) => Ui.IsCheckbox(h)
+    string TapLabel(HabitProgress h) => h.IsCheckbox
         ? (h.State == PeriodState.Met ? T("{0}: mark not done. Hold to enter an amount", h.Name) : T("{0}: mark done. Hold to enter an amount", h.Name))
         : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), h.Unit)
         : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), h.Unit);
@@ -419,7 +388,8 @@
             error = T("Enter an amount greater than 0.");
             return;
         }
-        Log(sheet, amount, string.IsNullOrWhiteSpace(sheetNote) ? null : sheetNote.Trim());
+        list.Log(sheet, amount, string.IsNullOrWhiteSpace(sheetNote) ? null : sheetNote.Trim());
+        Logged(sheet, amount);
         CloseSheet();
     }
 

@@ -18,3 +18,4 @@ There is one user with two or more devices, each keeping its own local copy and 
 
 - Archiving and restoring are their own Ops (ticket 25). A Habit edit or Goal change that arrives after the archive is ignored, so an offline edit can't bring an Archived Habit back; only a restore can.
 - Deletes remove the deleted data from the log and keep only the tombstone (ticket 26). Ops about deleted data merged from another device are removed on the next replay, and each device's sync file drops them on its next write.
+- Each Op declares the ids its data depends on and, for a delete, the id it tombstones (ticket 33). Replay skips and the log purges any Op depending on a tombstoned id, so these rules live with the Op instead of in per-type lists.
