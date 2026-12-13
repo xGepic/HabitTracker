@@ -217,7 +217,7 @@ Rhythm: screen headers take 28px of top padding; rows stack 8px apart; Groups ar
 
 ## Elevation & Depth
 
-The system is set tile, not floating card. At rest there are two layers: the grout wall, and the tile or panel set into it with a hairline lift. Gloss and inset shading make tiles read as glazed ceramic. Only transient overlays (sheet, scrim, toast, pull-to-sync banner) rise above that.
+The system is set tile, not floating card. At rest there are two layers: the grout wall, and the tile or panel set into it with a hairline lift. Gloss and inset shading make tiles read as glazed ceramic. Only transient overlays (sheet, scrim, toast, pull-to-sync banner, the Still-to-do panel) rise above that.
 
 ### Shadow Vocabulary
 - **Set lift** (`box-shadow: 0 1px 2px rgba(30,42,47,.12)`): rows, map panels, lists, icon buttons and week days.
@@ -227,7 +227,7 @@ The system is set tile, not floating card. At rest there are two layers: the gro
 - **Sheet** (`box-shadow: 0 -8px 30px rgba(30,42,47,.18)`): the amount sheet only, over a scrim of `rgba(30,42,47,.32)`.
 
 ### Named Rules
-**The Two Layers Rule.** Nothing rests above the tile layer. Overlay shadows exist only while a sheet or toast is open.
+**The Two Layers Rule.** Nothing rests above the tile layer. Overlay shadows exist only while a sheet, toast or the Still-to-do panel is open.
 
 **The Gloss Highlight Rule.** Build tiles and week days carry a short white highlight bar in the top-left corner (50% white on tiles, 45% on days). Break tiles have none, because they are outlines and not glaze.
 

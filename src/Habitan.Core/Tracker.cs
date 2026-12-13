@@ -163,6 +163,10 @@ public sealed class Tracker
         .OrderBy(h => GroupOf(h) is { } g ? groups[g].Order : -1).ThenBy(h => h.Order).ThenBy(h => h.Created)
         .Select(h => Progress(h, day ?? Today)).ToList();
 
+    /// <summary>Today's open work: active Build Habits not yet Met in their current Period, daily first, in main-list order.</summary>
+    public IReadOnlyList<HabitProgress> StillToDo() => MainList()
+        .Where(p => !p.IsBreak && p.State != PeriodState.Met).OrderBy(p => p.Habit.Period).ToList();
+
     // ---- Groups ----
 
     public IReadOnlyList<Group> Groups() => groups.Values.OrderBy(g => g.Order).ToList();

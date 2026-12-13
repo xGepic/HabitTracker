@@ -236,6 +236,10 @@ public static class German
         ["Bad"] = "Schlecht",
         ["Awful"] = "Furchtbar",
         ["Search the Journal"] = "Tagebuch durchsuchen",
+        // Still to do
+        ["Still to do today: {0}"] = "Heute noch offen: {0}",
+        ["Still to do today"] = "Heute noch offen",
+        ["Nothing left for today."] = "Für heute ist alles erledigt.",
         ["No entries contain “{0}”."] = "Kein Eintrag enthält „{0}“.",
         ["Mood on {0} days"] = "Stimmung an {0} Tagen",
         ["Mood and habits"] = "Stimmung und Gewohnheiten",

@@ -9,6 +9,10 @@
 <div class="app" data-screen="@(Path == "" ? "today" : null)">
     <nav class="rail" aria-label="@T("Main")">
         <div class="brand">Habitan</div>
+        @{ var todo = Tracker.StillToDo(); }
+        <button class="bell" aria-expanded="@todoOpen" aria-label="@T("Still to do today: {0}", todo.Count)" @onclick="() => todoOpen = !todoOpen">
+            <svg class="i"><use href="#i-bell" /></svg>@if (todo.Count > 0) { <span class="badge" aria-hidden="true">@todo.Count</span> }
+        </button>
         @foreach (var (path, icon, label) in Tabs)
         {
             <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i"><use href="#i-@icon" /></svg>@label</button>
@@ -16,6 +20,29 @@
     </nav>
     @Body
 </div>
+@if (todoOpen)
+{
+    <div class="todo-scrim" @onclick="() => todoOpen = false"></div>
+    <div class="todo" role="dialog" aria-labelledby="todo-h">
+        <h2 class="cap" id="todo-h">@T("Still to do today")</h2>
+        @if (todo.Count == 0)
+        {
+            <p class="s">@T("Nothing left for today.")</p>
+        }
+        else
+        {
+            <div class="list">
+                @foreach (var p in todo)
+                {
+                    <button class="li" @onclick='() => { todoOpen = false; Nav.NavigateTo(""); }'>
+                        <div class="tile small" style="--c:@Ui.Glaze(p.Habit);--p:@Ui.Pct(p)"><span class="glaze"></span></div>
+                        <div class="grow"><div class="t">@p.Habit.Name</div><div class="s">@Ui.Meta(p, Tracker.Today)</div></div>
+                    </button>
+                }
+            </div>
+        }
+    </div>
+}
 <div class="ptr" aria-hidden="true">@(pulled && Sync.State == SyncState.Syncing ? T("Syncing…") : T("Release to sync"))</div>
 
 @code {
@@ -24,6 +51,8 @@
         ("", "calendar-days", T("Today")), ("maps", "grid-3x3", T("Heat maps")), ("scorecard", "clipboard-list", T("Scorecard")),
         ("journal", "book-open", T("Journal")), ("settings", "settings", T("Settings")),
     ];
+
+    bool todoOpen;
 
     string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
 
@@ -36,6 +65,7 @@
         Nav.LocationChanged += OnLocationChanged;
         Ui.LanguageChanged += Rerender;
         Sync.Merged += OnMerged;
+        Tracker.Changed += Rerender; // the bell's count follows every Check-in
         Sync.StatusChanged += OnStatus;
         Connectivity.Current.ConnectivityChanged += OnConnectivity;
     }
@@ -102,6 +132,7 @@
         Nav.LocationChanged -= OnLocationChanged;
         Ui.LanguageChanged -= Rerender;
         Sync.Merged -= OnMerged;
+        Tracker.Changed -= Rerender;
         Sync.StatusChanged -= OnStatus;
         Connectivity.Current.ConnectivityChanged -= OnConnectivity;
         self?.Dispose();

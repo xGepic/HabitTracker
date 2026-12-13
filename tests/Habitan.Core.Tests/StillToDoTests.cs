@@ -1,0 +1,26 @@
+namespace Habitan.Core.Tests;
+
+public class StillToDoTests
+{
+    readonly FakeClock clock = new(new DateTime(2026, 12, 12, 9, 0, 0));
+    readonly MemoryOpLog log = new();
+    Tracker T => tracker ??= new Tracker(clock, log);
+    Tracker? tracker;
+
+    [Fact]
+    public void Lists_Build_Habits_not_yet_Met_in_their_current_Period_daily_first()
+    {
+        var gym = T.CreateHabit(new NewHabit("Gym", 3, "times", Period: Period.Week));
+        var water = T.CreateHabit(new NewHabit("Water", 2, "L", 0.5m));
+        var read = T.CreateHabit(new NewHabit("Read", 1, "time"));
+        T.CreateHabit(new NewHabit("Coffee", 2, "coffees", Direction: Direction.Break)); // nothing to do for a Break Habit
+        var bed = T.CreateHabit(new NewHabit("Make bed", 1, "time"));
+        T.LogCheckIn(read);                         // Met: done
+        T.LogCheckIn(water, 0.5m);                  // started, not Met
+        T.LogCheckIn(gym);                          // 1 of 3 this week
+        T.Archive(bed);                             // archived: not listed
+
+        Assert.Equal(["Water", "Gym"], T.StillToDo().Select(p => p.Habit.Name));
+        Assert.Equal(0.5m, T.StillToDo()[0].Progress);
+    }
+}

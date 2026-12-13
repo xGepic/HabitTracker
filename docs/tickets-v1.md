@@ -32,6 +32,7 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 24 | Accent without a flash on start | 14 | [x] | [x] |
 | 25 | An Archived Habit ignores offline edits | 11, 15 | [x] | [x] |
 | 26 | Deleting for good removes the data | 11, 15, 18 | [x] | [x] |
+| 27 | Still-to-do bell | 02 | [x] | [x] |
 
 Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
 
@@ -486,4 +487,20 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] Ops about deleted data merged from another device are removed too
 - [x] Core tests cover a permanently deleted Habit, a deleted Journal entry and the sync case
 - Shortcut: OneDrive's own version history of the sync file may still hold old copies until it expires
+
+---
+
+# 27: Still-to-do bell
+
+**What to build:** A bell beside the wordmark on wide screens, floating above the tab bar on phones, with a badge counting what is still open today. Tapping it opens a small panel listing those Habits with their progress; tapping one goes to Today, tapping outside closes it. No notifications: this replaces the idea of pushed reminders for now.
+
+**Source:** user request (in place of suggestion 10, reminders).
+
+**Blocked by:** 02
+
+**Status:** done
+
+- [x] Open means an active Build Habit not yet Met in its current Period: daily ones first, then weekly and monthly, in main-list order; Break Habits never appear
+- [x] The badge count follows every Check-in and every sync; with nothing open there is no badge and the panel says so
+- [x] Core tests cover what is listed and in which order
 
