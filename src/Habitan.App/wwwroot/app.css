@@ -28,8 +28,7 @@ form.inline{display:flex;gap:8px}
 .jtext{white-space:pre-wrap;overflow-wrap:anywhere} /* keep the writer's line breaks */
 /* Mood (ticket 19): faces on the day row, a five-week calendar beside the entries on wide screens, above them otherwise */
 .moods{display:flex;gap:2px}
-.face{font-size:20px;line-height:1;padding:4px;border-radius:var(--r-tile);background:transparent;filter:grayscale(.85);opacity:.7}
-.face:hover,.face.on{filter:none;opacity:1}
+.face{font-size:20px;line-height:1;padding:4px;border-radius:var(--r-tile);background:transparent}
 .face.on{box-shadow:inset 0 0 0 2px var(--acc)}
 .mood{padding:14px 16px}
 .mood .cap{margin:0 0 10px}
