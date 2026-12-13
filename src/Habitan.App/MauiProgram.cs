@@ -17,7 +17,7 @@ public static class MauiProgram
 
 		builder.Services.AddMauiBlazorWebView();
 		builder.Services.AddSingleton(new Tracker(new SystemClock(),
-			new SqliteOpLog(Path.Combine(FileSystem.AppDataDirectory, "habitan.db"))));
+			new SqliteOpLog(Path.Combine(FileSystem.AppDataDirectory, "habitan.db")), DeviceId()));
 
 #if DEBUG
 		builder.Services.AddBlazorWebViewDeveloperTools();
@@ -25,5 +25,13 @@ public static class MauiProgram
 #endif
 
 		return builder.Build();
+	}
+
+	// Names this install in the sync files (ticket 15); made once and kept.
+	static string DeviceId()
+	{
+		var id = Preferences.Get("device", null);
+		if (id == null) Preferences.Set("device", id = Guid.NewGuid().ToString("N"));
+		return id;
 	}
 }

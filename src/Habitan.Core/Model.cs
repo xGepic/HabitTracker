@@ -23,7 +23,17 @@ public static class Glazes
 public enum PeriodState { InProgress, OnTrack, Met, Unmet }
 
 public sealed record Habit(Guid Id, string Name, Direction Direction, Period Period, string Unit, decimal Step, DateOnly Created,
-    string? Cue, string Icon, string Glaze, DisplayStyle Style, Guid? GroupId, int Order);
+    string? Cue, string Icon, string Glaze, DisplayStyle Style, Guid? GroupId, int Order, DateOnly? Archived = null);
+
+/// <summary>The app's accent glaze, set in Settings.</summary>
+public enum Accent { Cobalt, Jade, Amber }
+
+public enum Rating { Positive, Neutral, Negative }
+
+/// <summary>An existing behaviour on the Scorecard, honestly rated.</summary>
+public sealed record ScorecardEntry(Guid Id, string Text, Rating Rating, int Order);
+
+public sealed record ArchivedHabit(Habit Habit, int CheckIns);
 
 /// <summary>A named, ordered section of Habits.</summary>
 public sealed record Group(Guid Id, string Name, int Order);
@@ -33,6 +43,9 @@ public sealed record GoalVersion(Guid HabitId, decimal Amount, DateOnly From);
 
 /// <summary>One Period of a Habit's heat map. Build: <see cref="Intensity"/> is Progress over the Goal in force, capped at 1. Break: <see cref="Over"/> the Limit or within it.</summary>
 public sealed record HeatCell(DateOnly PeriodStart, decimal Intensity, bool Over, bool Current, PeriodState State);
+
+/// <summary>One Period of an overall heat map: the share of eligible Habits Met, or null when none were eligible.</summary>
+public sealed record OverallCell(DateOnly PeriodStart, decimal? Share, bool Current);
 
 public sealed record CheckIn(Guid Id, Guid HabitId, DateOnly Date, decimal Amount, string? Note, DateTime RecordedAt);
 

@@ -1,0 +1,55 @@
+@page "/archive"
+@inject Tracker Tracker
+@inject NavigationManager Nav
+
+<main class="main">
+    <section class="screen on" aria-labelledby="arc-h">
+        <div class="head"><div><button class="back" @onclick='() => Nav.NavigateTo("settings")'><svg class="i"><use href="#i-chevron-left" /></svg>Settings</button><h1 id="arc-h">Archived habits</h1><div class="sub">Hidden from Today. Their history stays in every heat map.</div></div></div>
+        <div class="list">
+            @foreach (var a in archived)
+            {
+                var h = a.Habit;
+                <div class="li" style="flex-wrap:wrap" @key="h.Id">
+                    <div class="tile" style="--c:@Ui.Glaze(h);--p:100%;width:40px;height:40px"><span class="glaze"></span></div>
+                    <button class="grow open" style="text-align:left" aria-expanded="@(open == h.Id)" @onclick="() => open = open == h.Id ? null : h.Id">
+                        <div class="t">@h.Name</div>
+                        <div class="s">Archived @h.Archived!.Value.ToString("d MMMM", Ui.En)<br>@Ui.Adjective(h.Period) · @a.CheckIns Check-ins</div>
+                    </button>
+                    <button class="ghost" @onclick="() => Do(() => Tracker.Restore(h.Id))">Restore</button>
+                    <button class="link danger" @onclick="() => confirm = h.Id">Delete</button>
+                    <div class="confirm @(confirm == h.Id ? "on" : "")" style="width:100%">
+                        <span>Delete @h.Name and all @a.CheckIns Check-ins everywhere? This can't be undone.</span>
+                        <button class="ghost danger" @onclick="() => Do(() => Tracker.DeletePermanently(h.Id))">Delete permanently</button>
+                        <button class="link" @onclick="() => confirm = null">Keep it</button>
+                    </div>
+                    @if (open == h.Id)
+                    {
+                        var streak = Tracker.Streak(h.Id);
+                        <div style="width:100%">
+                            <p class="momentum"><b>@streak</b>@Ui.StreakUnit(h.Period, streak) in a row when archived</p>
+                            <HeatWall Cells="Tracker.HeatMap(h.Id)" Period="h.Period" Today="Tracker.Today" Glaze="@Ui.Glaze(h)" IsBreak="h.Direction == Direction.Break" />
+                        </div>
+                    }
+                </div>
+            }
+            @if (archived.Count == 0)
+            {
+                <div class="empty">No archived habits. Archive one from its detail screen when you stop it.</div>
+            }
+        </div>
+    </section>
+</main>
+
+@code {
+    IReadOnlyList<ArchivedHabit> archived = [];
+    Guid? open, confirm;
+
+    protected override void OnInitialized() => archived = Tracker.ArchivedHabits();
+
+    void Do(Action change)
+    {
+        change();
+        (open, confirm) = (null, null);
+        archived = Tracker.ArchivedHabits();
+    }
+}

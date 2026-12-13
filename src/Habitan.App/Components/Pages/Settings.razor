@@ -1,0 +1,34 @@
+@page "/settings"
+@inject Tracker Tracker
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<main class="main">
+    <section class="screen on" aria-labelledby="set-h">
+        <div class="head"><div><h1 id="set-h">Settings</h1></div></div>
+        <div class="map">
+            <h2>Accent glaze</h2>
+            <p>Colours the week strip, Met rims, heat maps and main buttons.</p>
+            <div class="swatches" role="radiogroup" aria-label="Accent">
+                @foreach (var (accent, colour) in Swatches)
+                {
+                    <label><input type="radio" name="acc" checked="@(Tracker.Accent == accent)" @onchange="() => Pick(accent)"><span style="--c:@colour"></span><span class="sr">@accent</span></label>
+                }
+            </div>
+        </div>
+        <div class="list">
+            <div class="li"><div class="grow"><div class="t">Groups</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : "No groups yet")</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>Edit</button></div>
+            <div class="li"><div class="grow"><div class="t">Archived habits</div><div class="s">@Tracker.ArchivedHabits().Count @(Tracker.ArchivedHabits().Count == 1 ? "habit" : "habits"), history kept</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>Open</button></div>
+        </div>
+    </section>
+</main>
+
+@code {
+    static readonly (Accent, string)[] Swatches = [(Accent.Cobalt, "#2747A8"), (Accent.Jade, "#1F7A64"), (Accent.Amber, "#9A5714")];
+
+    async Task Pick(Accent accent)
+    {
+        Tracker.SetAccent(accent);
+        await Ui.ApplyAccent(JS, accent);
+    }
+}

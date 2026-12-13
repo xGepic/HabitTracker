@@ -1,9 +1,38 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Nav
+@inject Tracker Tracker
+@inject IJSRuntime JS
 
-<div class="app" data-screen="today">
+<div class="app" data-screen="@(Path == "" ? "today" : null)">
     <nav class="rail" aria-label="Main">
         <div class="brand">Habitan</div>
-        <button class="tab" aria-current="page"><svg class="i"><use href="#i-calendar-days" /></svg>Today</button>
+        @foreach (var (path, icon, label) in Tabs)
+        {
+            <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i"><use href="#i-@icon" /></svg>@label</button>
+        }
     </nav>
     @Body
 </div>
+
+@code {
+    static readonly (string Path, string Icon, string Label)[] Tabs =
+        [("", "calendar-days", "Today"), ("maps", "grid-3x3", "Heat maps"), ("scorecard", "clipboard-list", "Scorecard"), ("settings", "settings", "Settings")];
+
+    string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
+
+    // The archive lives under Settings, so Settings stays lit there.
+    bool Current(string path) => Path == path || (path == "settings" && Path == "archive");
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
+
+    // shortcut: the stored accent applies after the first render, so a non-Cobalt accent shows Cobalt for a moment on start; persist it outside the op log if that flash bothers.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await Ui.ApplyAccent(JS, Tracker.Accent);
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

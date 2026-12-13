@@ -5,19 +5,38 @@ public sealed class Tracker
 {
     readonly IClock clock;
     readonly IOpLog log;
+    readonly string device;
     readonly Dictionary<Guid, Habit> habits = [];
     readonly Dictionary<Guid, Group> groups = [];
-    readonly HashSet<Guid> deletedGroups = [];
+    readonly Dictionary<Guid, ScorecardEntry> entries = [];
+    readonly HashSet<Guid> deletedGroups = [], deletedHabits = [], deletedEntries = [];
     readonly List<GoalVersion> goals = [];
     readonly List<CheckIn> checkIns = []; // in recording order, so ties on RecordedAt go to the later one
     readonly HashSet<Guid> live = [], deleted = [];
 
-    public Tracker(IClock clock, IOpLog log)
+    public Tracker(IClock clock, IOpLog log, string device = "local")
     {
-        this.clock = clock;
-        this.log = log;
-        foreach (var op in log.Load()) Apply(op);
+        (this.clock, this.log, this.device) = (clock, log, device);
+        Reload();
     }
+
+    /// <summary>
+    /// Rebuilds the state from the log, e.g. after a sync merged other devices' Ops into it. Ops replay in time order
+    /// (then by device), so the latest write wins and every device ends up with the same state.
+    /// </summary>
+    // shortcut: trusts each device's clock; a device with a clock far off could win or lose edits it shouldn't.
+    public void Reload()
+    {
+        habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
+        live.Clear(); deleted.Clear(); deletedGroups.Clear(); deletedHabits.Clear(); deletedEntries.Clear();
+        Accent = default;
+        foreach (var op in log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal)) Apply(op);
+    }
+
+    /// <summary>The app's accent glaze: Cobalt until the user chooses another.</summary>
+    public Accent Accent { get; private set; }
+
+    public void SetAccent(Accent accent) => Record(new AccentSet(clock.Now, accent));
 
     /// <summary>The local date from the injected clock; the UI uses this, never the system clock.</summary>
     public DateOnly Today => DateOnly.FromDateTime(clock.Now);
@@ -35,7 +54,7 @@ public sealed class Tracker
     {
         var old = habits[id];
         if (h.Period != old.Period || h.Direction != old.Direction) throw new ArgumentException("A Habit's Period and Direction can't be changed.");
-        var habit = Validated(h, id, old.Created, h.GroupId == GroupOf(old) ? old.Order : NextOrder(h.GroupId));
+        var habit = Validated(h, id, old.Created, h.GroupId == GroupOf(old) ? old.Order : NextOrder(h.GroupId)) with { Archived = old.Archived };
         if (habit != old) Record(new HabitUpserted(clock.Now, habit));
         if (h.Amount != Progress(old, Today).Amount)
             Record(new GoalVersionAdded(clock.Now, new GoalVersion(id, h.Amount, Periods.Start(h.Period, Today))));
@@ -52,6 +71,24 @@ public sealed class Tracker
         var glaze = h.Direction == Direction.Break ? Glazes.Break : h.Glaze;
         return new Habit(id, h.Name.Trim(), h.Direction, h.Period, h.Unit.Trim(), h.Step, created, cue, h.Icon, glaze, h.Style, h.GroupId, order);
     }
+
+    // ---- Archive ----
+
+    /// <summary>Hides a Habit from the main list; its history stays unchanged.</summary>
+    public void Archive(Guid id) => Record(new HabitUpserted(clock.Now, habits[id] with { Archived = Today }));
+
+    public void Restore(Guid id) => Record(new HabitUpserted(clock.Now, habits[id] with { Archived = null }));
+
+    /// <summary>Removes an Archived Habit, its Goal versions and its Check-ins everywhere.</summary>
+    public void DeletePermanently(Guid id)
+    {
+        if (habits[id].Archived == null) throw new InvalidOperationException("Only an Archived Habit can be deleted permanently.");
+        Record(new HabitDeleted(clock.Now, id));
+    }
+
+    /// <summary>Archived Habits, most recently archived first.</summary>
+    public IReadOnlyList<ArchivedHabit> ArchivedHabits() => habits.Values.Where(h => h.Archived != null)
+        .OrderByDescending(h => h.Archived).Select(h => new ArchivedHabit(h, checkIns.Count(c => c.HabitId == h.Id))).ToList();
 
     /// <summary>Logs a Check-in on <paramref name="on"/> (default today): one Step, or <paramref name="amount"/> if given.</summary>
     public Guid LogCheckIn(Guid habitId, decimal? amount = null, string? note = null, DateOnly? on = null)
@@ -93,7 +130,7 @@ public sealed class Tracker
     /// Every Habit with its Progress for the Period containing <paramref name="day"/> (default today):
     /// ungrouped Habits first, then each Group in order, Habits in their own order within it.
     /// </summary>
-    public IReadOnlyList<HabitProgress> MainList(DateOnly? day = null) => habits.Values
+    public IReadOnlyList<HabitProgress> MainList(DateOnly? day = null) => habits.Values.Where(h => h.Archived == null)
         .OrderBy(h => GroupOf(h) is { } g ? groups[g].Order : -1).ThenBy(h => h.Order).ThenBy(h => h.Created)
         .Select(h => Progress(h, day ?? Today)).ToList();
 
@@ -143,6 +180,43 @@ public sealed class Tracker
     static string GroupName(string name) =>
         string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A Group needs a name.") : name.Trim();
 
+    // ---- Scorecard ----
+
+    public IReadOnlyList<ScorecardEntry> Scorecard() => entries.Values.OrderBy(e => e.Order).ToList();
+
+    public Guid AddEntry(string text, Rating rating = Rating.Neutral)
+    {
+        var e = new ScorecardEntry(Guid.NewGuid(), EntryText(text), rating, entries.Count == 0 ? 0 : entries.Values.Max(x => x.Order) + 1);
+        Record(new EntryUpserted(clock.Now, e));
+        return e.Id;
+    }
+
+    public void EditEntry(Guid id, string text, Rating rating) =>
+        Record(new EntryUpserted(clock.Now, entries[id] with { Text = EntryText(text), Rating = rating }));
+
+    public void MoveEntry(Guid id, int index)
+    {
+        foreach (var (e, i) in MoveTo(Scorecard(), entries[id], index, (e, o) => e.Order == o))
+            Record(new EntryUpserted(clock.Now, e with { Order = i }));
+    }
+
+    public void DeleteEntry(Guid id)
+    {
+        if (entries.ContainsKey(id)) Record(new EntryDeleted(clock.Now, id));
+    }
+
+    /// <summary>A new Habit for the editor to finish: a negative entry becomes a Break Habit, the others Build. The entry stays.</summary>
+    public NewHabit DraftHabitFrom(Guid entryId)
+    {
+        var e = entries[entryId];
+        return e.Rating == Rating.Negative
+            ? new NewHabit(e.Text, 0, "times", Direction: Direction.Break)
+            : new NewHabit(e.Text, 1, "time");
+    }
+
+    static string EntryText(string text) =>
+        string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("A Scorecard entry needs some text.") : text.Trim();
+
     /// <summary>The Habit's Group, or null if it has none or its Group was deleted.</summary>
     Guid? GroupOf(Habit h) => h.GroupId is { } g && groups.ContainsKey(g) ? g : null;
 
@@ -180,12 +254,34 @@ public sealed class Tracker
     /// <summary>The heat map's 12 most recent Periods.</summary>
     public IReadOnlyList<HeatCell> MiniHeatMap(Guid habitId) => HeatMap(habitId).TakeLast(12).ToList();
 
-    /// <summary>Every Period from the one containing the Start to the current one, oldest first.</summary>
+    /// <summary>
+    /// One cell per Period of <paramref name="period"/> from the one containing <paramref name="from"/> to the current one:
+    /// the share of eligible Habits with that Period that were Met. Eligible: Start on or before the Period's end, and not
+    /// archived before it began. In the current Period, Break Habits on track count as Met.
+    /// </summary>
+    public IReadOnlyList<OverallCell> OverallHeatMap(Period period, DateOnly from)
+    {
+        var current = Periods.Start(period, Today);
+        var candidates = habits.Values.Where(h => h.Period == period)
+            .Select(h => (Habit: h, Start: StartOf(h), Sums: SumsByPeriod(h))).ToList();
+        var cells = new List<OverallCell>();
+        for (var p = Periods.Start(period, from); p <= current; p = Periods.Next(period, p))
+        {
+            var states = candidates.Where(c => c.Start <= Periods.End(period, p) && !(c.Habit.Archived < p))
+                .Select(c => Evaluate(c.Habit, p, c.Sums.GetValueOrDefault(p)).State).ToList();
+            var met = states.Count(s => s == PeriodState.Met || (p == current && s == PeriodState.OnTrack));
+            cells.Add(new OverallCell(p, states.Count == 0 ? null : (decimal)met / states.Count, p == current));
+        }
+        return cells;
+    }
+
+    /// <summary>Every Period from the one containing the Start to the current one (or the archive date's), oldest first.</summary>
     List<HabitProgress> History(Habit h)
     {
         var sums = SumsByPeriod(h);
+        var last = h.Archived is { } a && a < Today ? a : Today;
         var list = new List<HabitProgress>();
-        for (var p = Periods.Start(h.Period, StartOf(h)); p <= Today; p = Periods.Next(h.Period, p))
+        for (var p = Periods.Start(h.Period, StartOf(h)); p <= last; p = Periods.Next(h.Period, p))
             list.Add(Evaluate(h, p, sums.GetValueOrDefault(p)));
         return list;
     }
@@ -221,6 +317,7 @@ public sealed class Tracker
 
     void Record(Op op)
     {
+        op = op with { Device = device };
         log.Append(op);
         Apply(op);
     }
@@ -229,11 +326,21 @@ public sealed class Tracker
     {
         switch (op)
         {
-            case HabitUpserted u: habits[u.Habit.Id] = u.Habit; break;
+            case HabitUpserted u when !deletedHabits.Contains(u.Habit.Id): habits[u.Habit.Id] = u.Habit; break;
+            case HabitDeleted d:
+                deletedHabits.Add(d.HabitId);
+                habits.Remove(d.HabitId);
+                goals.RemoveAll(g => g.HabitId == d.HabitId);
+                foreach (var c in checkIns.Where(c => c.HabitId == d.HabitId)) live.Remove(c.Id);
+                checkIns.RemoveAll(c => c.HabitId == d.HabitId);
+                break;
             case GroupUpserted g when !deletedGroups.Contains(g.Group.Id): groups[g.Group.Id] = g.Group; break;
             case GroupDeleted g: deletedGroups.Add(g.GroupId); groups.Remove(g.GroupId); break; // a tombstone: later upserts can't revive it
-            case GoalVersionAdded g: goals.Add(g.Version); break;
-            case CheckInAdded c when !deleted.Contains(c.CheckIn.Id) && live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
+            case EntryUpserted e when !deletedEntries.Contains(e.Entry.Id): entries[e.Entry.Id] = e.Entry; break;
+            case EntryDeleted e: deletedEntries.Add(e.EntryId); entries.Remove(e.EntryId); break;
+            case AccentSet a: Accent = a.Accent; break;
+            case GoalVersionAdded g when !deletedHabits.Contains(g.Version.HabitId): goals.Add(g.Version); break;
+            case CheckInAdded c when !deleted.Contains(c.CheckIn.Id) && !deletedHabits.Contains(c.CheckIn.HabitId) && live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d:
                 deleted.Add(d.CheckInId); // kept even if the add hasn't arrived yet, so a delete always wins
                 if (live.Remove(d.CheckInId)) checkIns.RemoveAll(c => c.Id == d.CheckInId);

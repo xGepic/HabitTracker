@@ -1,0 +1,76 @@
+@page "/scorecard"
+@inject Tracker Tracker
+@inject NavigationManager Nav
+
+<main class="main">
+    <section class="screen on" aria-labelledby="score-h">
+        <div class="head"><div><h1 id="score-h">Scorecard</h1><div class="sub">What you already do, honestly rated</div></div></div>
+        <form class="list" style="padding:12px 14px;display:flex;gap:10px" @onsubmit="Add">
+            <label class="sr" for="newentry">New behaviour</label>
+            <input class="input" id="newentry" placeholder="Add a behaviour, e.g. check phone on waking" @bind="newText">
+            <button class="iconbtn acc" aria-label="Add behaviour"><svg class="i"><use href="#i-plus" /></svg></button>
+        </form>
+        @if (error != null) { <p class="field err" role="alert" style="margin:0 20px 12px">@error</p> }
+        <div class="list">
+            @foreach (var (e, i) in entries.Select((e, i) => (e, i)))
+            {
+                <div class="li" @key="e.Id">
+                    <div class="grow">
+                        @if (editing == e.Id)
+                        {
+                            <form style="display:flex;gap:8px" @onsubmit="() => Save(e)">
+                                <label class="sr" for="edit-@e.Id">Behaviour</label>
+                                <input class="input" id="edit-@e.Id" @bind="editText">
+                                <button class="ghost">Save</button>
+                                <button class="link" type="button" @onclick="() => editing = null">Cancel</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="t">@e.Text</div>
+                            <button class="link" @onclick="() => MakeHabit(e)">Make it a @(e.Rating == Rating.Negative ? "Break" : "Build") habit</button>
+                            <button class="link" style="margin-left:12px" @onclick="() => (editing, editText) = (e.Id, e.Text)">Edit</button>
+                        }
+                    </div>
+                    <div class="rate" role="radiogroup" aria-label="Rating for @e.Text">
+                        @foreach (var (rating, glyph) in Ratings)
+                        {
+                            <label><input type="radio" name="r-@e.Id" value="@Short(rating)" checked="@(e.Rating == rating)" @onchange="() => Do(() => Tracker.EditEntry(e.Id, e.Text, rating))"><span aria-hidden="true">@glyph</span><span class="sr">@rating</span></label>
+                        }
+                    </div>
+                    <button class="ghost" aria-label="Move @e.Text up" disabled="@(i == 0)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i - 1))">↑</button>
+                    <button class="ghost" aria-label="Move @e.Text down" disabled="@(i == entries.Count - 1)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i + 1))">↓</button>
+                    <button class="iconbtn" aria-label="Delete @e.Text" @onclick="() => Do(() => Tracker.DeleteEntry(e.Id))"><svg class="i"><use href="#i-x" /></svg></button>
+                </div>
+            }
+            @if (entries.Count == 0)
+            {
+                <div class="empty">List what you already do in a day, then rate each one.</div>
+            }
+        </div>
+    </section>
+</main>
+
+@code {
+    static readonly (Rating, string)[] Ratings = [(Rating.Positive, "+"), (Rating.Neutral, "="), (Rating.Negative, "−")];
+    static string Short(Rating r) => r switch { Rating.Positive => "pos", Rating.Negative => "neg", _ => "neu" };
+
+    IReadOnlyList<ScorecardEntry> entries = [];
+    Guid? editing;
+    string? newText, editText, error;
+
+    protected override void OnInitialized() => entries = Tracker.Scorecard();
+
+    void Do(Action change)
+    {
+        try { change(); error = null; }
+        catch (ArgumentException e) { error = e.Message; }
+        entries = Tracker.Scorecard();
+    }
+
+    void MakeHabit(ScorecardEntry e) => Nav.NavigateTo($"/?draft={e.Id}");
+
+    void Add() => Do(() => { Tracker.AddEntry(newText ?? ""); newText = null; });
+
+    void Save(ScorecardEntry e) => Do(() => { Tracker.EditEntry(e.Id, editText ?? "", e.Rating); editing = null; });
+}

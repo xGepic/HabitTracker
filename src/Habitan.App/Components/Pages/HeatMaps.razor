@@ -1,0 +1,25 @@
+@page "/maps"
+@inject Tracker Tracker
+
+<main class="main">
+    <section class="screen on" aria-labelledby="maps-h">
+        <div class="head"><div><h1 id="maps-h">Heat maps</h1><div class="sub">How much of each kind of Habit was Met</div></div></div>
+        @foreach (var (period, title) in Maps)
+        {
+            <div class="map">
+                <h2>@title</h2>
+                <HeatWall Cells="Cells(period)" Period="period" Today="Tracker.Today" Glaze="var(--acc)" Max="100%" />
+            </div>
+        }
+    </section>
+</main>
+
+@code {
+    static readonly (Period, string)[] Maps = [(Period.Day, "Daily habits"), (Period.Week, "Weekly habits"), (Period.Month, "Monthly habits")];
+
+    // HeatWall draws a Period with no eligible Habits (Share null) as an empty cell, not as 0%.
+    IReadOnlyList<HeatCell> Cells(Period period) => Tracker.OverallHeatMap(period, Tracker.Today.AddYears(-1))
+        .Where(c => c.Share != null)
+        .Select(c => new HeatCell(c.PeriodStart, c.Share!.Value, false, c.Current, c.Share == 1 ? PeriodState.Met : PeriodState.InProgress))
+        .ToList();
+}

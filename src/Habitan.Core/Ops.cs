@@ -5,14 +5,26 @@ namespace Habitan.Core;
 /// <summary>One recorded change. State is the replay of every Op, so the same log is what sync merges (ADR 0002).</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
 [JsonDerivedType(typeof(HabitUpserted), "habit")]
+[JsonDerivedType(typeof(HabitDeleted), "habit-")]
 [JsonDerivedType(typeof(GoalVersionAdded), "goal")]
 [JsonDerivedType(typeof(CheckInAdded), "checkin+")]
 [JsonDerivedType(typeof(CheckInDeleted), "checkin-")]
 [JsonDerivedType(typeof(GroupUpserted), "group")]
 [JsonDerivedType(typeof(GroupDeleted), "group-")]
-public abstract record Op(DateTime At);
+[JsonDerivedType(typeof(EntryUpserted), "entry")]
+[JsonDerivedType(typeof(EntryDeleted), "entry-")]
+[JsonDerivedType(typeof(AccentSet), "accent")]
+public abstract record Op(DateTime At)
+{
+    /// <summary>Unique, so a merged Op is never applied twice.</summary>
+    public Guid Id { get; init; } = Guid.NewGuid();
+    /// <summary>The device that made the change.</summary>
+    public string? Device { get; init; }
+}
 
 public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At);
+/// <summary>Permanent removal: a tombstone, so the Habit and everything of it stay gone whatever arrives later.</summary>
+public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At);
 public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At);
 public sealed record CheckInAdded(DateTime At, CheckIn CheckIn) : Op(At);
 /// <summary>A tombstone: the Check-in stays deleted whatever order Ops arrive in.</summary>
@@ -21,6 +33,11 @@ public sealed record CheckInDeleted(DateTime At, Guid CheckInId) : Op(At);
 public sealed record GroupUpserted(DateTime At, Group Group) : Op(At);
 /// <summary>Its Habits become ungrouped when read; they are not rewritten.</summary>
 public sealed record GroupDeleted(DateTime At, Guid GroupId) : Op(At);
+
+public sealed record EntryUpserted(DateTime At, ScorecardEntry Entry) : Op(At);
+public sealed record EntryDeleted(DateTime At, Guid EntryId) : Op(At);
+
+public sealed record AccentSet(DateTime At, Accent Accent) : Op(At);
 
 public interface IOpLog
 {

@@ -1,3 +1,4 @@
+using Microsoft.JSInterop;
 using System.Globalization;
 using Habitan.Core;
 
@@ -81,5 +82,12 @@ public static class Ui
         }
         var n = (int)Math.Min(Math.Ceiling(h.Amount), 12);
         return (n, (int)Math.Floor(Math.Min(h.Progress / h.Amount, 1) * n));
+    }
+
+    /// <summary>Restyles the whole app: habitan.css keys every accent colour off data-accent on the html element.</summary>
+    public static async Task ApplyAccent(IJSRuntime js, Accent a)
+    {
+        try { await js.InvokeVoidAsync("setAccent", a.ToString().ToLowerInvariant()); }
+        catch (JSException) { } // the page is going away; the next start applies it again
     }
 }

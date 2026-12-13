@@ -224,6 +224,7 @@
             <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i"><use href="#i-pencil" /></svg>Edit</button>
             <button class="ghost" aria-label="Move @d.Name up" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ Move up</button>
             <button class="ghost" aria-label="Move @d.Name down" disabled="@(index == siblings.Count - 1)" @onclick="() => Move(d.Id, index + 1)">↓ Move down</button>
+            <button class="ghost" @onclick="() => Archive(d)"><svg class="i"><use href="#i-archive" /></svg>Archive</button>
         </div>
     }
 </aside>
@@ -260,7 +261,15 @@
     DateOnly Day => selected ?? today;
     readonly HashSet<Guid> firing = [];
 
-    protected override void OnInitialized() => Refresh();
+    [SupplyParameterFromQuery] public Guid? Draft { get; set; }
+    [SupplyParameterFromQuery] public bool Groups { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+        if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
+        else if (Groups) OpenGroups();
+    }
 
     void Refresh()
     {
@@ -421,6 +430,21 @@
             Step = Ui.Num(h.Habit.Step), Cue = h.Habit.Cue, Icon = h.Habit.Icon, Style = h.Habit.Style,
             Glaze = h.IsBreak ? Glazes.Kiln[0] : h.Habit.Glaze, Group = h.Habit.GroupId?.ToString() ?? "",
         };
+    }
+
+    // A Scorecard entry turned into a Habit: the editor opens with its name and Direction filled in.
+    void OpenDraft(NewHabit n)
+    {
+        OpenEditor(null);
+        (form.Name, form.Direction, form.Amount, form.Unit) = (n.Name, n.Direction, Ui.Num(n.Amount), n.Unit);
+    }
+
+    void Archive(HabitProgress h)
+    {
+        Tracker.Archive(h.Id);
+        Refresh();
+        CloseSide();
+        ShowToast($"Archived {h.Name} · history kept in Settings");
     }
 
     void OpenGroups() => (mode, sideOpen, error, confirmDelete) = (Side.Groups, true, null, null);
