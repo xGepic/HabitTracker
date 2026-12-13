@@ -17,6 +17,7 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(LanguageSet), "language")]
 [JsonDerivedType(typeof(JournalUpserted), "journal")]
 [JsonDerivedType(typeof(JournalDeleted), "journal-")]
+[JsonDerivedType(typeof(MoodSet), "mood")]
 public abstract record Op(DateTime At)
 {
     /// <summary>Unique, so a merged Op is never applied twice.</summary>
@@ -46,6 +47,8 @@ public sealed record LanguageSet(DateTime At, Language Language) : Op(At);
 public sealed record JournalUpserted(DateTime At, JournalEntry Entry) : Op(At);
 /// <summary>A tombstone, so a delete wins over an edit made offline elsewhere.</summary>
 public sealed record JournalDeleted(DateTime At, Guid EntryId) : Op(At);
+/// <summary>The day's Mood, latest write wins; null clears it.</summary>
+public sealed record MoodSet(DateTime At, DateOnly Date, Mood? Mood) : Op(At);
 
 public interface IOpLog
 {

@@ -69,4 +69,7 @@ public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress
 public enum Language { English, German }
 
 /// <summary>Free text about a day. <paramref name="Written"/> is when it was first written; edits keep it.</summary>
+/// <summary>How a day felt, picked once per day on the Journal; worst first so the number reads as a score.</summary>
+public enum Mood { Awful = 1, Bad, Okay, Good, Great }
+
 public sealed record JournalEntry(Guid Id, DateOnly Date, string Text, DateTime Written);

@@ -225,5 +225,15 @@ public static class German
         ["A Journal entry can't be written for a future day."] = "Ein Tagebucheintrag kann nicht für einen künftigen Tag geschrieben werden.",
         ["A Journal entry needs some text."] = "Ein Tagebucheintrag braucht etwas Text.",
         ["A Scorecard entry needs some text."] = "Ein Scorecard-Eintrag braucht etwas Text.",
+        ["A Mood can't be picked for a future day."] = "Eine Stimmung kann nicht für einen künftigen Tag gewählt werden.",
+        // Mood
+        ["Mood"] = "Stimmung",
+        ["Mood, last 5 weeks"] = "Stimmung, letzte 5 Wochen",
+        ["no Mood"] = "keine Stimmung",
+        ["Great"] = "Super",
+        ["Good"] = "Gut",
+        ["Okay"] = "Okay",
+        ["Bad"] = "Schlecht",
+        ["Awful"] = "Furchtbar",
     };
 }

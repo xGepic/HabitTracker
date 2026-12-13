@@ -5,14 +5,46 @@
 <main class="main">
     <section class="screen on" aria-labelledby="jr-h">
         <div class="head"><div><h1 id="jr-h">@T("Journal")</h1><div class="sub">@T("What happened, in your own words")</div></div></div>
+        <div class="jcols">
         <form class="list jwrite" @onsubmit="Write">
             <label class="sr" for="jr-text">@T("New Journal entry")</label>
             <textarea class="input" id="jr-text" rows="4" placeholder="@T("How was your day?")" @bind="text"></textarea>
             <div class="jbar">
                 <label class="jday"><span>@T("Day")</span><input class="input" type="date" max="@Tracker.Today.ToString("yyyy-MM-dd")" @bind="day"></label>
+                <div class="moods" role="group" aria-label="@T("Mood")">
+                    @foreach (var m in Faces)
+                    {
+                        <button type="button" class="face @(Tracker.MoodOn(day) == m ? "on" : "")" aria-pressed="@(Tracker.MoodOn(day) == m)" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => PickMood(m)">@Face(m)</button>
+                    }
+                </div>
                 <button class="ghost" type="submit"><svg class="i"><use href="#i-plus" /></svg>@T("Save entry")</button>
             </div>
         </form>
+        <aside class="list mood" aria-labelledby="mood-h">
+            <h2 class="cap" id="mood-h">@T("Mood, last 5 weeks")</h2>
+            <div class="mcal">
+                @for (var i = 0; i < 7; i++)
+                {
+                    <span class="wd">@CalStart.AddDays(i).ToString("ddd", Ui.Culture)</span>
+                }
+                @for (var d = CalStart; d <= CalStart.AddDays(34); d = d.AddDays(1))
+                {
+                    var cell = d;
+                    var mood = Tracker.MoodOn(cell);
+                    <button type="button" class="mday @(cell == Tracker.Today ? "today" : "") @(cell == day ? "sel" : "")" disabled="@(cell > Tracker.Today)"
+                            aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => day = cell">
+                        @(mood is { } f ? Face(f) : cell.Day.ToString())
+                    </button>
+                }
+            </div>
+            <div class="mcount">
+                @foreach (var m in Faces)
+                {
+                    <span title="@MoodName(m)">@Face(m) <b>@Count(m)</b></span>
+                }
+            </div>
+        </aside>
+        <div class="jlist">
         @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
         @foreach (var date in entries.GroupBy(e => e.Date))
         {
@@ -55,6 +87,8 @@
         {
             <p class="empty">@T("Nothing written yet. Start with today.")</p>
         }
+        </div>
+        </div>
     </section>
 </main>
 
@@ -82,6 +116,20 @@
         catch (ArgumentException e) { error = T(e.Message); }
         entries = Tracker.Journal();
     }
+
+    static readonly Mood[] Faces = [Mood.Great, Mood.Good, Mood.Okay, Mood.Bad, Mood.Awful]; // good to bad, as on the day row
+
+    static string Face(Mood m) => m switch { Mood.Great => "😄", Mood.Good => "🙂", Mood.Okay => "😐", Mood.Bad => "🙁", _ => "😢" };
+
+    static string MoodName(Mood m) => m switch { Mood.Great => T("Great"), Mood.Good => T("Good"), Mood.Okay => T("Okay"), Mood.Bad => T("Bad"), _ => T("Awful") };
+
+    /// <summary>Monday of the week four weeks before this one, so today's week is the last row.</summary>
+    DateOnly CalStart => Periods.Start(Period.Week, Tracker.Today).AddDays(-28);
+
+    int Count(Mood m) => Tracker.Moods().Count(x => x.Value == m && x.Key >= CalStart);
+
+    // Picking the current Mood again clears it.
+    void PickMood(Mood m) => Do(() => Tracker.SetMood(day, Tracker.MoodOn(day) == m ? null : m));
 
     void Write() => Do(() => { Tracker.WriteJournal(text ?? "", day); text = null; });
 

@@ -38,6 +38,7 @@ public class SyncTests
             .Concat(t.Groups().Select(g => $"group {g.Name} {g.Order}"))
             .Concat(t.Scorecard().Select(e => $"entry {e.Text} {e.Rating} {e.Order}"))
             .Concat(t.Journal().Select(j => $"journal {j.Date} {j.Text}"))
+            .Concat(t.Moods().OrderBy(m => m.Key).Select(m => $"mood {m.Key} {m.Value}"))
             .Append($"accent {t.Accent}")
             .Append($"language {t.Language}"));
 
@@ -178,6 +179,21 @@ public class SyncTests
         await SyncBoth();
 
         Assert.Equal(["From B", "From A", "Shared (B)"], a.T.Journal().Select(j => j.Text));
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+    }
+
+    [Fact]
+    public async Task The_later_Mood_for_a_day_wins_and_other_days_are_kept()
+    {
+        var today = a.T.Today;
+        a.T.SetMood(today, Mood.Bad); Later();
+        b.T.SetMood(today.AddDays(-1), Mood.Okay); Later();
+        b.T.SetMood(today, Mood.Great); Later();
+
+        await SyncBoth();
+
+        Assert.Equal(Mood.Great, a.T.MoodOn(today));
+        Assert.Equal(Mood.Okay, a.T.MoodOn(today.AddDays(-1)));
         Assert.Equal(Snapshot(a.T), Snapshot(b.T));
     }
 

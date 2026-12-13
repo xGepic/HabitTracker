@@ -24,6 +24,7 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 16 | OneDrive remote store and sync triggers | 01, 14, 15 | [x] | [ ] |
 | 17 | Language setting: English and German | 14 | [x] | [x] |
 | 18 | Journal | 02 | [x] | [x] |
+| 19 | Mood on the Journal | 18 | [x] | [x] |
 
 Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
 
@@ -349,3 +350,21 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] An entry can be edited (its date stays) and deleted after a confirmation
 - [x] A day can have several entries; entries written on two devices offline are both kept after sync, a delete wins over an edit, and the later edit wins
 - [x] Core tests cover writing, ordering, backfill, validation, edit, delete and the sync cases
+
+---
+
+# 19: Mood on the Journal
+
+**What to build:** On the Journal's day row, next to the date and "Save entry", five faces from good to bad (😄 🙂 😐 🙁 😢) set that day's Mood with one tap; tapping the chosen face again clears it. Beside the entries on wide screens, and above them on narrow ones, a five-week calendar shows each day's Mood with a count per face; tapping a day selects it on the day row. Moods sync like everything else.
+
+**Source:** user request after v1 planning; not in spec-v1.
+
+**Blocked by:** 18
+
+**Status:** done
+
+- [x] A day has at most one Mood; picking again replaces it, picking the same face clears it, and a future day is refused
+- [x] The Mood is saved on tap, without writing an entry
+- [x] The calendar runs Monday to Sunday, ends with this week, and counts each face over those five weeks
+- [x] The later Mood for a day wins after sync; Moods of other days are kept
+- [x] Core tests cover picking, replacing, clearing, validation, restart and sync

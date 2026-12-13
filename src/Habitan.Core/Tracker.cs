@@ -15,6 +15,7 @@ public sealed class Tracker
     readonly HashSet<Guid> live = [], deleted = [];
     readonly Dictionary<Guid, JournalEntry> journal = [];
     readonly HashSet<Guid> deletedJournal = [];
+    readonly Dictionary<DateOnly, Mood> moods = [];
 
     public Tracker(IClock clock, IOpLog log, string device = "local")
     {
@@ -31,7 +32,7 @@ public sealed class Tracker
     {
         habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
         live.Clear(); deleted.Clear(); deletedGroups.Clear(); deletedHabits.Clear(); deletedEntries.Clear();
-        journal.Clear(); deletedJournal.Clear();
+        journal.Clear(); deletedJournal.Clear(); moods.Clear();
         (Accent, Language) = (default, default);
         foreach (var op in log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal)) Apply(op);
     }
@@ -244,6 +245,18 @@ public sealed class Tracker
         if (journal.ContainsKey(id)) Record(new JournalDeleted(clock.Now, id));
     }
 
+    public Mood? MoodOn(DateOnly day) => moods.TryGetValue(day, out var m) ? m : null;
+
+    /// <summary>Every day that has a Mood.</summary>
+    public IReadOnlyDictionary<DateOnly, Mood> Moods() => new Dictionary<DateOnly, Mood>(moods);
+
+    /// <summary>Picks the day's Mood; null clears it.</summary>
+    public void SetMood(DateOnly day, Mood? mood)
+    {
+        if (day > Today) throw new ArgumentException("A Mood can't be picked for a future day.");
+        Record(new MoodSet(clock.Now, day, mood));
+    }
+
     static string JournalText(string text) =>
         string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("A Journal entry needs some text.") : text.Trim();
 
@@ -379,6 +392,8 @@ public sealed class Tracker
             case LanguageSet l: Language = l.Language; break;
             case JournalUpserted j when !deletedJournal.Contains(j.Entry.Id): journal[j.Entry.Id] = j.Entry; break;
             case JournalDeleted j: deletedJournal.Add(j.EntryId); journal.Remove(j.EntryId); break;
+            case MoodSet { Mood: { } m } s: moods[s.Date] = m; break;
+            case MoodSet s: moods.Remove(s.Date); break;
             case GoalVersionAdded g when !deletedHabits.Contains(g.Version.HabitId): goals.Add(g.Version); break;
             case CheckInAdded c when !deleted.Contains(c.CheckIn.Id) && !deletedHabits.Contains(c.CheckIn.HabitId) && live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d:
