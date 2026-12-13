@@ -18,21 +18,21 @@ public class SettingsTests
     }
 
     [Fact]
-    public void The_language_defaults_to_english_and_a_choice_survives_a_restart()
+    public void The_language_defaults_to_german_and_a_choice_survives_a_restart()
     {
         var tracker = new Tracker(clock, log);
-        Assert.Equal(Language.English, tracker.Language);
+        Assert.Equal(Language.German, tracker.Language);
 
-        tracker.SetLanguage(Language.German);
+        tracker.SetLanguage(Language.English);
 
-        Assert.Equal(Language.German, new Tracker(clock, log).Language);
+        Assert.Equal(Language.English, new Tracker(clock, log).Language);
     }
 
     [Fact]
-    public void The_theme_defaults_to_light_and_a_choice_survives_a_restart()
+    public void The_theme_defaults_to_dark_and_a_choice_survives_a_restart()
     {
         var tracker = new Tracker(clock, log);
-        Assert.Equal(Theme.Light, tracker.Theme);
+        Assert.Equal(Theme.Dark, tracker.Theme);
 
         tracker.SetTheme(Theme.Automatic);
 

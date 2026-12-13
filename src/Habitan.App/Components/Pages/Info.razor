@@ -1,0 +1,58 @@
+@page "/info"
+@inherits SyncedPage
+
+@* Ticket 46: what each tab is for and how to use it. *@
+<main class="main">
+    <section class="screen on" aria-labelledby="info-h">
+        <div class="head"><div><h1 id="info-h">@T("Info")</h1><div class="sub">@T("What each tab is for and how to use it")</div></div></div>
+        @foreach (var (icon, title, lines) in Sections)
+        {
+            <div class="map info">
+                <h2><svg class="i"><use href="#i-@icon" /></svg>@title</h2>
+                <ul>@foreach (var line in lines) { <li>@line</li> }</ul>
+            </div>
+        }
+    </section>
+</main>
+
+@code {
+    protected override void Reload() { }
+
+    static (string Icon, string Title, string[] Lines)[] Sections =>
+    [
+        ("calendar-days", T("Today"), [
+            T("Your habits for the day. Tap a tile to add one Step; a habit done once a day is simply checked, and a second tap unchecks it."),
+            T("Hold a tile (or press Shift+Enter) to enter any amount and a note. Undo in the message at the bottom takes the last entry back."),
+            T("The arrows at the top log for an earlier day; + adds a new habit."),
+            T("Drag the grip ⠿ on the right of a habit to change the order, or drop it in another group. Groups are set up under “Edit groups”."),
+            T("Tap a habit's name for its details: Streak, best Streak, totals, heat map, Check-ins, Pauses, edit and archive."),
+        ]),
+        ("bell", T("The bell"), [
+            T("The number shows what is still open today: Build habits not yet Met, and today's Mood if it isn't picked yet."),
+            T("Open it to check off simple habits or pick the Mood right there; tap a habit to see its details."),
+        ]),
+        ("grid-3x3", T("Heat maps"), [
+            T("The weekly review compares this week with the last one: goals Met, average Mood, the strongest habit and the one needing attention. The arrows step back through earlier weeks."),
+            T("The heat maps show the share of goals Met for each day, week and month; darker means more."),
+            T("Below: your Mood over the last 26 weeks and by weekday, and which habits go along with better days."),
+        ]),
+        ("clipboard-list", T("Scorecard"), [
+            T("List what you already do in a day and rate each behaviour honestly: positive, neutral or negative."),
+            T("Turn an entry into a habit with one tap: a negative one becomes a Break habit, the others a Build habit."),
+        ]),
+        ("book-open", T("Journal"), [
+            T("Write a few lines about a day and pick how it felt. Choose another day to fill it in later."),
+            T("Search finds older entries; the small calendar shows your Mood over the last 5 weeks."),
+        ]),
+        ("settings", T("Settings"), [
+            T("Choose the language, light or dark mode and the accent colour."),
+            T("Connect OneDrive to keep your phone and PC in step, and find archived habits to restore or delete."),
+        ]),
+        ("flame", T("Terms"), [
+            T("Build habits have a Goal to reach in each Period (a day, week or month); Break habits have a Limit to stay within."),
+            T("A Streak counts Met Periods in a row. One missed Period is forgiven; a second in a row starts it again."),
+            T("Pause a habit for holidays or illness: paused days count neither for nor against the Streak."),
+            T("Milestones: at 7, 30, 100 and 365 in a row the message at the bottom says so."),
+        ]),
+    ];
+}

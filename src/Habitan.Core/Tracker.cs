@@ -34,7 +34,7 @@ public sealed class Tracker
     {
         habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
         live.Clear(); journal.Clear(); tombstones.Clear(); moods.Clear(); pauses.Clear();
-        (Accent, Language, Theme) = (default, default, default);
+        (Accent, Language, Theme) = (default, Language.German, Theme.Dark); // the defaults until the user chooses
         var ops = log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal).ToList();
         foreach (var op in ops) Apply(op);
         Purge(ops); // also removes deleted data that arrived from another device
@@ -52,12 +52,12 @@ public sealed class Tracker
 
     public void SetAccent(Accent accent) => Record(new AccentSet(clock.Now, accent));
 
-    /// <summary>The app's language: English until the user chooses another. Synced like the accent.</summary>
+    /// <summary>The app's language: German until the user chooses another. Synced like the accent.</summary>
     public Language Language { get; private set; }
 
     public void SetLanguage(Language language) => Record(new LanguageSet(clock.Now, language));
 
-    /// <summary>Light until the user chooses another. Synced like the accent.</summary>
+    /// <summary>Dark until the user chooses another. Synced like the accent.</summary>
     public Theme Theme { get; private set; }
 
     public void SetTheme(Theme theme) => Record(new ThemeSet(clock.Now, theme));

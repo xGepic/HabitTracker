@@ -786,3 +786,18 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] `Tracker.MoveHabit(id, group, index)` with a test
 - [x] Checked on Windows with the mouse, both directions
 - [ ] A Group with no Habits isn't on Today, so it can't be dropped into (the editor does that)
+
+---
+
+# 46: German and dark by default, and an Info tab
+
+**What to build:** Until the user picks otherwise, the app is in German and dark mode (the first frame too). A new Info tab in the rail explains each tab, the bell and the main terms (Build and Break, Streak, Pause, milestones).
+
+**Source:** user request.
+
+**Blocked by:** 17, 32
+
+**Status:** done
+
+- [x] Defaults in `Tracker.Reload` and index.html; Settings tests updated
+- [x] Info page in English and German, checked on Windows
