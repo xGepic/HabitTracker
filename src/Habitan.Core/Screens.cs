@@ -64,18 +64,14 @@ public sealed class TodayList
         return true;
     }
 
-    /// <summary>The Streak the last log just reached, if it is one of <see cref="Milestones"/>; otherwise null (ticket 44).</summary>
+    /// <summary>The Streak the last log just reached, if it is a milestone; otherwise null (ticket 44).</summary>
     public int? Milestone { get; private set; }
-
-    public static readonly int[] Milestones = [7, 30, 100, 365];
 
     /// <summary>Logs a Check-in on the shown day: one Step, or <paramref name="amount"/>.</summary>
     public void Log(HabitProgress h, decimal? amount, string? note)
     {
-        var (wasMet, before) = (h.State == PeriodState.Met, tracker.Streak(h.Id));
-        tracker.LogCheckIn(h.Id, amount, note, Day);
-        var after = tracker.Streak(h.Id);
-        Milestone = after > before && Milestones.Contains(after) ? after : null;
+        var wasMet = h.State == PeriodState.Met;
+        Milestone = Milestones.Log(tracker, h.Id, amount, note, Day);
         loggedOn = Day;
         Refresh();
         firing.Clear();
@@ -88,6 +84,21 @@ public sealed class TodayList
         tracker.Undo(loggedOn);
         firing.Clear();
         Refresh();
+    }
+}
+
+/// <summary>Streak milestones (ticket 44): one rule for every place a Check-in is logged, Today and the bell.</summary>
+public static class Milestones
+{
+    public static readonly int[] Streaks = [7, 30, 100, 365];
+
+    /// <summary>Logs a Check-in (see <see cref="Tracker.LogCheckIn"/>) and returns the Streak it reached if that is a milestone, else null.</summary>
+    public static int? Log(Tracker tracker, Guid habitId, decimal? amount = null, string? note = null, DateOnly? on = null)
+    {
+        var before = tracker.Streak(habitId);
+        tracker.LogCheckIn(habitId, amount, note, on);
+        var after = tracker.Streak(habitId);
+        return after > before && Streaks.Contains(after) ? after : null;
     }
 }
 

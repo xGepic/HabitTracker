@@ -769,7 +769,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 **Status:** done
 
 - [x] `TodayList.Milestone` with tests; a log that leaves the Streak unchanged is no milestone
-- [ ] Not shown for check-offs from the bell
+- [x] Also shown for check-offs from the bell (one rule in `Milestones.Log`)
 
 ---
 
@@ -785,7 +785,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 - [x] `Tracker.MoveHabit(id, group, index)` with a test
 - [x] Checked on Windows with the mouse, both directions
-- [ ] A Group with no Habits isn't on Today, so it can't be dropped into (the editor does that)
+- A Group with no Habits isn't on Today, so it can't be dropped into; the editor does that (wanted this way)
 
 ---
 

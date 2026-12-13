@@ -58,6 +58,14 @@ public class StatsAndMilestoneTests
     }
 
     [Fact]
+    public void Checking_off_from_the_bell_reaches_a_milestone_too()
+    {
+        var read = Daily("Read", 6, 5, 4, 3, 2, 1);
+        Assert.Equal(7, Milestones.Log(T, read));
+        Assert.Null(Milestones.Log(T, read));
+    }
+
+    [Fact]
     public void An_ordinary_log_is_no_milestone()
     {
         var read = Daily("Read", 2, 1);

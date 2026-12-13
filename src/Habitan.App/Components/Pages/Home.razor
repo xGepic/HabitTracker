@@ -499,7 +499,7 @@
     /// Drops the dragged Habit or Group just before or <paramref name="after"/> <paramref name="targetId"/>. A Habit dropped
     /// in another Group joins it (ticket 45).
     /// </summary>
-    // shortcut: a Group with no Habits isn't shown on Today, so it can't be dropped into; the editor does that.
+    // A Group with no Habits isn't shown on Today, so it can't be dropped into; the editor does that (wanted this way).
     [JSInvokable]
     public Task Reorder(string list, Guid id, Guid targetId, bool after) => InvokeAsync(() =>
     {
