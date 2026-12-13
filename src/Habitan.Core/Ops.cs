@@ -21,6 +21,8 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(JournalUpserted), "journal")]
 [JsonDerivedType(typeof(JournalDeleted), "journal-")]
 [JsonDerivedType(typeof(MoodSet), "mood")]
+[JsonDerivedType(typeof(PauseAdded), "pause")]
+[JsonDerivedType(typeof(PauseDeleted), "pause-")]
 public abstract record Op(DateTime At)
 {
     /// <summary>Unique, so a merged Op is never applied twice.</summary>
@@ -66,6 +68,12 @@ public sealed record JournalUpserted(DateTime At, JournalEntry Entry) : Op(At) {
 public sealed record JournalDeleted(DateTime At, Guid EntryId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => EntryId; }
 /// <summary>The day's Mood, latest write wins; null clears it.</summary>
 public sealed record MoodSet(DateTime At, DateOnly Date, Mood? Mood) : Op(At) { public override Guid[] DiesWith() => []; }
+
+public sealed record PauseAdded(DateTime At, Pause Pause) : Op(At)
+{
+    public override Guid[] DiesWith() => Pause.HabitId is { } h ? [Pause.Id, h] : [Pause.Id];
+}
+public sealed record PauseDeleted(DateTime At, Guid PauseId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => PauseId; }
 
 public interface IOpLog
 {

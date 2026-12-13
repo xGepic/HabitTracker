@@ -650,3 +650,79 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] `HabitHistory` holds Period judging, the Streak and the heat map; the existing Streak and heat map tests pass unchanged
 - [x] `Periods.WeeksBack` replaces four copies of the window maths
 - [x] The German-text check scans every Core file, not only Tracker.cs
+
+---
+
+# 37: Pause a Habit
+
+**What to build:** From a Habit's detail, pause it, or every Habit, for a range of days (a holiday, an illness). A Period touching a Pause that isn't Met is Paused: it neither adds to nor breaks the Streak, isn't on the bell's list, and is left out of the overall heat maps. A Pause can be removed; one for every Habit also covers Habits added later. Pauses sync like everything else and go when their Habit is deleted.
+
+**Source:** user request (suggestion 5).
+
+**Blocked by:** 07, 26
+
+**Status:** done
+
+- [x] Pause and Pause all habits in the detail, with From and To; current and upcoming Pauses listed with a remove button
+- [x] Paused tiles say "Paused today/this week", heat map cells are hatched
+- [x] Core tests: Streak skips Paused Periods, Met stays Met, Unpause restores misses, overall heat map and the bell leave them out
+
+---
+
+# 38: Weekly review
+
+**What to build:** A "This week" card at the top of Heat maps: the share of daily and weekly Periods Met so far, the average Mood, the strongest Habit and the one needing attention, each beside last week's figure. A Period counts once it has ended or is Met, so the week in progress isn't marked down for days still to come.
+
+**Source:** user request (suggestion 6).
+
+**Blocked by:** 10, 19
+
+**Status:** done
+
+- [x] `Tracker.Review(day)` with tests; no weakest when everything was Met
+- [x] Card on Heat maps, in English and German
+
+---
+
+# 39: Mood by weekday
+
+**What to build:** Under the Mood heat map, the average Mood for each weekday, Monday first, as a face and a number.
+
+**Source:** user request (suggestion 7).
+
+**Blocked by:** 22
+
+**Status:** done
+
+- [x] `Tracker.MoodByWeekday()` with a test; days without any Mood show a dash
+
+---
+
+# 40: Faster screens
+
+**What to build:** Tracker keeps each Habit's history (ticket 36) until the next change or the next day, so a screen update no longer walks every Habit's whole history again for each Streak, heat map and tile.
+
+**Source:** user request (suggestion 11).
+
+**Blocked by:** 36
+
+**Status:** done
+
+- [x] The cache is dropped on every applied Op and at midnight, and rebuilt when a Habit itself changed
+- [x] A test moves the date and logs while cached; all earlier tests pass
+
+---
+
+# 41: Drag to reorder
+
+**What to build:** Drag a grip to reorder Habits within their Group on Today, and Groups in the Groups panel. Works with mouse and touch; the grip shows on hover on the PC. The ↑ ↓ buttons stay for the keyboard and screen readers.
+
+**Source:** user request (suggestion 12).
+
+**Blocked by:** 10
+
+**Status:** done
+
+- [x] A line shows where the item will land; dropping moves it
+- [x] Habits can't be dragged into another Group (the editor does that)
+- [x] Checked on Windows with the mouse

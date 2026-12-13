@@ -2,16 +2,20 @@ namespace Habitan.Core;
 
 /// <summary>
 /// One Habit's record over time: each Period judged against the Goal or Limit in force then, its Streak and its heat map.
-/// Pure: built from the Habit's own Goal versions and Check-ins, so it knows nothing about the log or other Habits.
+/// Pure: built from the Habit's own Goal versions, Check-ins and Pauses, so it knows nothing about the log or other Habits.
+/// Tracker keeps one per Habit until the next change or the next day, so the full history is walked once, not per render.
 /// </summary>
 sealed class HabitHistory
 {
     readonly List<GoalVersion> versions;
     readonly Dictionary<DateOnly, decimal> sums;
+    readonly List<Pause> pauses;
     readonly DateOnly today;
+    List<HabitProgress>? all;
 
-    public HabitHistory(Habit habit, IEnumerable<GoalVersion> goals, IEnumerable<CheckIn> checkIns, DateOnly today)
+    public HabitHistory(Habit habit, IEnumerable<GoalVersion> goals, IEnumerable<CheckIn> checkIns, IEnumerable<Pause> pauses, DateOnly today)
     {
+        this.pauses = pauses.ToList();
         var ins = checkIns.ToList();
         (Habit, this.today) = (habit, today);
         versions = goals.OrderBy(g => g.From).ToList();
@@ -35,11 +39,14 @@ sealed class HabitHistory
         var state = Habit.Direction == Direction.Build
             ? progress >= amount ? PeriodState.Met : ended ? PeriodState.Unmet : PeriodState.InProgress
             : progress > amount ? PeriodState.Unmet : ended ? PeriodState.Met : PeriodState.OnTrack;
+        if (state != PeriodState.Met && pauses.Any(p => p.Covers(start, end))) state = PeriodState.Paused;
         return new HabitProgress(Habit, amount, progress, state, start, end);
     }
 
     /// <summary>Every Period from the one containing the Start to the current one (or the archive date's), oldest first.</summary>
-    public List<HabitProgress> All()
+    public IReadOnlyList<HabitProgress> All() => all ??= Walk();
+
+    List<HabitProgress> Walk()
     {
         var last = Habit.Archived is { } a && a < today ? a : today;
         var list = new List<HabitProgress>();
@@ -47,7 +54,7 @@ sealed class HabitHistory
         return list;
     }
 
-    /// <inheritdoc cref="Tracker.Streak"/>
+    /// <inheritdoc cref="Tracker.Streak"/> Paused Periods are skipped: they neither add nor count as a miss.
     public int Streak()
     {
         var history = All();

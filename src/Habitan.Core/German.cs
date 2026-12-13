@@ -256,5 +256,31 @@ public static class German
         ["Not enough days yet: a habit shows once it has 3 days with a Mood when you logged it and 3 when you didn't."] = "Noch zu wenige Tage: Eine Gewohnheit erscheint, sobald sie 3 Tage mit Stimmung hat, an denen du sie eingetragen hast, und 3, an denen nicht.",
         ["Logged: {0} over {1} days"] = "Eingetragen: {0} an {1} Tagen",
         ["Not logged: {0} over {1} days"] = "Nicht eingetragen: {0} an {1} Tagen",
+        // Pauses
+        ["Pauses"] = "Pausen",
+        ["Paused days count neither for nor against the Streak."] = "Pausierte Tage zählen weder für noch gegen die Serie.",
+        ["All habits"] = "Alle Gewohnheiten",
+        ["Remove the pause {0}"] = "Pause {0} entfernen",
+        ["From"] = "Von",
+        ["To"] = "Bis",
+        ["Pause"] = "Pausieren",
+        ["Pause all habits"] = "Alle Gewohnheiten pausieren",
+        ["{0} – {1}"] = "{0} – {1}",
+        ["Paused {0}"] = "{0} pausiert",
+        ["{0}: paused"] = "{0}: pausiert",
+        ["That Habit doesn't exist."] = "Diese Gewohnheit gibt es nicht.",
+        ["A Pause must end on or after the day it starts."] = "Eine Pause muss am Tag ihres Beginns oder danach enden.",
+        // Weekly review and Mood by weekday
+        ["This week"] = "Diese Woche",
+        ["Goals met"] = "Ziele erreicht",
+        ["{0} of {1}"] = "{0} von {1}",
+        ["last week {0}"] = "letzte Woche {0}",
+        ["Strongest"] = "Am stärksten",
+        ["Needs attention"] = "Braucht Aufmerksamkeit",
+        ["Everything Met so far"] = "Bisher alles erreicht",
+        ["By weekday"] = "Nach Wochentag",
+        ["{0} days"] = "{0} Tage",
+        // Reorder
+        ["Drag to reorder"] = "Zum Umsortieren ziehen",
     };
 }

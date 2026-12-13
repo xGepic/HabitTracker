@@ -47,6 +47,10 @@ _Avoid_: Created date, begin date
 **Progress**:
 The sum of a Period's Check-ins measured against the Goal, shown as a filling bar.
 
+**Pause**:
+A range of days on which one Habit, or every Habit, is not judged, e.g. a holiday. A Period touching a Pause that isn't Met is Paused: it counts neither for nor against the Streak.
+_Avoid_: Vacation, skip, freeze
+
 **Met**:
 A Period whose Progress has reached the Goal (Build), or has ended without exceeding the Limit (Break).
 _Avoid_: Done, completed, achieved

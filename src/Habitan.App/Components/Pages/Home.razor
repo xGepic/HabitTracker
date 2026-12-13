@@ -2,6 +2,7 @@
 @inject NavigationManager Nav
 @inherits SyncedPage
 @inject Tracker Tracker
+@inject IJSRuntime JS
 
 <main class="main">
     <section class="screen on" aria-labelledby="today-h">
@@ -28,7 +29,7 @@
         }
         @foreach (var section in rows.GroupBy(r => r.Habit.GroupId))
         {
-            <div class="group" @key="section.Key">
+            <div class="group" @key="section.Key" data-sort-list="habits">
                 @if (section.Key is { } g)
                 {
                     <h2 class="cap">@groups.First(x => x.Id == g).Name</h2>
@@ -36,7 +37,7 @@
                 @foreach (var h in section)
                 {
                     var (streak, dots) = (Tracker.Streak(h.Id), Ui.Dots(h));
-                    <div class="row @(h.Id == Detail?.Id && sideOpen ? "sel" : "")" style="--c:@Ui.Glaze(h.Habit)" @key="h.Id">
+                    <div class="row @(h.Id == Detail?.Id && sideOpen ? "sel" : "")" style="--c:@Ui.Glaze(h.Habit)" @key="h.Id" data-sort-id="@h.Id">
                         <button class="@Ui.TileClass(h, list.IsFiring(h.Id))" style="--p:@Ui.Pct(h)" aria-label="@TapLabel(h)"
                                 role="@(h.IsCheckbox ? "checkbox" : null)" aria-checked="@(h.IsCheckbox ? (h.State == PeriodState.Met ? "true" : "false") : null)"
                                 @onclick="() => Tap(h)" @onpointerdown="() => Down(h)" @onpointerup="Up" @onpointerleave="Up" @onpointercancel="Up"
@@ -59,12 +60,13 @@
                                     @foreach (var c in mini)
                                     {
                                         var level = Ui.Level(c.Intensity);
-                                        <i class="cell @(c.Over ? "brk-over" : "") @(c.Current ? "now" : "")" data-l="@(level > 0 && !c.Over ? level : null)"></i>
+                                        <i class="cell @(c.Over ? "brk-over" : "") @(c.State == PeriodState.Paused ? "paused" : "") @(c.Current ? "now" : "")" data-l="@(level > 0 && !c.Over && c.State != PeriodState.Paused ? level : null)"></i>
                                     }
                                 </div>
                             }
                         </button>
                         <div class="streak"><b>@streak</b><span>@Ui.StreakUnit(h.Habit.Period, streak)</span></div>
+                        <span class="grip" data-sort-grip aria-hidden="true" title="@T("Drag to reorder")">⠿</span>
                     </div>
                 }
             </div>
@@ -164,10 +166,11 @@
         <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Today")</button>
         <h2>@T("Groups")</h2>
         <p class="sub" style="margin-bottom:18px">@T("Deleting a Group keeps its Habits; they become ungrouped.")</p>
-        <div class="list">
+        <div class="list" data-sort-list="groups">
             @foreach (var (g, i) in groups.Select((g, i) => (g, i)))
             {
-                <div class="li" style="flex-wrap:wrap" @key="g.Id">
+                <div class="li" style="flex-wrap:wrap" @key="g.Id" data-sort-id="@g.Id">
+                    <span class="grip" data-sort-grip aria-hidden="true" title="@T("Drag to reorder")">⠿</span>
                     <div class="grow"><label class="sr" for="g-@g.Id">@T("Group name")</label><input id="g-@g.Id" class="input" value="@g.Name" @onchange="e => Rename(g.Id, e.Value as string)"></div>
                     <button class="ghost" aria-label="@T("Move {0} up", g.Name)" disabled="@(i == 0)" @onclick="() => { Tracker.MoveGroup(g.Id, i - 1); Refresh(); }">↑</button>
                     <button class="ghost" aria-label="@T("Move {0} down", g.Name)" disabled="@(i == groups.Count - 1)" @onclick="() => { Tracker.MoveGroup(g.Id, i + 1); Refresh(); }">↓</button>
@@ -222,6 +225,26 @@
                 }
             </div>
         </div>
+        <div class="section">
+            <h3>@T("Pauses")</h3>
+            <p class="sub">@T("Paused days count neither for nor against the Streak.")</p>
+            <div class="list">
+                @foreach (var p in Tracker.Pauses(d.Id).Where(p => p.To >= today))
+                {
+                    <div class="li" @key="p.Id">
+                        <div class="grow"><div class="t">@PauseRange(p)</div>@if (p.HabitId == null) { <div class="s">@T("All habits")</div> }</div>
+                        <button class="iconbtn" aria-label="@T("Remove the pause {0}", PauseRange(p))" @onclick="() => { Tracker.Unpause(p.Id); Refresh(); }"><svg class="i"><use href="#i-x" /></svg></button>
+                    </div>
+                }
+                <form class="li pauseform" @onsubmit="() => AddPause(d.Id, false)">
+                    <label class="jday"><span>@T("From")</span><input class="input" type="date" @bind="pauseFrom"></label>
+                    <label class="jday"><span>@T("To")</span><input class="input" type="date" @bind="pauseTo"></label>
+                    <button class="ghost" type="submit">@T("Pause")</button>
+                    <button class="link" type="button" @onclick="() => AddPause(null, true)">@T("Pause all habits")</button>
+                </form>
+            </div>
+            @if (pauseError != null) { <p class="field err" role="alert">@pauseError</p> }
+        </div>
         <div class="actions section">
             <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i"><use href="#i-pencil" /></svg>@T("Edit")</button>
             <button class="ghost" aria-label="@T("Move {0} up", d.Name)" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ @T("Move up")</button>
@@ -271,6 +294,7 @@
     protected override void OnInitialized()
     {
         list = new TodayList(Tracker);
+        (pauseFrom, pauseTo) = (Tracker.Today, Tracker.Today.AddDays(6));
         base.OnInitialized();
         if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
         else if (Groups) OpenGroups();
@@ -453,6 +477,54 @@
         }
         catch (ArgumentException e) { error = T(e.Message); }
     }
+
+    // ---- reorder by dragging a grip (ticket 41): index.html's habitanSort follows the pointer, mouse or touch ----
+    DotNetObjectReference<Home>? self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        self = DotNetObjectReference.Create(this);
+        try { await JS.InvokeVoidAsync("habitanSort", self); } catch (JSException) { } // stale index.html: the ↑ ↓ buttons still work
+    }
+
+    /// <summary>Moves the dragged Habit or Group to <paramref name="targetId"/>'s place. Habits move within their own Group only.</summary>
+    [JSInvokable]
+    public Task Reorder(string list, Guid id, Guid targetId) => InvokeAsync(() =>
+    {
+        if (list == "groups" && groups.ToList().FindIndex(g => g.Id == targetId) is var gi and >= 0) Tracker.MoveGroup(id, gi);
+        if (list == "habits" && rows.FirstOrDefault(r => r.Id == targetId) is { } target)
+        {
+            var siblings = rows.Where(r => r.Habit.GroupId == target.Habit.GroupId).ToList();
+            if (siblings.Any(r => r.Id == id)) Tracker.MoveHabit(id, siblings.FindIndex(r => r.Id == targetId)); // shortcut: no moving between Groups by drag; the editor does that
+        }
+        Refresh();
+        StateHasChanged();
+    });
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        self?.Dispose();
+    }
+
+    // ---- pauses ----
+    DateOnly pauseFrom, pauseTo;
+    string? pauseError;
+
+    void AddPause(Guid? habitId, bool all)
+    {
+        try
+        {
+            Tracker.Pause(all ? null : habitId, pauseFrom, pauseTo);
+            pauseError = null;
+            Refresh();
+        }
+        catch (ArgumentException e) { pauseError = T(e.Message); }
+    }
+
+    string PauseRange(Pause p) => p.From == p.To ? p.From.ToString(T("d MMM"), Ui.Culture)
+        : T("{0} – {1}", p.From.ToString(T("d MMM"), Ui.Culture), p.To.ToString(T("d MMM"), Ui.Culture));
 
     void Move(Guid id, int index)
     {

@@ -32,6 +32,44 @@
     <script src="_framework/blazor.webview.js" autostart="false"></script>
     <script>
         // Pull-to-refresh on touch screens: pull the main list down from the top and let go to sync now (ticket 16).
+        // Reorder by dragging a [data-sort-grip] onto another [data-sort-id] in the same [data-sort-list]; mouse and touch alike.
+        // The listeners go on once; each Today screen just hands over its .NET object.
+        window.habitanSort = app => {
+            const first = !window.habitanSortApp;
+            window.habitanSortApp = app;
+            if (!first) return;
+            let drag = null;
+            const unmark = () => document.querySelectorAll('.sort-before,.sort-after').forEach(x => x.classList.remove('sort-before', 'sort-after'));
+            const clear = () => { unmark(); document.querySelectorAll('.sort-from').forEach(x => x.classList.remove('sort-from')); };
+            addEventListener('pointerdown', e => {
+                const grip = e.target.closest('[data-sort-grip]');
+                if (!grip) return;
+                const item = grip.closest('[data-sort-id]');
+                drag = { item, list: item.closest('[data-sort-list]'), target: null };
+                item.classList.add('sort-from');
+                grip.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            });
+            addEventListener('pointermove', e => {
+                if (!drag) return;
+                const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-sort-id]');
+                const same = over && over.closest('[data-sort-list]') === drag.list; // Habits stay in their own Group
+                unmark();
+                drag.target = same && over !== drag.item ? over : null;
+                // moving down lands after the target, moving up before it (Tracker's MoveTo)
+                drag.target?.classList.add(drag.item.compareDocumentPosition(drag.target) & Node.DOCUMENT_POSITION_FOLLOWING ? 'sort-after' : 'sort-before');
+            });
+            const end = () => {
+                if (!drag) return;
+                const { item, list, target } = drag;
+                drag = null;
+                clear();
+                if (target) window.habitanSortApp.invokeMethodAsync('Reorder', list.dataset.sortList, item.dataset.sortId, target.dataset.sortId);
+            };
+            addEventListener('pointerup', end);
+            addEventListener('pointercancel', () => { drag = null; clear(); });
+        };
+
         window.habitanPull = app => {
             let startY = null, ready = false;
             const root = document.documentElement;

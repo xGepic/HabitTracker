@@ -15,6 +15,9 @@ public sealed class Tracker
     readonly Dictionary<Guid, JournalEntry> journal = [];
     readonly HashSet<Guid> tombstones = []; // every deleted id, of any kind: see Op.DiesWith
     readonly Dictionary<DateOnly, Mood> moods = [];
+    readonly Dictionary<Guid, Pause> pauses = [];
+    readonly Dictionary<Guid, HabitHistory> histories = []; // per Habit, dropped on any change and at midnight
+    DateOnly historiesDay;
 
     public Tracker(IClock clock, IOpLog log, string device = "local")
     {
@@ -30,7 +33,7 @@ public sealed class Tracker
     public void Reload()
     {
         habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
-        live.Clear(); journal.Clear(); tombstones.Clear(); moods.Clear();
+        live.Clear(); journal.Clear(); tombstones.Clear(); moods.Clear(); pauses.Clear();
         (Accent, Language, Theme) = (default, default, default);
         var ops = log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal).ToList();
         foreach (var op in ops) Apply(op);
@@ -157,7 +160,7 @@ public sealed class Tracker
 
     /// <summary>Today's open work: active Build Habits not yet Met in their current Period, daily first, in main-list order.</summary>
     public IReadOnlyList<HabitProgress> StillToDo() => MainList()
-        .Where(p => !p.IsBreak && p.State != PeriodState.Met).OrderBy(p => p.Habit.Period).ToList();
+        .Where(p => !p.IsBreak && p.State is not (PeriodState.Met or PeriodState.Paused)).OrderBy(p => p.Habit.Period).ToList();
 
     /// <summary>The bell's count: <see cref="StillToDo"/>, plus today's Mood until it is picked (ticket 29).</summary>
     public int OpenToday() => StillToDo().Count + (MoodOn(Today) == null ? 1 : 0);
@@ -335,7 +338,7 @@ public sealed class Tracker
         for (var p = Periods.Start(period, from); p <= current; p = Periods.Next(period, p))
         {
             var states = candidates.Where(c => c.Start <= Periods.End(period, p) && !(c.Habit.Archived < p))
-                .Select(c => c.Judge(p).State).ToList();
+                .Select(c => c.Judge(p).State).Where(s => s != PeriodState.Paused).ToList();
             var met = states.Count(s => s == PeriodState.Met || (p == current && s == PeriodState.OnTrack));
             cells.Add(new OverallCell(p, states.Count == 0 ? null : (decimal)met / states.Count, p == current));
         }
@@ -345,9 +348,73 @@ public sealed class Tracker
     /// <summary>The first day of a Habit's history: its creation date or its earliest Check-in, whichever is earlier.</summary>
     public DateOnly StartOf(Guid habitId) => HistoryOf(habits[habitId]).Start;
 
-    HabitHistory HistoryOf(Habit h) => new(h, goals.Where(g => g.HabitId == h.Id), checkIns.Where(c => c.HabitId == h.Id), Today);
+    HabitHistory HistoryOf(Habit h)
+    {
+        if (historiesDay != Today)
+        {
+            histories.Clear(); // yesterday's in-progress Periods have ended
+            historiesDay = Today;
+        }
+        if (!histories.TryGetValue(h.Id, out var history) || history.Habit != h) // e.g. EditHabit judging the old version
+            histories[h.Id] = history = new(h, goals.Where(g => g.HabitId == h.Id), checkIns.Where(c => c.HabitId == h.Id),
+                pauses.Values.Where(p => p.HabitId == null || p.HabitId == h.Id), Today);
+        return history;
+    }
 
-    HabitProgress Progress(Habit h, DateOnly day) => HistoryOf(h with { GroupId = GroupOf(h) }).Judge(Periods.Start(h.Period, day));
+    HabitProgress Progress(Habit h, DateOnly day)
+    {
+        var p = HistoryOf(h).Judge(Periods.Start(h.Period, day));
+        return GroupOf(h) == h.GroupId ? p : p with { Habit = h with { GroupId = GroupOf(h) } }; // a deleted Group reads as none
+    }
+
+    // ---- Pauses ----
+
+    /// <summary>Pauses <paramref name="habitId"/>, or every Habit when null, from <paramref name="from"/> to <paramref name="to"/>, both included.</summary>
+    public Guid Pause(Guid? habitId, DateOnly from, DateOnly to)
+    {
+        if (habitId is { } h && !habits.ContainsKey(h)) throw new ArgumentException("That Habit doesn't exist.");
+        if (to < from) throw new ArgumentException("A Pause must end on or after the day it starts.");
+        var p = new Pause(Guid.NewGuid(), habitId, from, to);
+        Record(new PauseAdded(clock.Now, p));
+        return p.Id;
+    }
+
+    public void Unpause(Guid pauseId)
+    {
+        if (pauses.ContainsKey(pauseId)) Record(new PauseDeleted(clock.Now, pauseId));
+    }
+
+    /// <summary>The Pauses that apply to a Habit, its own and those for every Habit, earliest first.</summary>
+    public IReadOnlyList<Pause> Pauses(Guid habitId) =>
+        pauses.Values.Where(p => p.HabitId == null || p.HabitId == habitId).OrderBy(p => p.From).ToList();
+
+    // ---- Review ----
+
+    /// <summary>
+    /// The week starting on the Monday of <paramref name="day"/>'s week, over daily and weekly Habits. A Period is judged once
+    /// it has ended or is already Met, so a week in progress isn't marked down for days still to come.
+    /// </summary>
+    public WeekReview Review(DateOnly day)
+    {
+        var start = Periods.Start(Period.Week, day);
+        var end = start.AddDays(6);
+        var scores = habits.Values.Where(h => h.Period != Period.Month).Select(h =>
+        {
+            var judged = HistoryOf(h).All().Where(p => p.PeriodStart >= start && p.PeriodStart <= end && p.State is PeriodState.Met or PeriodState.Unmet).ToList();
+            return new HabitScore(h, judged.Count(p => p.State == PeriodState.Met), judged.Count);
+        }).Where(s => s.Judged > 0).OrderByDescending(s => s.Rate).ThenByDescending(s => s.Judged).ThenBy(s => s.Habit.Name).ToList();
+        var week = moods.Where(m => m.Key >= start && m.Key <= end).Select(m => (double)m.Value).ToList();
+        var weakest = scores.Count > 1 && scores[^1].Rate < 1 ? scores[^1] : null;
+        return new WeekReview(start, scores.Sum(s => s.Met), scores.Sum(s => s.Judged), week.Count == 0 ? null : week.Average(), week.Count,
+            scores.FirstOrDefault(), weakest);
+    }
+
+    /// <summary>The average Mood per weekday, Monday first.</summary>
+    public IReadOnlyList<WeekdayMood> MoodByWeekday() => Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).Select(d =>
+    {
+        var days = moods.Where(m => m.Key.DayOfWeek == d).Select(m => (double)m.Value).ToList();
+        return new WeekdayMood(d, days.Count == 0 ? null : days.Average(), days.Count);
+    }).ToList();
 
     /// <summary>Raised after each change made on this device (not on <see cref="Reload"/>), so sync can follow it.</summary>
     public event Action? Changed;
@@ -369,6 +436,7 @@ public sealed class Tracker
     {
         if (op.Tombstone() is { } id) tombstones.Add(id); // kept even if the data hasn't arrived yet, so a delete always wins
         else if (Dead(op)) return;
+        histories.Clear();
         switch (op)
         {
             case HabitUpserted u when !(IsArchived(u.Habit.Id) && u.Habit.Archived == null):
@@ -380,6 +448,7 @@ public sealed class Tracker
                 goals.RemoveAll(g => g.HabitId == d.HabitId);
                 foreach (var c in checkIns.Where(c => c.HabitId == d.HabitId)) live.Remove(c.Id);
                 checkIns.RemoveAll(c => c.HabitId == d.HabitId);
+                foreach (var p in pauses.Values.Where(p => p.HabitId == d.HabitId).ToList()) pauses.Remove(p.Id);
                 break;
             case GroupUpserted g: groups[g.Group.Id] = g.Group; break;
             case GroupDeleted g: groups.Remove(g.GroupId); break;
@@ -392,6 +461,8 @@ public sealed class Tracker
             case JournalDeleted j: journal.Remove(j.EntryId); break;
             case MoodSet { Mood: { } m } s: moods[s.Date] = m; break;
             case MoodSet s: moods.Remove(s.Date); break;
+            case PauseAdded p: pauses[p.Pause.Id] = p.Pause; break;
+            case PauseDeleted p: pauses.Remove(p.PauseId); break;
             case GoalVersionAdded g when !IsArchived(g.Version.HabitId): goals.Add(g.Version); break;
             case CheckInAdded c when live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d when live.Remove(d.CheckInId): checkIns.RemoveAll(c => c.Id == d.CheckInId); break;

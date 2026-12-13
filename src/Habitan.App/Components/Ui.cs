@@ -67,6 +67,7 @@ public static class Ui
     public static string Meta(HabitProgress h, DateOnly today)
     {
         var w = PeriodWord(h, today);
+        if (h.State == PeriodState.Paused) return T("Paused {0}", w);
         if (h.IsBreak)
         {
             if (h.Amount == 0) return h.Progress == 0 ? T("None {0}", w) : T("{0} {1} · limit is none", Num(h.Progress), w);
@@ -87,6 +88,7 @@ public static class Ui
     public static string TileClass(HabitProgress h, bool firing = false) => string.Join(' ', new[]
     {
         "tile",
+        h.State == PeriodState.Paused ? "paused" : null,
         h.IsBreak ? "brk" : h.Habit.Style == DisplayStyle.Ring ? "dish" : null,
         h.IsBreak ? (h.State == PeriodState.Unmet ? "over" : "met")
             : h.State == PeriodState.Met ? (h.Habit.Style == DisplayStyle.Ring ? "met" : "met full") : null,

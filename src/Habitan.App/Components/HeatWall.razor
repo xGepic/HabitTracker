@@ -10,6 +10,10 @@
         {
             <span class="cell none"></span>
         }
+        else if (c.State == PeriodState.Paused)
+        {
+            <span class="cell paused @(c.Current ? "now" : "")" title="@T("{0}: paused", Label(p))"></span>
+        }
         else if (c.Over)
         {
             <span class="cell brk-over @(c.Current ? "now" : "")" title="@T("{0}: over the Limit", Label(p))"></span>

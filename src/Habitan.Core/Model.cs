@@ -19,8 +19,35 @@ public static class Glazes
     public static readonly IReadOnlyList<string> Kiln = ["slate", "jade", "moss", "ochre", "teal", "plum", "graphite"];
 }
 
-/// <summary>Build: InProgress until Met, Unmet once ended short. Break: OnTrack while within the Limit, Met once ended within it, Unmet as soon as it goes over.</summary>
-public enum PeriodState { InProgress, OnTrack, Met, Unmet }
+/// <summary>
+/// Build: InProgress until Met, Unmet once ended short. Break: OnTrack while within the Limit, Met once ended within it,
+/// Unmet as soon as it goes over. Paused: a Period touching a Pause that isn't Met; it counts neither for nor against.
+/// </summary>
+public enum PeriodState { InProgress, OnTrack, Met, Unmet, Paused }
+
+/// <summary>Days on which a Habit, or every Habit when <paramref name="HabitId"/> is null, is not judged.</summary>
+public sealed record Pause(Guid Id, Guid? HabitId, DateOnly From, DateOnly To)
+{
+    public bool Covers(DateOnly start, DateOnly end) => From <= end && To >= start;
+}
+
+/// <summary>One Habit's week: Periods Met out of those judged (ended, or already Met; Paused ones aren't judged).</summary>
+public sealed record HabitScore(Habit Habit, int Met, int Judged)
+{
+    public double Rate => (double)Met / Judged;
+}
+
+/// <summary>
+/// A week at a glance: Periods Met out of judged across daily and weekly Habits, the average Mood, and the strongest and
+/// weakest Habit. <see cref="Weakest"/> is null when every Habit was fully Met.
+/// </summary>
+public sealed record WeekReview(DateOnly Start, int Met, int Judged, double? Mood, int MoodDays, HabitScore? Best, HabitScore? Weakest)
+{
+    public double? Rate => Judged == 0 ? null : (double)Met / Judged;
+}
+
+/// <summary>The average Mood on one weekday, over every day with a Mood; null when there is none yet.</summary>
+public sealed record WeekdayMood(DayOfWeek Day, double? Average, int Days);
 
 public sealed record Habit(Guid Id, string Name, Direction Direction, Period Period, string Unit, decimal Step, DateOnly Created,
     string? Cue, string Icon, string Glaze, DisplayStyle Style, Guid? GroupId, int Order, DateOnly? Archived = null);
@@ -65,15 +92,14 @@ public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress
     public bool IsBreak => Habit.Direction == Direction.Break;
     /// <summary>A Build Habit with a Goal of 1 is a simple checkbox: a tap marks it done or not done.</summary>
     public bool IsCheckbox => !IsBreak && Amount == 1;
-    /// <summary>Met, or for a Break Habit not yet over its Limit.</summary>
-    public bool OnTrack => IsBreak ? State != PeriodState.Unmet : State == PeriodState.Met;
+    /// <summary>Met, Paused, or for a Break Habit not yet over its Limit.</summary>
+    public bool OnTrack => State == PeriodState.Paused || (IsBreak ? State != PeriodState.Unmet : State == PeriodState.Met);
     /// <summary>For a Break Habit: how much is still allowed this Period.</summary>
     public decimal Remaining => Math.Max(0, Amount - Progress);
 }
 
 public enum Language { English, German }
 
-/// <summary>Free text about a day. <paramref name="Written"/> is when it was first written; edits keep it.</summary>
 /// <summary>How a day felt, picked once per day on the Journal; worst first so the number reads as a score.</summary>
 public enum Mood { Awful = 1, Bad, Okay, Good, Great }
 
@@ -87,4 +113,5 @@ public sealed record HabitMood(Habit Habit, double With, int DaysWith, double Wi
     public bool Clear => Math.Round(Math.Abs(Lift), 6) >= 0.5;
 }
 
+/// <summary>Free text about a day. <paramref name="Written"/> is when it was first written; edits keep it.</summary>
 public sealed record JournalEntry(Guid Id, DateOnly Date, string Text, DateTime Written);

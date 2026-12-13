@@ -5,6 +5,16 @@
 <main class="main">
     <section class="screen on" aria-labelledby="maps-h">
         <div class="head"><div><h1 id="maps-h">@T("Heat maps")</h1><div class="sub">@T("How much of each kind of Habit was Met")</div></div></div>
+        @* Weekly review (ticket 38): this week so far against last week. *@
+        <div class="map">
+            <h2>@T("This week")</h2>
+            <div class="review">
+                <div><span class="rk">@T("Goals met")</span><b>@Pct(week.Rate)</b><span class="rs">@T("{0} of {1}", week.Met, week.Judged) · @T("last week {0}", Pct(last.Rate))</span></div>
+                <div><span class="rk">@T("Mood")</span><b>@MoodText(week.Mood)</b><span class="rs">@T("last week {0}", MoodText(last.Mood))</span></div>
+                <div><span class="rk">@T("Strongest")</span><b>@(week.Best?.Habit.Name ?? "–")</b><span class="rs">@Score(week.Best)</span></div>
+                <div><span class="rk">@T("Needs attention")</span><b>@(week.Weakest?.Habit.Name ?? "–")</b><span class="rs">@(week.Weakest == null && week.Best != null ? T("Everything Met so far") : Score(week.Weakest))</span></div>
+            </div>
+        </div>
         @foreach (var (period, title) in Maps)
         {
             <div class="map">
@@ -30,6 +40,14 @@
                 }
             </div>
             <div class="legend" style="--c:var(--acc)">@T("Awful")<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@T("Great")</div>
+            @* Ticket 39 *@
+            <h3 class="wkh">@T("By weekday")</h3>
+            <div class="wkmood">
+                @foreach (var w in weekdays)
+                {
+                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@(w.Average is { } a ? Face(NearestMood(a)) : "·")</b><span>@(w.Average?.ToString("0.0", Ui.Culture) ?? "–")</span></div>
+                }
+            </div>
         </div>
         @* Mood and habits (ticket 21) *@
         <div class="map">
@@ -69,8 +87,17 @@
 @code {
     IReadOnlyDictionary<DateOnly, Mood> moods = new Dictionary<DateOnly, Mood>();
     IReadOnlyList<HabitMood> byHabit = [];
+    IReadOnlyList<WeekdayMood> weekdays = [];
+    WeekReview week = null!, last = null!;
 
-    protected override void Reload() => (moods, byHabit) = (Tracker.Moods(), Tracker.MoodByHabit());
+    protected override void Reload() =>
+        (moods, byHabit, weekdays, week, last) = (Tracker.Moods(), Tracker.MoodByHabit(), Tracker.MoodByWeekday(), Tracker.Review(Tracker.Today), Tracker.Review(Tracker.Today.AddDays(-7)));
+
+    static string Pct(double? rate) => rate?.ToString("P0", Ui.Culture) ?? "–";
+
+    static string MoodText(double? mood) => mood is { } m ? $"{Face(NearestMood(m))} {m.ToString("0.0", Ui.Culture)}" : "–";
+
+    static string Score(HabitScore? s) => s == null ? "" : T("{0} of {1}", s.Met, s.Judged);
 
     /// <summary>Monday 25 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
     DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 25);
