@@ -13,6 +13,8 @@ public sealed class Tracker
     readonly List<GoalVersion> goals = [];
     readonly List<CheckIn> checkIns = []; // in recording order, so ties on RecordedAt go to the later one
     readonly HashSet<Guid> live = [], deleted = [];
+    readonly Dictionary<Guid, JournalEntry> journal = [];
+    readonly HashSet<Guid> deletedJournal = [];
 
     public Tracker(IClock clock, IOpLog log, string device = "local")
     {
@@ -29,7 +31,8 @@ public sealed class Tracker
     {
         habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
         live.Clear(); deleted.Clear(); deletedGroups.Clear(); deletedHabits.Clear(); deletedEntries.Clear();
-        Accent = default;
+        journal.Clear(); deletedJournal.Clear();
+        (Accent, Language) = (default, default);
         foreach (var op in log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal)) Apply(op);
     }
 
@@ -37,6 +40,11 @@ public sealed class Tracker
     public Accent Accent { get; private set; }
 
     public void SetAccent(Accent accent) => Record(new AccentSet(clock.Now, accent));
+
+    /// <summary>The app's language: English until the user chooses another. Synced like the accent.</summary>
+    public Language Language { get; private set; }
+
+    public void SetLanguage(Language language) => Record(new LanguageSet(clock.Now, language));
 
     /// <summary>The local date from the injected clock; the UI uses this, never the system clock.</summary>
     public DateOnly Today => DateOnly.FromDateTime(clock.Now);
@@ -214,6 +222,31 @@ public sealed class Tracker
             : new NewHabit(e.Text, 1, "time");
     }
 
+    // ---- Journal ----
+
+    /// <summary>Newest day first; within a day, the latest written first.</summary>
+    public IReadOnlyList<JournalEntry> Journal() =>
+        journal.Values.OrderByDescending(e => e.Date).ThenByDescending(e => e.Written).ToList();
+
+    public Guid WriteJournal(string text, DateOnly? on = null)
+    {
+        var day = on ?? Today;
+        if (day > Today) throw new ArgumentException("A Journal entry can't be written for a future day.");
+        var e = new JournalEntry(Guid.NewGuid(), day, JournalText(text), clock.Now);
+        Record(new JournalUpserted(clock.Now, e));
+        return e.Id;
+    }
+
+    public void EditJournal(Guid id, string text) => Record(new JournalUpserted(clock.Now, journal[id] with { Text = JournalText(text) }));
+
+    public void DeleteJournal(Guid id)
+    {
+        if (journal.ContainsKey(id)) Record(new JournalDeleted(clock.Now, id));
+    }
+
+    static string JournalText(string text) =>
+        string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("A Journal entry needs some text.") : text.Trim();
+
     static string EntryText(string text) =>
         string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("A Scorecard entry needs some text.") : text.Trim();
 
@@ -339,6 +372,9 @@ public sealed class Tracker
             case EntryUpserted e when !deletedEntries.Contains(e.Entry.Id): entries[e.Entry.Id] = e.Entry; break;
             case EntryDeleted e: deletedEntries.Add(e.EntryId); entries.Remove(e.EntryId); break;
             case AccentSet a: Accent = a.Accent; break;
+            case LanguageSet l: Language = l.Language; break;
+            case JournalUpserted j when !deletedJournal.Contains(j.Entry.Id): journal[j.Entry.Id] = j.Entry; break;
+            case JournalDeleted j: deletedJournal.Add(j.EntryId); journal.Remove(j.EntryId); break;
             case GoalVersionAdded g when !deletedHabits.Contains(g.Version.HabitId): goals.Add(g.Version); break;
             case CheckInAdded c when !deleted.Contains(c.CheckIn.Id) && !deletedHabits.Contains(c.CheckIn.HabitId) && live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d:

@@ -7,22 +7,53 @@ namespace Habitan.App.Components;
 /// <summary>Presentation helpers shared by the screens: wording, numbers, tile classes.</summary>
 public static class Ui
 {
-    public static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-GB");
+    // ---- language (ticket 17) ----
 
-    public static readonly (string Id, string Label)[] Icons =
+    /// <summary>The language every screen renders in; MainLayout sets it from the Tracker on start.</summary>
+    public static Language Lang { get; private set; }
+    public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("en-GB");
+    /// <summary>Raised on a switch, so the always-mounted layout re-renders too.</summary>
+    public static event Action? LanguageChanged;
+
+    public static void SetLanguage(Language language)
+    {
+        (Lang, Culture) = (language, CultureInfo.GetCultureInfo(language == Language.German ? "de-DE" : "en-GB"));
+        LanguageChanged?.Invoke();
+    }
+
+    /// <summary>A UI text in the current language. Keys are the English text; German lives in Core's <see cref="German"/>.</summary>
+    public static string T(string english) =>
+        Lang == Language.German && German.Texts.TryGetValue(english, out var de) ? de : english;
+
+    public static string T(string english, params object?[] args) => string.Format(Culture, T(english), args);
+
+    public static (string Id, string Label)[] Icons =>
     [
-        ("flame", "Flame"), ("droplet", "Droplet"), ("dumbbell", "Dumbbell"), ("book-open", "Book"),
-        ("brain", "Mind"), ("coffee", "Coffee"), ("wallet", "Wallet"), ("cigarette-off", "No smoking"),
+        ("flame", T("Flame")), ("droplet", T("Droplet")), ("dumbbell", T("Dumbbell")), ("book-open", T("Book")),
+        ("brain", T("Mind")), ("coffee", T("Coffee")), ("wallet", T("Wallet")), ("cigarette-off", T("No smoking")),
     ];
 
-    public static string Num(decimal n) => Math.Round(n, 2).ToString("0.##", CultureInfo.InvariantCulture);
+    public static string GlazeName(string glaze) => glaze switch
+    {
+        "slate" => T("Slate"), "jade" => T("Jade"), "moss" => T("Moss"), "ochre" => T("Ochre"),
+        "teal" => T("Teal"), "plum" => T("Plum"), "graphite" => T("Graphite"), _ => glaze,
+    };
+
+    public static string Name(Direction d) => d == Direction.Build ? T("Build") : T("Break");
+
+    public static string Num(decimal n) => Math.Round(n, 2).ToString("0.##", Culture);
 
     public static decimal? ParseAmount(string? s) =>
         decimal.TryParse(s?.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : null;
 
-    public static string Adjective(Period p) => p switch { Period.Day => "Daily", Period.Week => "Weekly", _ => "Monthly" };
+    public static string Adjective(Period p) => p switch { Period.Day => T("Daily"), Period.Week => T("Weekly"), _ => T("Monthly") };
 
-    public static string StreakUnit(Period p, int n) => (p switch { Period.Day => "day", Period.Week => "week", _ => "month" }) + (n == 1 ? "" : "s");
+    public static string StreakUnit(Period p, int n) => (p, n == 1) switch
+    {
+        (Period.Day, true) => T("day"), (Period.Day, false) => T("days"),
+        (Period.Week, true) => T("week"), (Period.Week, false) => T("weeks"),
+        (_, true) => T("month"), _ => T("months"),
+    };
 
     /// <summary>"today", "this week", or for a past Period "on Friday", "that week", "in November".</summary>
     public static string PeriodWord(HabitProgress h, DateOnly today)
@@ -30,9 +61,9 @@ public static class Ui
         var current = h.PeriodStart <= today && today <= h.PeriodEnd;
         return h.Habit.Period switch
         {
-            Period.Day => current ? "today" : "on " + h.PeriodStart.ToString("dddd", En),
-            Period.Week => current ? "this week" : "that week",
-            _ => current ? "this month" : "in " + h.PeriodStart.ToString("MMMM", En),
+            Period.Day => current ? T("today") : T("on {0}", h.PeriodStart.ToString("dddd", Culture)),
+            Period.Week => current ? T("this week") : T("that week"),
+            _ => current ? T("this month") : T("in {0}", h.PeriodStart.ToString("MMMM", Culture)),
         };
     }
 
@@ -44,13 +75,13 @@ public static class Ui
         var w = PeriodWord(h, today);
         if (h.IsBreak)
         {
-            if (h.Amount == 0) return h.Progress == 0 ? $"None {w}" : $"{Num(h.Progress)} {w} · limit is none";
+            if (h.Amount == 0) return h.Progress == 0 ? T("None {0}", w) : T("{0} {1} · limit is none", Num(h.Progress), w);
             return h.State == PeriodState.Unmet
-                ? $"{Num(h.Progress)} {w} · over the limit of {Num(h.Amount)}"
-                : $"{Num(h.Progress)} of at most {Num(h.Amount)} {w} · {Num(h.Remaining)} more allowed";
+                ? T("{0} {1} · over the limit of {2}", Num(h.Progress), w, Num(h.Amount))
+                : T("{0} of at most {1} {2} · {3} more allowed", Num(h.Progress), Num(h.Amount), w, Num(h.Remaining));
         }
-        if (IsCheckbox(h)) return h.State == PeriodState.Met ? $"Done {w}" : $"Not yet {w}";
-        return $"{Num(h.Progress)} of {Num(h.Amount)} {h.Unit} {w}";
+        if (IsCheckbox(h)) return h.State == PeriodState.Met ? T("Done {0}", w) : T("Not yet {0}", w);
+        return T("{0} of {1} {2} {3}", Num(h.Progress), Num(h.Amount), h.Unit, w);
     }
 
     public static string Glaze(Habit h) => $"var(--g-{h.Glaze})";
@@ -84,10 +115,13 @@ public static class Ui
         return (n, (int)Math.Floor(Math.Min(h.Progress / h.Amount, 1) * n));
     }
 
-    /// <summary>Restyles the whole app: habitan.css keys every accent colour off data-accent on the html element.</summary>
-    public static async Task ApplyAccent(IJSRuntime js, Accent a)
+    /// <summary>
+    /// Restyles the whole app: habitan.css keys every accent colour off data-accent on the html element, and lang
+    /// tells screen readers which voice to use.
+    /// </summary>
+    public static async Task ApplyLook(IJSRuntime js, Accent a)
     {
-        try { await js.InvokeVoidAsync("setAccent", a.ToString().ToLowerInvariant()); }
+        try { await js.InvokeVoidAsync("setLook", a.ToString().ToLowerInvariant(), Lang == Language.German ? "de" : "en"); }
         catch (JSException) { } // the page is going away; the next start applies it again
     }
 }

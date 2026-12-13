@@ -1,0 +1,82 @@
+@page "/journal"
+@inject Tracker Tracker
+
+<main class="main">
+    <section class="screen on" aria-labelledby="jr-h">
+        <div class="head"><div><h1 id="jr-h">@T("Journal")</h1><div class="sub">@T("What happened, in your own words")</div></div></div>
+        <form class="list jwrite" @onsubmit="Write">
+            <label class="sr" for="jr-text">@T("New Journal entry")</label>
+            <textarea class="input" id="jr-text" rows="4" placeholder="@T("How was your day?")" @bind="text"></textarea>
+            <div class="jbar">
+                <label class="jday"><span>@T("Day")</span><input class="input" type="date" max="@Tracker.Today.ToString("yyyy-MM-dd")" @bind="day"></label>
+                <button class="ghost" type="submit"><svg class="i"><use href="#i-plus" /></svg>@T("Save entry")</button>
+            </div>
+        </form>
+        @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
+        @foreach (var date in entries.GroupBy(e => e.Date))
+        {
+            <h2 class="cap jdate">@DayTitle(date.Key)</h2>
+            <div class="list">
+                @foreach (var e in date)
+                {
+                    <div class="li wrap" @key="e.Id">
+                        @* The time is when it was written, so it is only shown for an entry written on its own day. *@
+                        <span class="when">@(DateOnly.FromDateTime(e.Written) == e.Date ? e.Written.ToString("HH:mm") : "")</span>
+                        <div class="grow">
+                            @if (editing == e.Id)
+                            {
+                                <form @onsubmit="() => Save(e)">
+                                    <label class="sr" for="jr-@e.Id">@T("Journal entry")</label>
+                                    <textarea class="input" id="jr-@e.Id" rows="4" @bind="editText"></textarea>
+                                    <div class="jbar"><button class="ghost">@T("Save")</button><button class="link" type="button" @onclick="() => editing = null">@T("Cancel")</button></div>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="jtext">@e.Text</div>
+                            }
+                        </div>
+                        @if (editing != e.Id)
+                        {
+                            <button class="link" @onclick="() => (editing, editText, confirm) = (e.Id, e.Text, null)">@T("Edit")</button>
+                            <button class="link danger" @onclick="() => confirm = e.Id">@T("Delete")</button>
+                        }
+                        <div class="confirm full @(confirm == e.Id ? "on" : "")">
+                            <span>@T("Delete this Journal entry? This can't be undone.")</span>
+                            <button class="ghost danger" @onclick="() => Do(() => Tracker.DeleteJournal(e.Id))">@T("Delete entry")</button>
+                            <button class="link" @onclick="() => confirm = null">@T("Keep it")</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @if (entries.Count == 0)
+        {
+            <p class="empty">@T("Nothing written yet. Start with today.")</p>
+        }
+    </section>
+</main>
+
+@code {
+    IReadOnlyList<JournalEntry> entries = [];
+    DateOnly day;
+    Guid? editing, confirm;
+    string? text, editText, error;
+
+    protected override void OnInitialized() => (entries, day) = (Tracker.Journal(), Tracker.Today);
+
+    string DayTitle(DateOnly d) => d == Tracker.Today ? T("Today")
+        : d.Year == Tracker.Today.Year ? d.ToString(T("dddd d MMMM"), Ui.Culture)
+        : d.ToString(T("d MMMM yyyy"), Ui.Culture);
+
+    void Do(Action change)
+    {
+        try { change(); (error, editing, confirm) = (null, null, null); }
+        catch (ArgumentException e) { error = T(e.Message); }
+        entries = Tracker.Journal();
+    }
+
+    void Write() => Do(() => { Tracker.WriteJournal(text ?? "", day); text = null; });
+
+    void Save(JournalEntry e) => Do(() => Tracker.EditJournal(e.Id, editText ?? ""));
+}

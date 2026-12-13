@@ -66,3 +66,7 @@ _Avoid_: Trigger, chain
 **Scorecard**:
 A list of the user's existing behaviours, each rated as positive, negative or neutral, used to notice habits before changing them.
 _Avoid_: Audit, review
+
+**Journal entry**:
+Free text the user writes about a day. It belongs to a date and is separate from any Habit; a day can have several.
+_Avoid_: Note (that is part of a Check-in), post, log

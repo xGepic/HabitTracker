@@ -4,11 +4,11 @@
 
 <main class="main">
     <section class="screen on" aria-labelledby="score-h">
-        <div class="head"><div><h1 id="score-h">Scorecard</h1><div class="sub">What you already do, honestly rated</div></div></div>
+        <div class="head"><div><h1 id="score-h">@T("Scorecard")</h1><div class="sub">@T("What you already do, honestly rated")</div></div></div>
         <form class="list addform" @onsubmit="Add">
-            <label class="sr" for="newentry">New behaviour</label>
-            <input class="input" id="newentry" placeholder="Add a behaviour, e.g. check phone on waking" @bind="newText">
-            <button class="iconbtn acc" aria-label="Add behaviour"><svg class="i"><use href="#i-plus" /></svg></button>
+            <label class="sr" for="newentry">@T("New behaviour")</label>
+            <input class="input" id="newentry" placeholder="@T("Add a behaviour, e.g. check phone on waking")" @bind="newText">
+            <button class="iconbtn acc" aria-label="@T("Add behaviour")"><svg class="i"><use href="#i-plus" /></svg></button>
         </form>
         @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
         <div class="list">
@@ -19,33 +19,33 @@
                         @if (editing == e.Id)
                         {
                             <form class="inline" @onsubmit="() => Save(e)">
-                                <label class="sr" for="edit-@e.Id">Behaviour</label>
+                                <label class="sr" for="edit-@e.Id">@T("Behaviour")</label>
                                 <input class="input" id="edit-@e.Id" @bind="editText">
-                                <button class="ghost">Save</button>
-                                <button class="link" type="button" @onclick="() => editing = null">Cancel</button>
+                                <button class="ghost">@T("Save")</button>
+                                <button class="link" type="button" @onclick="() => editing = null">@T("Cancel")</button>
                             </form>
                         }
                         else
                         {
                             <div class="t">@e.Text</div>
-                            <button class="link" @onclick="() => MakeHabit(e)">Make it a @Tracker.DraftHabitFrom(e.Id).Direction habit</button>
-                            <button class="link gap" @onclick="() => (editing, editText) = (e.Id, e.Text)">Edit</button>
+                            <button class="link" @onclick="() => MakeHabit(e)">@(Tracker.DraftHabitFrom(e.Id).Direction == Direction.Break ? T("Make it a Break habit") : T("Make it a Build habit"))</button>
+                            <button class="link gap" @onclick="() => (editing, editText) = (e.Id, e.Text)">@T("Edit")</button>
                         }
                     </div>
-                    <div class="rate" role="radiogroup" aria-label="Rating for @e.Text">
-                        @foreach (var (rating, value, glyph) in Ratings)
+                    <div class="rate" role="radiogroup" aria-label="@T("Rating for {0}", e.Text)">
+                        @foreach (var (rating, value, glyph, name) in Ratings)
                         {
-                            <label><input type="radio" name="r-@e.Id" value="@value" checked="@(e.Rating == rating)" @onchange="() => Do(() => Tracker.EditEntry(e.Id, e.Text, rating))"><span aria-hidden="true">@glyph</span><span class="sr">@rating</span></label>
+                            <label><input type="radio" name="r-@e.Id" value="@value" checked="@(e.Rating == rating)" @onchange="() => Do(() => Tracker.EditEntry(e.Id, e.Text, rating))"><span aria-hidden="true">@glyph</span><span class="sr">@name</span></label>
                         }
                     </div>
-                    <button class="ghost" aria-label="Move @e.Text up" disabled="@(i == 0)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i - 1))">↑</button>
-                    <button class="ghost" aria-label="Move @e.Text down" disabled="@(i == entries.Count - 1)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i + 1))">↓</button>
-                    <button class="iconbtn" aria-label="Delete @e.Text" @onclick="() => Do(() => Tracker.DeleteEntry(e.Id))"><svg class="i"><use href="#i-x" /></svg></button>
+                    <button class="ghost" aria-label="@T("Move {0} up", e.Text)" disabled="@(i == 0)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i - 1))">↑</button>
+                    <button class="ghost" aria-label="@T("Move {0} down", e.Text)" disabled="@(i == entries.Count - 1)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i + 1))">↓</button>
+                    <button class="iconbtn" aria-label="@T("Delete {0}", e.Text)" @onclick="() => Do(() => Tracker.DeleteEntry(e.Id))"><svg class="i"><use href="#i-x" /></svg></button>
                 </div>
             }
             @if (entries.Count == 0)
             {
-                <div class="empty">List what you already do in a day, then rate each one.</div>
+                <div class="empty">@T("List what you already do in a day, then rate each one.")</div>
             }
         </div>
     </section>
@@ -53,7 +53,8 @@
 
 @code {
     // value feeds habitan.css (.rate input[value=pos|neg]) for the rating colour.
-    static readonly (Rating, string, string)[] Ratings = [(Rating.Positive, "pos", "+"), (Rating.Neutral, "neu", "="), (Rating.Negative, "neg", "−")];
+    static (Rating, string, string, string)[] Ratings =>
+        [(Rating.Positive, "pos", "+", T("Positive")), (Rating.Neutral, "neu", "=", T("Neutral")), (Rating.Negative, "neg", "−", T("Negative"))];
 
     IReadOnlyList<ScorecardEntry> entries = [];
     Guid? editing;
@@ -64,7 +65,7 @@
     void Do(Action change)
     {
         try { change(); error = null; }
-        catch (ArgumentException e) { error = e.Message; }
+        catch (ArgumentException e) { error = T(e.Message); }
         entries = Tracker.Scorecard();
     }
 

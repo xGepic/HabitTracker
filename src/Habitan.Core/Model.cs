@@ -65,3 +65,8 @@ public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress
     /// <summary>For a Break Habit: how much is still allowed this Period.</summary>
     public decimal Remaining => Math.Max(0, Amount - Progress);
 }
+
+public enum Language { English, German }
+
+/// <summary>Free text about a day. <paramref name="Written"/> is when it was first written; edits keep it.</summary>
+public sealed record JournalEntry(Guid Id, DateOnly Date, string Text, DateTime Written);

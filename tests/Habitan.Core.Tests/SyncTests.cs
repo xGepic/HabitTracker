@@ -37,7 +37,9 @@ public class SyncTests
             .Concat(t.ArchivedHabits().Select(h => $"archived {h.Habit.Name}"))
             .Concat(t.Groups().Select(g => $"group {g.Name} {g.Order}"))
             .Concat(t.Scorecard().Select(e => $"entry {e.Text} {e.Rating} {e.Order}"))
-            .Append($"accent {t.Accent}"));
+            .Concat(t.Journal().Select(j => $"journal {j.Date} {j.Text}"))
+            .Append($"accent {t.Accent}")
+            .Append($"language {t.Language}"));
 
     async Task<Guid> SharedHabit()
     {
@@ -158,5 +160,37 @@ public class SyncTests
         await SyncBoth();
 
         Assert.Equal((countA, countB, snapshot), (a.Log.Load().Count(), b.Log.Load().Count(), Snapshot(b.T)));
+    }
+
+    [Fact]
+    public async Task Journal_entries_from_both_devices_are_kept_a_delete_wins_and_the_later_edit_wins()
+    {
+        var shared = a.T.WriteJournal("Shared"); Later();
+        var doomed = a.T.WriteJournal("Doomed"); Later();
+        await SyncBoth();
+
+        a.T.WriteJournal("From A"); Later();
+        b.T.WriteJournal("From B"); Later();
+        b.T.DeleteJournal(doomed); Later();
+        a.T.EditJournal(doomed, "Edited offline"); Later();   // the delete still wins
+        a.T.EditJournal(shared, "Shared (A)"); Later();
+        b.T.EditJournal(shared, "Shared (B)"); Later();
+        await SyncBoth();
+
+        Assert.Equal(["From B", "From A", "Shared (B)"], a.T.Journal().Select(j => j.Text));
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+    }
+
+    [Fact]
+    public async Task The_later_language_choice_wins()
+    {
+        a.T.SetLanguage(Language.German); Later();
+        b.T.SetLanguage(Language.English); Later();
+        a.T.SetLanguage(Language.German); Later();
+
+        await SyncBoth();
+
+        Assert.Equal(Language.German, b.T.Language);
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
     }
 }

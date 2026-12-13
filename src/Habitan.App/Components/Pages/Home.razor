@@ -6,23 +6,23 @@
         <div class="appbar">Habitan</div>
         <div class="head">
             <div>
-                <h1 id="today-h">@Day.ToString("dddd", Ui.En)</h1>
-                <div class="sub">@Day.ToString("d MMMM", Ui.En) · @rows.Count(r => r.OnTrack) of @rows.Count on track</div>
+                <h1 id="today-h">@Day.ToString("dddd", Ui.Culture)</h1>
+                <div class="sub">@Day.ToString(T("d MMMM"), Ui.Culture) · @T("{0} of {1} on track", rows.Count(r => r.OnTrack), rows.Count)</div>
             </div>
             <div class="btnrow">
-                <button class="iconbtn" aria-label="Previous day" @onclick="() => Step(-1)"><svg class="i"><use href="#i-chevron-left" /></svg></button>
-                <button class="iconbtn" aria-label="Next day" disabled="@(Day >= today)" @onclick="() => Step(1)"><svg class="i"><use href="#i-chevron-right" /></svg></button>
-                <button class="iconbtn acc" aria-label="New habit" @onclick="() => OpenEditor(null)"><svg class="i"><use href="#i-plus" /></svg></button>
+                <button class="iconbtn" aria-label="@T("Previous day")" @onclick="() => Step(-1)"><svg class="i"><use href="#i-chevron-left" /></svg></button>
+                <button class="iconbtn" aria-label="@T("Next day")" disabled="@(Day >= today)" @onclick="() => Step(1)"><svg class="i"><use href="#i-chevron-right" /></svg></button>
+                <button class="iconbtn acc" aria-label="@T("New habit")" @onclick="() => OpenEditor(null)"><svg class="i"><use href="#i-plus" /></svg></button>
             </div>
         </div>
         @if (Day < today)
         {
-            <div class="pastday"><span>Logging for @Day.ToString("dddd d MMMM", Ui.En)</span><button @onclick="() => selected = null">Back to today</button></div>
+            <div class="pastday"><span>@T("Logging for {0}", Day.ToString(T("dddd d MMMM"), Ui.Culture))</span><button @onclick="() => selected = null">@T("Back to today")</button></div>
         }
 
         @if (rows.Count == 0)
         {
-            <p class="empty">No habits yet. Add one with the + button.</p>
+            <p class="empty">@T("No habits yet. Add one with the + button.")</p>
         }
         @foreach (var section in rows.GroupBy(r => r.Habit.GroupId))
         {
@@ -67,15 +67,15 @@
                 }
             </div>
         }
-        <p class="empty"><button class="link" @onclick="OpenGroups">Edit groups</button></p>
+        <p class="empty"><button class="link" @onclick="OpenGroups">@T("Edit groups")</button></p>
     </section>
 </main>
 
-<aside class="side @(sideOpen ? "open" : "")" aria-label="Habit">
+<aside class="side @(sideOpen ? "open" : "")" aria-label="@T("Habit")">
     @if (mode == Side.Editor)
     {
         <form id="editor" class="@(form.Direction == Direction.Break ? "brk" : "")" @onsubmit="Save">
-            <button class="back" type="button" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>Cancel</button>
+            <button class="back" type="button" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Cancel")</button>
             <div class="dhead" style="margin-bottom:22px">
                 @if (form.Direction == Direction.Break)
                 {
@@ -85,52 +85,52 @@
                 {
                     <span class="tile full" style="--c:var(--g-@form.Glaze);--p:60%"><span class="glaze"></span><svg class="i"><use href="#i-@form.Icon" /></svg></span>
                 }
-                <h2>@(editingId == null ? "New habit" : $"Edit {form.Name}")</h2>
+                <h2>@(editingId == null ? T("New habit") : T("Edit {0}", form.Name))</h2>
             </div>
-            <label class="field"><span>Name</span><input class="input" @bind="form.Name" placeholder="e.g. Drink water"></label>
+            <label class="field"><span>@T("Name")</span><input class="input" @bind="form.Name" placeholder="@T("e.g. Drink water")"></label>
             <div class="field">
-                <span>Direction</span>
+                <span>@T("Direction")</span>
                 <div class="seg">
                     @foreach (var d in Enum.GetValues<Direction>())
                     {
-                        <label><input type="radio" name="dir" checked="@(form.Direction == d)" disabled="@(editingId != null)" @onchange="() => form.Direction = d"><span>@d</span></label>
+                        <label><input type="radio" name="dir" checked="@(form.Direction == d)" disabled="@(editingId != null)" @onchange="() => form.Direction = d"><span>@Ui.Name(d)</span></label>
                     }
                 </div>
-                <small>Build: reach a Goal. Break: stay within a Limit. This can't be changed later.</small>
+                <small>@T("Build: reach a Goal. Break: stay within a Limit. This can't be changed later.")</small>
             </div>
             <div class="field">
-                <span>Period</span>
+                <span>@T("Period")</span>
                 <div class="seg">
                     @foreach (var p in Enum.GetValues<Period>())
                     {
                         <label><input type="radio" name="per" checked="@(form.Period == p)" disabled="@(editingId != null)" @onchange="() => form.Period = p"><span>@Ui.Adjective(p)</span></label>
                     }
                 </div>
-                <small>Any time within the Period counts. This can't be changed later.</small>
+                <small>@T("Any time within the Period counts. This can't be changed later.")</small>
             </div>
             <div class="pair">
-                <label class="field"><span>@(form.Direction == Direction.Break ? "Limit" : "Goal") per @form.Period.ToString().ToLowerInvariant()</span><input class="input" inputmode="decimal" @bind="form.Amount"></label>
-                <label class="field"><span>Unit</span><input class="input" @bind="form.Unit"></label>
+                <label class="field"><span>@(form.Direction == Direction.Break ? T("Limit per {0}", Ui.StreakUnit(form.Period, 1)) : T("Goal per {0}", Ui.StreakUnit(form.Period, 1)))</span><input class="input" inputmode="decimal" @bind="form.Amount"></label>
+                <label class="field"><span>@T("Unit")</span><input class="input" @bind="form.Unit"></label>
             </div>
             @if (editingId != null)
             {
-                <p class="field"><small>A changed @(form.Direction == Direction.Break ? "Limit" : "Goal") applies from this @form.Period.ToString().ToLowerInvariant() on; earlier ones keep theirs.</small></p>
+                <p class="field"><small>@T("A changed {0} applies from the current Period on; earlier Periods keep theirs.", form.Direction == Direction.Break ? T("Limit") : T("Goal"))</small></p>
             }
-            <label class="field"><span>Step</span><input class="input" inputmode="decimal" @bind="form.Step"><small>What one tap adds.</small></label>
-            <label class="field"><span>Habit Stack</span><input class="input" @bind="form.Cue" placeholder="After I …"><small>The habit you already do, which this one follows.</small></label>
+            <label class="field"><span>@T("Step")</span><input class="input" inputmode="decimal" @bind="form.Step"><small>@T("What one tap adds.")</small></label>
+            <label class="field"><span>@T("Habit Stack")</span><input class="input" @bind="form.Cue" placeholder="@T("After I …")"><small>@T("The habit you already do, which this one follows.")</small></label>
             <div class="field" id="e-glaze">
-                <span>Glaze</span>
-                <div class="swatches" role="radiogroup" aria-label="Glaze">
+                <span>@T("Glaze")</span>
+                <div class="swatches" role="radiogroup" aria-label="@T("Glaze")">
                     @foreach (var g in Glazes.Kiln)
                     {
-                        <label><input type="radio" name="glaze" checked="@(form.Glaze == g)" disabled="@(form.Direction == Direction.Break)" @onchange="() => form.Glaze = g"><span style="--c:var(--g-@g)"></span><span class="sr">@g</span></label>
+                        <label><input type="radio" name="glaze" checked="@(form.Glaze == g)" disabled="@(form.Direction == Direction.Break)" @onchange="() => form.Glaze = g"><span style="--c:var(--g-@g)"></span><span class="sr">@Ui.GlazeName(g)</span></label>
                     }
                 </div>
-                <small id="e-glaze-note">Break habits always use the oxblood outline, so they never look like Build habits.</small>
+                <small id="e-glaze-note">@T("Break habits always use the oxblood outline, so they never look like Build habits.")</small>
             </div>
             <div class="field">
-                <span>Icon</span>
-                <div class="swatches" role="radiogroup" aria-label="Icon" style="--c:var(--bisque-sunk)">
+                <span>@T("Icon")</span>
+                <div class="swatches" role="radiogroup" aria-label="@T("Icon")" style="--c:var(--bisque-sunk)">
                     @foreach (var (id, label) in Ui.Icons)
                     {
                         <label><input type="radio" name="icon" checked="@(form.Icon == id)" @onchange="() => form.Icon = id"><span class="iconbtn"><svg class="i"><use href="#i-@id" /></svg></span><span class="sr">@label</span></label>
@@ -138,50 +138,50 @@
                 </div>
             </div>
             <div class="field">
-                <span>Show as</span>
-                <div class="styles" role="radiogroup" aria-label="Show as" style="--c:@(form.Direction == Direction.Break ? "var(--g-oxblood)" : $"var(--g-{form.Glaze})")">
-                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Tile)" @onchange="() => form.Style = DisplayStyle.Tile"><span><span class="tile" style="--p:60%"><span class="glaze"></span></span>Tile</span></label>
-                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Ring)" @onchange="() => form.Style = DisplayStyle.Ring"><span><span class="tile dish" style="--p:60%"></span>Ring</span></label>
-                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Dots)" @onchange="() => form.Style = DisplayStyle.Dots"><span><span class="chips" style="margin:9px 0"><i class="on"></i><i class="on"></i><i></i></span>Dots</span></label>
-                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.MiniMap)" @onchange="() => form.Style = DisplayStyle.MiniMap"><span><span class="chips mini" style="margin:11px 0"><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span>Mini map</span></label>
+                <span>@T("Show as")</span>
+                <div class="styles" role="radiogroup" aria-label="@T("Show as")" style="--c:@(form.Direction == Direction.Break ? "var(--g-oxblood)" : $"var(--g-{form.Glaze})")">
+                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Tile)" @onchange="() => form.Style = DisplayStyle.Tile"><span><span class="tile" style="--p:60%"><span class="glaze"></span></span>@T("Tile")</span></label>
+                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Ring)" @onchange="() => form.Style = DisplayStyle.Ring"><span><span class="tile dish" style="--p:60%"></span>@T("Ring")</span></label>
+                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Dots)" @onchange="() => form.Style = DisplayStyle.Dots"><span><span class="chips" style="margin:9px 0"><i class="on"></i><i class="on"></i><i></i></span>@T("Dots")</span></label>
+                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.MiniMap)" @onchange="() => form.Style = DisplayStyle.MiniMap"><span><span class="chips mini" style="margin:11px 0"><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span>@T("Mini map")</span></label>
                 </div>
             </div>
             <label class="field">
-                <span>Group</span>
+                <span>@T("Group")</span>
                 <select class="input" @bind="form.Group">
-                    <option value="">No group</option>
+                    <option value="">@T("No group")</option>
                     @foreach (var g in groups) { <option value="@g.Id">@g.Name</option> }
                 </select>
             </label>
             @if (error != null) { <p class="field err" role="alert">@error</p> }
-            <button class="primary" type="submit">Save habit</button>
+            <button class="primary" type="submit">@T("Save habit")</button>
         </form>
     }
     else if (mode == Side.Groups)
     {
-        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>Today</button>
-        <h2>Groups</h2>
-        <p class="sub" style="margin-bottom:18px">Deleting a Group keeps its Habits; they become ungrouped.</p>
+        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Today")</button>
+        <h2>@T("Groups")</h2>
+        <p class="sub" style="margin-bottom:18px">@T("Deleting a Group keeps its Habits; they become ungrouped.")</p>
         <div class="list">
             @foreach (var (g, i) in groups.Select((g, i) => (g, i)))
             {
                 <div class="li" style="flex-wrap:wrap" @key="g.Id">
-                    <div class="grow"><label class="sr" for="g-@g.Id">Group name</label><input id="g-@g.Id" class="input" value="@g.Name" @onchange="e => Rename(g.Id, e.Value as string)"></div>
-                    <button class="ghost" aria-label="Move @g.Name up" disabled="@(i == 0)" @onclick="() => { Tracker.MoveGroup(g.Id, i - 1); Refresh(); }">↑</button>
-                    <button class="ghost" aria-label="Move @g.Name down" disabled="@(i == groups.Count - 1)" @onclick="() => { Tracker.MoveGroup(g.Id, i + 1); Refresh(); }">↓</button>
-                    <button class="link danger" @onclick="() => confirmDelete = g.Id">Delete</button>
+                    <div class="grow"><label class="sr" for="g-@g.Id">@T("Group name")</label><input id="g-@g.Id" class="input" value="@g.Name" @onchange="e => Rename(g.Id, e.Value as string)"></div>
+                    <button class="ghost" aria-label="@T("Move {0} up", g.Name)" disabled="@(i == 0)" @onclick="() => { Tracker.MoveGroup(g.Id, i - 1); Refresh(); }">↑</button>
+                    <button class="ghost" aria-label="@T("Move {0} down", g.Name)" disabled="@(i == groups.Count - 1)" @onclick="() => { Tracker.MoveGroup(g.Id, i + 1); Refresh(); }">↓</button>
+                    <button class="link danger" @onclick="() => confirmDelete = g.Id">@T("Delete")</button>
                     <div class="confirm @(confirmDelete == g.Id ? "on" : "")" style="width:100%">
-                        <span>Delete @g.Name? Its habits stay, ungrouped.</span>
-                        <button class="ghost danger" @onclick="() => { Tracker.DeleteGroup(g.Id); confirmDelete = null; Refresh(); }">Delete group</button>
-                        <button class="link" @onclick="() => confirmDelete = null">Keep it</button>
+                        <span>@T("Delete {0}? Its habits stay, ungrouped.", g.Name)</span>
+                        <button class="ghost danger" @onclick="() => { Tracker.DeleteGroup(g.Id); confirmDelete = null; Refresh(); }">@T("Delete group")</button>
+                        <button class="link" @onclick="() => confirmDelete = null">@T("Keep it")</button>
                     </div>
                 </div>
             }
         </div>
         <form class="list" style="padding:12px 14px;display:flex;gap:10px;margin-top:12px" @onsubmit="AddGroup">
-            <label class="sr" for="newgroup">New group</label>
-            <input class="input" id="newgroup" @bind="newGroup" placeholder="Add a group, e.g. Morning">
-            <button class="iconbtn acc" aria-label="Add group" type="submit"><svg class="i"><use href="#i-plus" /></svg></button>
+            <label class="sr" for="newgroup">@T("New group")</label>
+            <input class="input" id="newgroup" @bind="newGroup" placeholder="@T("Add a group, e.g. Morning")">
+            <button class="iconbtn acc" aria-label="@T("Add group")" type="submit"><svg class="i"><use href="#i-plus" /></svg></button>
         </form>
         @if (error != null) { <p class="field err" role="alert">@error</p> }
     }
@@ -190,41 +190,41 @@
         var (streak, siblings) = (Tracker.Streak(d.Id), rows.Where(r => r.Habit.GroupId == d.Habit.GroupId).ToList());
         var index = siblings.FindIndex(r => r.Id == d.Id);
         var checkIns = Tracker.CheckIns(d.Id, Day);
-        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>Today</button>
+        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Today")</button>
         <div class="dhead">
             <div class="@Ui.TileClass(d)" style="--c:@Ui.Glaze(d.Habit);--p:@Ui.Pct(d)"><TileInner H="d" Notches="false" /></div>
-            <div><h2>@d.Name</h2><div class="dmeta">@d.Habit.Direction · @Ui.Adjective(d.Habit.Period).ToLowerInvariant() · @(d.IsBreak ? "Limit" : "Goal") @Ui.Num(d.Amount) @d.Unit · Step @Ui.Num(d.Habit.Step) @d.Unit</div></div>
+            <div><h2>@d.Name</h2><div class="dmeta">@Ui.Name(d.Habit.Direction) · @Ui.Adjective(d.Habit.Period).ToLower(Ui.Culture) · @(d.IsBreak ? T("Limit") : T("Goal")) @Ui.Num(d.Amount) @d.Unit · @T("Step") @Ui.Num(d.Habit.Step) @d.Unit</div></div>
         </div>
         @if (d.Habit.Cue != null)
         {
-            <div class="cue">@d.Habit.Cue, I will @d.Name.ToLower(Ui.En).</div>
+            <div class="cue">@T("{0}, I will {1}.", d.Habit.Cue, Ui.Lang == Language.English ? d.Name.ToLower(Ui.Culture) : d.Name)</div>
         }
-        <p class="momentum"><b>@streak</b>@Ui.StreakUnit(d.Habit.Period, streak) in a row</p>
+        <p class="momentum"><b>@streak</b>@T("{0} in a row", Ui.StreakUnit(d.Habit.Period, streak))</p>
         <div class="section">
             <HeatWall Cells="Tracker.HeatMap(d.Id)" Period="d.Habit.Period" Today="today" Glaze="@Ui.Glaze(d.Habit)" IsBreak="d.IsBreak" />
         </div>
         <div class="section">
-            <h3>Check-ins @Ui.PeriodWord(d, today)</h3>
+            <h3>@T("Check-ins {0}", Ui.PeriodWord(d, today))</h3>
             <div class="list">
                 @foreach (var c in checkIns)
                 {
                     <div class="li" @key="c.Id">
-                        <span class="when">@(d.Habit.Period == Period.Day ? c.RecordedAt.ToString("HH:mm") : c.Date.ToString("ddd d", Ui.En))</span>
+                        <span class="when">@(d.Habit.Period == Period.Day ? c.RecordedAt.ToString("HH:mm") : c.Date.ToString(T("ddd d"), Ui.Culture))</span>
                         <div class="grow"><div class="t">@Ui.Num(c.Amount) @d.Unit</div>@if (c.Note != null) { <div class="s">@c.Note</div> }</div>
-                        <button class="iconbtn" aria-label="Delete check-in @Ui.Num(c.Amount) @d.Unit at @c.RecordedAt.ToString("HH:mm")" @onclick="() => { Tracker.DeleteCheckIn(c.Id); Refresh(); }"><svg class="i"><use href="#i-x" /></svg></button>
+                        <button class="iconbtn" aria-label="@T("Delete Check-in {0} {1} at {2}", Ui.Num(c.Amount), d.Unit, c.RecordedAt.ToString("HH:mm"))" @onclick="() => { Tracker.DeleteCheckIn(c.Id); Refresh(); }"><svg class="i"><use href="#i-x" /></svg></button>
                     </div>
                 }
                 @if (checkIns.Count == 0)
                 {
-                    <div class="li"><span class="s">No Check-ins yet.</span></div>
+                    <div class="li"><span class="s">@T("No Check-ins yet.")</span></div>
                 }
             </div>
         </div>
         <div class="actions section">
-            <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i"><use href="#i-pencil" /></svg>Edit</button>
-            <button class="ghost" aria-label="Move @d.Name up" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ Move up</button>
-            <button class="ghost" aria-label="Move @d.Name down" disabled="@(index == siblings.Count - 1)" @onclick="() => Move(d.Id, index + 1)">↓ Move down</button>
-            <button class="ghost" @onclick="() => Archive(d)"><svg class="i"><use href="#i-archive" /></svg>Archive</button>
+            <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i"><use href="#i-pencil" /></svg>@T("Edit")</button>
+            <button class="ghost" aria-label="@T("Move {0} up", d.Name)" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ @T("Move up")</button>
+            <button class="ghost" aria-label="@T("Move {0} down", d.Name)" disabled="@(index == siblings.Count - 1)" @onclick="() => Move(d.Id, index + 1)">↓ @T("Move down")</button>
+            <button class="ghost" @onclick="() => Archive(d)"><svg class="i"><use href="#i-archive" /></svg>@T("Archive")</button>
         </div>
     }
 </aside>
@@ -235,22 +235,22 @@
     {
         <h2 id="sh-name">@s.Name</h2>
         <div class="sub">@Ui.Meta(s, today)</div>
-        <div class="amount"><label class="sr" for="sh-amt">Amount</label><input id="sh-amt" inputmode="decimal" @bind="sheetAmount" @ref="amountInput"><span>@s.Unit</span></div>
+        <div class="amount"><label class="sr" for="sh-amt">@T("Amount")</label><input id="sh-amt" inputmode="decimal" @bind="sheetAmount" @ref="amountInput"><span>@s.Unit</span></div>
         <div class="quick">
             @foreach (var k in new[] { 1, 2, 4 })
             {
                 <button type="button" @onclick="() => sheetAmount = Ui.Num(k * s.Habit.Step)">@Ui.Num(k * s.Habit.Step) @s.Unit</button>
             }
         </div>
-        <label class="field"><span>Note</span><input class="input" @bind="sheetNote" placeholder="Optional"></label>
+        <label class="field"><span>@T("Note")</span><input class="input" @bind="sheetNote" placeholder="@T("Optional")"></label>
         @if (error != null) { <p class="field err" role="alert">@error</p> }
-        <button class="primary" @onclick="AddFromSheet">Add</button>
+        <button class="primary" @onclick="AddFromSheet">@T("Add")</button>
     }
 </div>
 
 <div class="toast @(toast != null ? "on" : "")" role="status">
     <span>@toast</span>
-    <button @onclick="UndoLast"><svg class="i" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> Undo</button>
+    <button @onclick="UndoLast"><svg class="i" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button>
 </div>
 
 @code {
@@ -336,7 +336,8 @@
         Refresh();
         firing.Clear();
         if (!h.IsBreak && !wasMet && rows.Single(r => r.Id == h.Id).State == PeriodState.Met) firing.Add(h.Id);
-        ShowToast($"{(h.IsBreak ? "Logged" : "Added")} {Ui.Num(amount ?? h.Habit.Step)} {h.Unit} · {h.Name}");
+        var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), h.Unit);
+        ShowToast(h.IsBreak ? T("Logged {0} {1} · {2}", n, unit, h.Name) : T("Added {0} {1} · {2}", n, unit, h.Name));
     }
 
     void UndoLast()
@@ -348,8 +349,9 @@
     }
 
     string TapLabel(HabitProgress h) => Ui.IsCheckbox(h)
-        ? $"{h.Name}: mark {(h.State == PeriodState.Met ? "not done" : "done")}. Hold to enter an amount"
-        : $"{h.Name}: {(h.IsBreak ? "log" : "add")} {Ui.Num(h.Habit.Step)} {h.Unit}. Hold to enter an amount";
+        ? (h.State == PeriodState.Met ? T("{0}: mark not done. Hold to enter an amount", h.Name) : T("{0}: mark done. Hold to enter an amount", h.Name))
+        : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), h.Unit)
+        : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), h.Unit);
 
     // ---- toast ----
     string? toast;
@@ -401,7 +403,7 @@
         var amount = Ui.ParseAmount(sheetAmount);
         if (amount is not > 0)
         {
-            error = "Enter an amount greater than 0.";
+            error = T("Enter an amount greater than 0.");
             return;
         }
         Log(sheet, amount, string.IsNullOrWhiteSpace(sheetNote) ? null : sheetNote.Trim());
@@ -444,7 +446,7 @@
         Tracker.Archive(h.Id);
         Refresh();
         CloseSide();
-        ShowToast($"Archived {h.Name} · history kept in Settings");
+        ShowToast(T("Archived {0} · history kept in Settings", h.Name));
     }
 
     void OpenGroups() => (mode, sideOpen, error, confirmDelete) = (Side.Groups, true, null, null);
@@ -455,7 +457,7 @@
     {
         var amount = Ui.ParseAmount(form.Amount);
         var step = Ui.ParseAmount(form.Step);
-        if (amount == null || step == null) { error = "Goal, Limit and Step must be numbers."; return; }
+        if (amount == null || step == null) { error = T("Goal, Limit and Step must be numbers."); return; }
         var h = new NewHabit(form.Name, amount.Value, form.Unit, step.Value, form.Direction, form.Period,
             form.Cue, form.Icon, form.Glaze, form.Style, Guid.TryParse(form.Group, out var g) ? g : null);
         try
@@ -466,7 +468,7 @@
             OpenDetail(editingId.Value);
             sideOpen = false;
         }
-        catch (ArgumentException e) { error = e.Message; }
+        catch (ArgumentException e) { error = T(e.Message); }
     }
 
     void Move(Guid id, int index)
@@ -478,14 +480,14 @@
     void AddGroup()
     {
         try { Tracker.CreateGroup(newGroup ?? ""); (newGroup, error) = (null, null); }
-        catch (ArgumentException e) { error = e.Message; }
+        catch (ArgumentException e) { error = T(e.Message); }
         Refresh();
     }
 
     void Rename(Guid id, string? name)
     {
         try { Tracker.RenameGroup(id, name ?? ""); error = null; }
-        catch (ArgumentException e) { error = e.Message; }
+        catch (ArgumentException e) { error = T(e.Message); }
         Refresh();
     }
 

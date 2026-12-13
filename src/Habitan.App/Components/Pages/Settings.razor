@@ -5,30 +5,46 @@
 
 <main class="main">
     <section class="screen on" aria-labelledby="set-h">
-        <div class="head"><div><h1 id="set-h">Settings</h1></div></div>
+        <div class="head"><div><h1 id="set-h">@T("Settings")</h1></div></div>
         <div class="map">
-            <h2>Accent glaze</h2>
-            <p>Colours the week strip, Met rims, heat maps and main buttons.</p>
-            <div class="swatches" role="radiogroup" aria-label="Accent">
-                @foreach (var (accent, colour) in Swatches)
+            <h2>@T("Accent glaze")</h2>
+            <p>@T("Colours the week strip, Met rims, heat maps and main buttons.")</p>
+            <div class="swatches" role="radiogroup" aria-label="@T("Accent")">
+                @foreach (var (accent, colour, name) in Swatches)
                 {
-                    <label><input type="radio" name="acc" checked="@(Tracker.Accent == accent)" @onchange="() => Pick(accent)"><span style="--c:@colour"></span><span class="sr">@accent</span></label>
+                    <label><input type="radio" name="acc" checked="@(Tracker.Accent == accent)" @onchange="() => PickAccent(accent)"><span style="--c:@colour"></span><span class="sr">@name</span></label>
                 }
             </div>
         </div>
+        <div class="map">
+            <h2>@T("Language")</h2>
+            @* Each language is named in itself, so it can be found whichever one is showing. *@
+            <div class="seg" role="radiogroup" aria-label="@T("Language")">
+                <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.English)" @onchange="() => PickLanguage(Language.English)"><span lang="en">English</span></label>
+                <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.German)" @onchange="() => PickLanguage(Language.German)"><span lang="de">Deutsch</span></label>
+            </div>
+        </div>
         <div class="list">
-            <div class="li"><div class="grow"><div class="t">Groups</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : "No groups yet")</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>Edit</button></div>
-            <div class="li"><div class="grow"><div class="t">Archived habits</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? "1 habit" : $"{n} habits"), history kept</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>Open</button></div>
+            <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>@T("Edit")</button></div>
+            <div class="li"><div class="grow"><div class="t">@T("Archived habits")</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? T("1 habit, history kept") : T("{0} habits, history kept", n))</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>@T("Open")</button></div>
         </div>
     </section>
 </main>
 
 @code {
-    static readonly (Accent, string)[] Swatches = [(Accent.Cobalt, "#2747A8"), (Accent.Jade, "#1F7A64"), (Accent.Amber, "#9A5714")];
+    static (Accent, string, string)[] Swatches =>
+        [(Accent.Cobalt, "#2747A8", T("Cobalt")), (Accent.Jade, "#1F7A64", T("Jade")), (Accent.Amber, "#9A5714", T("Amber"))];
 
-    async Task Pick(Accent accent)
+    async Task PickAccent(Accent accent)
     {
         Tracker.SetAccent(accent);
-        await Ui.ApplyAccent(JS, accent);
+        await Ui.ApplyLook(JS, accent);
+    }
+
+    async Task PickLanguage(Language language)
+    {
+        Tracker.SetLanguage(language);
+        Ui.SetLanguage(language);
+        await Ui.ApplyLook(JS, Tracker.Accent);
     }
 }

@@ -14,6 +14,9 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(EntryUpserted), "entry")]
 [JsonDerivedType(typeof(EntryDeleted), "entry-")]
 [JsonDerivedType(typeof(AccentSet), "accent")]
+[JsonDerivedType(typeof(LanguageSet), "language")]
+[JsonDerivedType(typeof(JournalUpserted), "journal")]
+[JsonDerivedType(typeof(JournalDeleted), "journal-")]
 public abstract record Op(DateTime At)
 {
     /// <summary>Unique, so a merged Op is never applied twice.</summary>
@@ -38,6 +41,11 @@ public sealed record EntryUpserted(DateTime At, ScorecardEntry Entry) : Op(At);
 public sealed record EntryDeleted(DateTime At, Guid EntryId) : Op(At);
 
 public sealed record AccentSet(DateTime At, Accent Accent) : Op(At);
+public sealed record LanguageSet(DateTime At, Language Language) : Op(At);
+
+public sealed record JournalUpserted(DateTime At, JournalEntry Entry) : Op(At);
+/// <summary>A tombstone, so a delete wins over an edit made offline elsewhere.</summary>
+public sealed record JournalDeleted(DateTime At, Guid EntryId) : Op(At);
 
 public interface IOpLog
 {

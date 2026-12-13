@@ -22,6 +22,8 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 14 | Settings: accent colour | 02 | [x] | [x] |
 | 15 | Sync engine with in-memory remote store | 04, 06 | [x] | [x] |
 | 16 | OneDrive remote store and sync triggers | 01, 14, 15 | [x] | [ ] |
+| 17 | Language setting: English and German | 14 | [x] | [x] |
+| 18 | Journal | 02 | [x] | [x] |
 
 Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
 
@@ -290,3 +292,60 @@ This ticket sets up the solution structure from the spec:
 - [ ] Sync runs on app open, debounced after changes, and on pull-to-refresh
 - [ ] Changes made offline are queued and sent when back online
 - [ ] Checked by hand on a real Android phone and a Windows PC: Check-ins made offline on both are kept, a delete on one stays deleted, and Habit edits end up identical
+
+---
+
+# 17: Language setting: English and German
+
+**What to build:** A language choice in settings, English (default) or Deutsch. Switching applies across the whole app immediately: every label, message, date and weekday. The choice is kept after a restart and syncs like the accent. Habit names, units, cues and Scorecard text are the user's own words and are never translated.
+
+**Source:** user request after v1 planning; not in spec-v1.
+
+**Blocked by:** 14
+
+**Status:** done
+
+German vocabulary, used everywhere so the domain words stay consistent:
+
+| English | Deutsch |
+|---|---|
+| Habit | Gewohnheit |
+| Build / Break | Aufbauen / Ablegen |
+| Goal / Limit | Ziel / Limit |
+| Period: daily, weekly, monthly | Zeitraum: täglich, wöchentlich, monatlich |
+| Check-in | Check-in |
+| Step | Schritt |
+| Streak | Serie |
+| Met | Erreicht |
+| Habit Stack | Gewohnheitskette |
+| Group | Gruppe |
+| Archived Habit | Archivierte Gewohnheit |
+| Scorecard | Scorecard |
+| Heat map | Heatmap |
+| Glaze | Glasur |
+| Journal entry | Tagebucheintrag |
+
+- [x] Settings offers English and Deutsch, each named in its own language, with English selected by default
+- [x] Choosing a language applies it across every screen immediately and keeps it after a restart
+- [x] Dates and weekdays follow the language (e.g. "Sonntag, 13. Dezember")
+- [x] The choice is recorded as a sync operation, last write wins
+- [x] A test fails if any text shown in the app has no German translation, or a translation drops one of its placeholders
+- [x] Core tests cover the default, the choice surviving a restart and syncing
+
+---
+
+# 18: Journal
+
+**What to build:** A Journal screen where the user writes free-text Journal entries about their day. An entry belongs to a date (today by default, or an earlier day for catching up) and records when it was written. Entries are listed newest first, grouped by date, and can be edited or deleted after a confirmation. Entries sync between devices like everything else.
+
+**Source:** user request after v1 planning; not in spec-v1.
+
+**Blocked by:** 02
+
+**Status:** done
+
+- [x] The user can write an entry for today or an earlier day, never a future one, and an empty entry is refused
+- [x] Entries are listed newest first, grouped by date, with line breaks kept
+- [x] An entry can be edited (its date stays) and deleted after a confirmation
+- [x] A day can have several entries; entries written on two devices offline are both kept after sync, a delete wins over an edit, and the later edit wins
+- [x] Core tests cover writing, ordering, backfill, validation, edit, delete and the sync cases

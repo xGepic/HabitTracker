@@ -3,7 +3,7 @@
 
 <main class="main">
     <section class="screen on" aria-labelledby="maps-h">
-        <div class="head"><div><h1 id="maps-h">Heat maps</h1><div class="sub">How much of each kind of Habit was Met</div></div></div>
+        <div class="head"><div><h1 id="maps-h">@T("Heat maps")</h1><div class="sub">@T("How much of each kind of Habit was Met")</div></div></div>
         @foreach (var (period, title) in Maps)
         {
             <div class="map">
@@ -15,7 +15,7 @@
 </main>
 
 @code {
-    static readonly (Period, string)[] Maps = [(Period.Day, "Daily habits"), (Period.Week, "Weekly habits"), (Period.Month, "Monthly habits")];
+    static (Period, string)[] Maps => [(Period.Day, T("Daily habits")), (Period.Week, T("Weekly habits")), (Period.Month, T("Monthly habits"))];
 
     // HeatWall draws a Period with no eligible Habits (Share null) as an empty cell, not as 0%.
     IReadOnlyList<HeatCell> Cells(Period period) => Tracker.OverallHeatMap(period, Tracker.Today.AddYears(-1))

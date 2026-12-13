@@ -4,7 +4,7 @@
 
 <main class="main">
     <section class="screen on" aria-labelledby="arc-h">
-        <div class="head"><div><button class="back" @onclick='() => Nav.NavigateTo("settings")'><svg class="i"><use href="#i-chevron-left" /></svg>Settings</button><h1 id="arc-h">Archived habits</h1><div class="sub">Hidden from Today. Their history stays in every heat map.</div></div></div>
+        <div class="head"><div><button class="back" @onclick='() => Nav.NavigateTo("settings")'><svg class="i"><use href="#i-chevron-left" /></svg>@T("Settings")</button><h1 id="arc-h">@T("Archived habits")</h1><div class="sub">@T("Hidden from Today. Their history stays in every heat map.")</div></div></div>
         <div class="list">
             @foreach (var a in archived)
             {
@@ -13,27 +13,27 @@
                     <div class="tile small" style="--c:@Ui.Glaze(h);--p:100%"><span class="glaze"></span></div>
                     <button class="grow open" aria-expanded="@(open == h.Id)" @onclick="() => open = open == h.Id ? null : h.Id">
                         <div class="t">@h.Name</div>
-                        <div class="s">Archived @h.Archived!.Value.ToString("d MMMM", Ui.En)<br>@Ui.Adjective(h.Period) · @a.CheckIns Check-ins</div>
+                        <div class="s">@T("Archived {0}", h.Archived!.Value.ToString(T("d MMMM"), Ui.Culture))<br>@Ui.Adjective(h.Period) · @T("{0} Check-ins", a.CheckIns)</div>
                     </button>
-                    <button class="ghost" @onclick="() => Do(() => Tracker.Restore(h.Id))">Restore</button>
-                    <button class="link danger" @onclick="() => confirm = h.Id">Delete</button>
+                    <button class="ghost" @onclick="() => Do(() => Tracker.Restore(h.Id))">@T("Restore")</button>
+                    <button class="link danger" @onclick="() => confirm = h.Id">@T("Delete")</button>
                     <div class="confirm full @(confirm == h.Id ? "on" : "")">
-                        <span>Delete @h.Name and all @a.CheckIns Check-ins everywhere? This can't be undone.</span>
-                        <button class="ghost danger" @onclick="() => Do(() => Tracker.DeletePermanently(h.Id))">Delete permanently</button>
-                        <button class="link" @onclick="() => confirm = null">Keep it</button>
+                        <span>@T("Delete {0} and all {1} Check-ins everywhere? This can't be undone.", h.Name, a.CheckIns)</span>
+                        <button class="ghost danger" @onclick="() => Do(() => Tracker.DeletePermanently(h.Id))">@T("Delete permanently")</button>
+                        <button class="link" @onclick="() => confirm = null">@T("Keep it")</button>
                     </div>
                     @if (open == h.Id)
                     {
                         var streak = Tracker.Streak(h.Id);
                         <div class="full">
-                            <p class="momentum"><b>@streak</b>@Ui.StreakUnit(h.Period, streak) in a row when archived</p>
+                            <p class="momentum"><b>@streak</b>@T("{0} in a row when archived", Ui.StreakUnit(h.Period, streak))</p>
                             <HeatWall Cells="Tracker.HeatMap(h.Id)" Period="h.Period" Today="Tracker.Today" Glaze="@Ui.Glaze(h)" IsBreak="h.Direction == Direction.Break" />
                             @{ var last = Tracker.CheckIns(h.Id, h.Archived!.Value); }
-                            <h3>Check-ins in the @Ui.StreakUnit(h.Period, 1) it was archived</h3>
-                            @if (last.Count == 0) { <div class="s">None.</div> }
+                            <h3>@T("Check-ins in the last Period")</h3>
+                            @if (last.Count == 0) { <div class="s">@T("None.")</div> }
                             @foreach (var c in last)
                             {
-                                <div class="s">@c.Date.ToString("d MMM", Ui.En) · @Ui.Num(c.Amount) @h.Unit@(c.Note != null ? $" · {c.Note}" : "")</div>
+                                <div class="s">@c.Date.ToString(T("d MMM"), Ui.Culture) · @Ui.Num(c.Amount) @h.Unit@(c.Note != null ? $" · {c.Note}" : "")</div>
                             }
                         </div>
                     }
@@ -41,7 +41,7 @@
             }
             @if (archived.Count == 0)
             {
-                <div class="empty">No archived habits. Archive one from its detail screen when you stop it.</div>
+                <div class="empty">@T("No archived habits. Archive one from its detail screen when you stop it.")</div>
             }
         </div>
     </section>

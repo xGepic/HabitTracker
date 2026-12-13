@@ -21,6 +21,6 @@
     </div>
 
     <script src="_framework/blazor.webview.js" autostart="false"></script>
-    <script>window.setAccent = a => document.documentElement.dataset.accent = a;</script>
+    <script>window.setLook = (accent, lang) => { const d = document.documentElement; d.dataset.accent = accent; d.lang = lang; };</script>
 </body>
 </html>

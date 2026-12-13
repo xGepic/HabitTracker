@@ -5,7 +5,7 @@
 @inject IJSRuntime JS
 
 <div class="app" data-screen="@(Path == "" ? "today" : null)">
-    <nav class="rail" aria-label="Main">
+    <nav class="rail" aria-label="@T("Main")">
         <div class="brand">Habitan</div>
         @foreach (var (path, icon, label) in Tabs)
         {
@@ -16,23 +16,37 @@
 </div>
 
 @code {
-    static readonly (string Path, string Icon, string Label)[] Tabs =
-        [("", "calendar-days", "Today"), ("maps", "grid-3x3", "Heat maps"), ("scorecard", "clipboard-list", "Scorecard"), ("settings", "settings", "Settings")];
+    static (string Path, string Icon, string Label)[] Tabs =>
+    [
+        ("", "calendar-days", T("Today")), ("maps", "grid-3x3", T("Heat maps")), ("scorecard", "clipboard-list", T("Scorecard")),
+        ("journal", "book-open", T("Journal")), ("settings", "settings", T("Settings")),
+    ];
 
     string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
 
     // The archive lives under Settings, so Settings stays lit there.
     bool Current(string path) => Path == path || (path == "settings" && Path == "archive");
 
-    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+    protected override void OnInitialized()
+    {
+        Ui.SetLanguage(Tracker.Language); // before any page renders
+        Nav.LocationChanged += OnLocationChanged;
+        Ui.LanguageChanged += Rerender;
+    }
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
+
+    void Rerender() => InvokeAsync(StateHasChanged);
 
     // shortcut: the stored accent applies after the first render, so a non-Cobalt accent shows Cobalt for a moment on start; persist it outside the op log if that flash bothers.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await Ui.ApplyAccent(JS, Tracker.Accent);
+        if (firstRender) await Ui.ApplyLook(JS, Tracker.Accent);
     }
 
-    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        Ui.LanguageChanged -= Rerender;
+    }
 }
