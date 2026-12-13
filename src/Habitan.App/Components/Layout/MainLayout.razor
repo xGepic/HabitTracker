@@ -34,7 +34,7 @@
             <div class="list">
                 @foreach (var p in todo)
                 {
-                    <button class="li" @onclick='() => { todoOpen = false; Nav.NavigateTo(""); }'>
+                    <button class="li" @onclick="() => OpenHabit(p.Habit.Id)">
                         <div class="tile small" style="--c:@Ui.Glaze(p.Habit);--p:@Ui.Pct(p)"><span class="glaze"></span></div>
                         <div class="grow"><div class="t">@p.Habit.Name</div><div class="s">@Ui.Meta(p, Tracker.Today)</div></div>
                     </button>
@@ -53,6 +53,12 @@
     ];
 
     bool todoOpen;
+
+    void OpenHabit(Guid id)
+    {
+        todoOpen = false;
+        Nav.NavigateTo($"?open={id}");
+    }
 
     string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
 

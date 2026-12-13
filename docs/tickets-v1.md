@@ -492,7 +492,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 # 27: Still-to-do bell
 
-**What to build:** A bell beside the wordmark on wide screens, floating above the tab bar on phones, with a badge counting what is still open today. Tapping it opens a small panel listing those Habits with their progress; tapping one goes to Today, tapping outside closes it. No notifications: this replaces the idea of pushed reminders for now.
+**What to build:** A bell beside the wordmark on wide screens, floating above the tab bar on phones, with a badge counting what is still open today. Tapping it opens a small panel listing those Habits with their progress; tapping one opens its detail on Today, tapping outside closes it. No notifications: this replaces the idea of pushed reminders for now.
 
 **Source:** user request (in place of suggestion 10, reminders).
 

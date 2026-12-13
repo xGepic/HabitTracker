@@ -1,4 +1,5 @@
 @page "/"
+@inject NavigationManager Nav
 @inherits SyncedPage
 @inject Tracker Tracker
 
@@ -264,6 +265,7 @@
 
     [SupplyParameterFromQuery] public Guid? Draft { get; set; }
     [SupplyParameterFromQuery] public bool Groups { get; set; }
+    [SupplyParameterFromQuery] public Guid? Open { get; set; }
 
     protected override void Reload() => Refresh();
 
@@ -272,6 +274,14 @@
         base.OnInitialized();
         if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
         else if (Groups) OpenGroups();
+    }
+
+    // The bell links here with ?open=<habit>, also while Today is showing, so this runs on every navigation.
+    protected override void OnParametersSet()
+    {
+        if (Open is not { } id) return;
+        if (rows.Any(r => r.Id == id)) OpenDetail(id);
+        Nav.NavigateTo("", replace: true); // drop the query, so tapping the same Habit again opens it again
     }
 
     void Refresh()
