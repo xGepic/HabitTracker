@@ -49,8 +49,10 @@ public sealed class SyncService
 
     async Task NudgeAsync()
     {
-        debounce?.Cancel();
+        var old = debounce;
         var cts = debounce = new CancellationTokenSource();
+        old?.Cancel();
+        old?.Dispose();
         try { await wait(cts.Token); }
         catch (OperationCanceledException) { return; }
         await SyncNowAsync();

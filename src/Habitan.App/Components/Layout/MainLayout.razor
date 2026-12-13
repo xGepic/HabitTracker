@@ -55,14 +55,14 @@
     public async Task PullToSync()
     {
         pulled = true;
-        await Sync.SyncNowAsync();
+        await StartSyncAsync();
         pulled = false;
         StateHasChanged();
     }
 
     void OnConnectivity(object? sender, ConnectivityChangedEventArgs e)
     {
-        if (e.NetworkAccess == NetworkAccess.Internet) _ = InvokeAsync(Sync.SyncNowAsync);
+        if (e.NetworkAccess == NetworkAccess.Internet) _ = InvokeAsync(StartSyncAsync);
     }
 
     void OnStatus()
@@ -81,7 +81,7 @@
                 await Ui.ApplyLook(JS, Tracker.Accent);
             });
         }
-        catch (ObjectDisposedException) { } // the window closed meanwhile
+        catch (Exception e) when (e is ObjectDisposedException or JSException) { } // the window closed meanwhile
     }
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
@@ -94,7 +94,7 @@
         if (!firstRender) return;
         await Ui.ApplyLook(JS, Tracker.Accent);
         self = DotNetObjectReference.Create(this);
-        try { await JS.InvokeVoidAsync("habitanPull", self); } catch (JSException) { }
+        try { await JS.InvokeVoidAsync("habitanPull", self); } catch (JSException) { } // no gesture script, e.g. a stale index.html: Sync now in Settings still works
         await StartSyncAsync();
     }
 

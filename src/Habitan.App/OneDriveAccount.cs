@@ -48,15 +48,15 @@ public sealed class OneDriveAccount
     /// <summary>Where sync reads and writes; null while signed out, which pauses sync.</summary>
     public IRemoteStore? Store => UserName == null ? null : store;
 
-    /// <summary>Signs in from the cache without any prompt, as on every start.</summary>
+    /// <summary>Signs in from the cache without any prompt, on every sync trigger while signed out.</summary>
     public async Task TrySilentAsync()
     {
-        if (!Configured) return;
+        if (!Configured || UserName != null) return;
         await cacheReady;
         if ((await msal.GetAccountsAsync()).FirstOrDefault() is not { } account) return;
         try { UserName = (await msal.AcquireTokenSilent(Scopes, account).ExecuteAsync()).Account.Username; }
         catch (MsalUiRequiredException) { }
-        catch (MsalServiceException) { } // offline at start: stay signed out until the next try
+        catch (Exception e) when (e is MsalException or HttpRequestException) { } // offline or MSAL trouble: stay signed out until the next trigger
     }
 
     public async Task SignInAsync()
@@ -86,6 +86,6 @@ public sealed class OneDriveAccount
             UserName = null; // consent revoked or password changed: settings offers sign-in again
             throw;
         }
-        catch (MsalServiceException e) when (e.InnerException is HttpRequestException h) { throw h; } // offline, not a failure
+        catch (MsalServiceException e) when (e.InnerException is HttpRequestException h) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(h); throw; } // offline, not a failure
     }
 }

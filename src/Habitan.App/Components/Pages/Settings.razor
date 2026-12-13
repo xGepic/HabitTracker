@@ -112,9 +112,12 @@
     async Task SignOut()
     {
         busy = true;
-        await Account.SignOutAsync();
-        await Sync.SyncNowAsync(); // records the signed-out state
-        busy = false;
+        try
+        {
+            await Account.SignOutAsync();
+            await Sync.SyncNowAsync(); // records the signed-out state
+        }
+        finally { busy = false; }
     }
 
     async Task PickLanguage(Language language)
