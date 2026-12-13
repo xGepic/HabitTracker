@@ -19,6 +19,14 @@
             </div>
         </div>
         <div class="map">
+            <h2>@T("Appearance")</h2>
+            <div class="seg" role="radiogroup" aria-label="@T("Appearance")">
+                <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Light)" @onchange="() => PickTheme(Theme.Light)"><span>@T("Light")</span></label>
+                <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Dark)" @onchange="() => PickTheme(Theme.Dark)"><span>@T("Dark")</span></label>
+                <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Automatic)" @onchange="() => PickTheme(Theme.Automatic)"><span>@T("Automatic")</span></label>
+            </div>
+        </div>
+        <div class="map">
             <h2>@T("Language")</h2>
             @* Each language is named in itself, so it can be found whichever one is showing. *@
             <div class="seg" role="radiogroup" aria-label="@T("Language")">
@@ -61,7 +69,13 @@
     async Task PickAccent(Accent accent)
     {
         Tracker.SetAccent(accent);
-        await Ui.ApplyLook(JS, accent);
+        await Ui.ApplyLook(JS, Tracker);
+    }
+
+    async Task PickTheme(Theme theme)
+    {
+        Tracker.SetTheme(theme);
+        await Ui.ApplyLook(JS, Tracker);
     }
 
     bool busy;
@@ -124,6 +138,6 @@
     {
         Tracker.SetLanguage(language);
         Ui.SetLanguage(language);
-        await Ui.ApplyLook(JS, Tracker.Accent);
+        await Ui.ApplyLook(JS, Tracker);
     }
 }

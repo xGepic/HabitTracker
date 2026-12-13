@@ -8,16 +8,16 @@
         <div class="jcols">
         <form class="list jwrite" @onsubmit="Write">
             <label class="sr" for="jr-text">@T("New Journal entry")</label>
-            <textarea class="input" id="jr-text" rows="4" placeholder="@T("How was your day?")" @bind="text"></textarea>
+            <textarea class="input" id="jr-text" rows="4" placeholder="@T("How was your day?")" @bind="text" @bind:event="oninput"></textarea>
             <div class="jbar">
-                <label class="jday"><span>@T("Day")</span><input class="input" type="date" max="@Tracker.Today.ToString("yyyy-MM-dd")" @bind="day"></label>
+                <label class="jday"><span>@T("Day")</span><input class="input" type="date" max="@Tracker.Today.ToString("yyyy-MM-dd")" @bind="day" @bind:after="ShowDayMood"></label>
                 <div class="moods" role="group" aria-label="@T("Mood")">
                     @foreach (var m in Faces)
                     {
-                        <button type="button" class="face @(Tracker.MoodOn(day) == m ? "on" : "")" aria-pressed="@(Tracker.MoodOn(day) == m)" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => PickMood(m)">@Face(m)</button>
+                        <button type="button" class="face @(marked == m ? "on" : "")" aria-pressed="@(marked == m)" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => marked = marked == m ? null : m">@Face(m)</button>
                     }
                 </div>
-                <button class="ghost" type="submit"><svg class="i"><use href="#i-plus" /></svg>@T("Save entry")</button>
+                <button class="ghost" type="submit"><svg class="i"><use href="#i-plus" /></svg>@(string.IsNullOrWhiteSpace(text) && MoodChanged ? T("Save mood") : T("Save entry"))</button>
             </div>
         </form>
         <aside class="list mood" aria-labelledby="mood-h">
@@ -32,7 +32,7 @@
                     var cell = d;
                     var mood = Tracker.MoodOn(cell);
                     <button type="button" class="mday @(cell == Tracker.Today ? "today" : "") @(cell == day ? "sel" : "")" disabled="@(cell > Tracker.Today)"
-                            aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => day = cell">
+                            aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => { day = cell; ShowDayMood(); }">
                         @(mood is { } f ? Face(f) : cell.Day.ToString())
                     </button>
                 }
@@ -105,12 +105,17 @@
     protected override void OnInitialized()
     {
         day = Tracker.Today;
+        ShowDayMood();
         base.OnInitialized();
     }
 
     string? search;
 
-    protected override void Reload() => entries = Tracker.Journal(search);
+    protected override void Reload()
+    {
+        entries = Tracker.Journal(search);
+        if (marked == shown) ShowDayMood(); // follow a Mood saved elsewhere (the bell, a sync) unless a face is marked here
+    }
 
     string DayTitle(DateOnly d) => d == Tracker.Today ? T("Today")
         : d.Year == Tracker.Today.Year ? d.ToString(T("dddd d MMMM"), Ui.Culture)
@@ -128,10 +133,22 @@
 
     int Count(Mood m) => Tracker.Moods().Count(x => x.Value == m && x.Key >= CalStart);
 
-    // Picking the current Mood again clears it.
-    void PickMood(Mood m) => Do(() => Tracker.SetMood(day, Tracker.MoodOn(day) == m ? null : m));
+    // Ticket 31: a tapped face is only marked; the save button stores it, with the entry if there is text.
+    Mood? marked, shown; // shown: the saved Mood when the faces were last set from it
 
-    void Write() => Do(() => { Tracker.WriteJournal(text ?? "", day); text = null; });
+
+    bool MoodChanged => marked != Tracker.MoodOn(day);
+
+    void ShowDayMood() => marked = shown = Tracker.MoodOn(day);
+
+    void Write() => Do(() =>
+    {
+        var moodChanged = MoodChanged;
+        if (!string.IsNullOrWhiteSpace(text) || !moodChanged) Tracker.WriteJournal(text ?? "", day); // nothing at all: "needs some text"
+        if (moodChanged) Tracker.SetMood(day, marked);
+        text = null;
+        ShowDayMood();
+    });
 
     void Save(JournalEntry e) => Do(() => Tracker.EditJournal(e.Id, editText ?? ""));
 }

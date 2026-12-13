@@ -41,17 +41,26 @@
             }
             else
             {
-                <div class="list mlist">
-                    @foreach (var r in byHabit)
-                    {
-                        <div class="li">
-                            <div class="grow">
-                                <div class="t">@r.Habit.Name</div>
-                                <div class="s">@T("Logged: {0} over {1} days", Avg(r.With), r.DaysWith) · @T("Not logged: {0} over {1} days", Avg(r.Without), r.DaysWithout)</div>
+                @* Ticket 30: only differences of half a Mood step or more are shown as findings; the rest is noise. *@
+                @if (byHabit.Any(r => r.Clear))
+                {
+                    <div class="list mlist">
+                        @foreach (var r in byHabit.Where(r => r.Clear))
+                        {
+                            <div class="li">
+                                <div class="grow">
+                                    <div class="t">@r.Habit.Name</div>
+                                    <div class="s">@T("Logged: {0} over {1} days", Avg(r.With), r.DaysWith) · @T("Not logged: {0} over {1} days", Avg(r.Without), r.DaysWithout)</div>
+                                </div>
+                                <b class="lift">@r.Lift.ToString("+0.0;−0.0", Ui.Culture)</b>
                             </div>
-                        </div>
-                    }
-                </div>
+                        }
+                    </div>
+                }
+                @if (byHabit.Where(r => !r.Clear).Select(r => r.Habit.Name).ToList() is { Count: > 0 } same)
+                {
+                    <p class="nodiff">@T("No clear difference: {0}", string.Join(", ", same))</p>
+                }
             }
         </div>
     </section>

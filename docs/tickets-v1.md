@@ -33,6 +33,11 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 25 | An Archived Habit ignores offline edits | 11, 15 | [x] | [x] |
 | 26 | Deleting for good removes the data | 11, 15, 18 | [x] | [x] |
 | 27 | Still-to-do bell | 02 | [x] | [x] |
+| 28 | Check off from the bell | 27 | [x] | [x] |
+| 29 | Today's Mood in the bell | 19, 27 | [x] | [x] |
+| 30 | Clear differences in Mood and habits | 21 | [x] | [x] |
+| 31 | One save for entry and Mood | 19 | [x] | [x] |
+| 32 | Dark mode | 14 | [x] | [x] |
 
 Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
 
@@ -372,7 +377,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 **Status:** done
 
 - [x] A day has at most one Mood; picking again replaces it, picking the same face clears it, and a future day is refused
-- [x] The Mood is saved on tap, without writing an entry
+- [x] The Mood is saved on tap, without writing an entry (since ticket 31: marked on tap, saved with the button)
 - [x] The calendar runs Monday to Sunday, ends with this week, and counts each face over those five weeks
 - [x] The later Mood for a day wins after sync; Moods of other days are kept
 - [x] Core tests cover picking, replacing, clearing, validation, restart and sync
@@ -503,4 +508,82 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] Open means an active Build Habit not yet Met in its current Period: daily ones first, then weekly and monthly, in main-list order; Break Habits never appear
 - [x] The badge count follows every Check-in and every sync; with nothing open there is no badge and the panel says so
 - [x] Core tests cover what is listed and in which order
+
+---
+
+# 28: Check off from the bell
+
+**What to build:** In the Still-to-do panel, a Habit that is a simple checkbox (a Build Habit with a Goal of 1) gets a check button that logs it on the spot. The panel stays open and the Habit leaves the list. Other Habits still open their detail when tapped.
+
+**Source:** user request (suggestion 4).
+
+**Blocked by:** 27
+
+**Status:** done
+
+- [x] A check button appears only for checkbox Habits and logs one Check-in for today
+- [x] The list and the badge update at once; the panel stays open
+
+---
+
+# 29: Today's Mood in the bell
+
+**What to build:** While today has no Mood, the Still-to-do panel starts with "How was today?" and the five faces; tapping one sets today's Mood and the item goes away. The badge counts it as one open item.
+
+**Source:** user request (suggestion 5).
+
+**Blocked by:** 19, 27
+
+**Status:** done
+
+- [x] The Mood item shows only while today has no Mood, and counts in the badge
+- [x] Tapping a face sets today's Mood
+
+---
+
+# 30: Clear differences in Mood and habits
+
+**What to build:** The Mood and habits panel separates real differences from noise. A Habit whose two averages differ by at least half a Mood step is listed with the difference ("+0.8"); the others are named together under "No clear difference".
+
+**Source:** user request (suggestion 6). Refines ticket 21.
+
+**Blocked by:** 21
+
+**Status:** done
+
+- [x] Core marks a difference of at least 0.5 as clear
+- [x] Clear rows show the signed difference; the rest are listed by name in one line
+- [x] Core tests cover the threshold
+
+---
+
+# 31: One save for entry and Mood
+
+**What to build:** On the Journal, tapping a face no longer saves at once: it marks the Mood, and "Save entry" saves the text and the Mood together. With no text, the button reads "Save mood" and saves only the Mood. Changing the day shows that day's saved Mood again.
+
+**Source:** user request (suggestion 7). Replaces ticket 19's save-on-tap.
+
+**Blocked by:** 19
+
+**Status:** done
+
+- [x] A tapped face is marked but not saved until the button is pressed; tapping it again unmarks it
+- [x] Saving with text writes the entry and the Mood; saving without text writes only the Mood
+- [x] Picking another day, in the date field or the calendar, shows that day's saved Mood
+
+---
+
+# 32: Dark mode
+
+**What to build:** An Appearance setting with Light, Dark and Automatic (follows the device). Light stays the default. Dark keeps the Glaze & Grout look with a dark wall, lighter ink and brighter accents so text stays readable. The choice syncs like the accent and is applied before the first frame, like the accent.
+
+**Source:** user request (suggestion 8).
+
+**Blocked by:** 14
+
+**Status:** done
+
+- [x] Settings offers Light, Dark and Automatic; Automatic follows the device and its changes while the app is open
+- [x] Every screen stays readable in dark: inputs, toasts, sheets, heat maps and Break Habit outlines included
+- [x] The setting syncs and survives a restart; Core tests cover it
 

@@ -40,7 +40,8 @@ public class SyncTests
             .Concat(t.Journal().Select(j => $"journal {j.Date} {j.Text}"))
             .Concat(t.Moods().OrderBy(m => m.Key).Select(m => $"mood {m.Key} {m.Value}"))
             .Append($"accent {t.Accent}")
-            .Append($"language {t.Language}"));
+            .Append($"language {t.Language}")
+            .Append($"theme {t.Theme}"));
 
     async Task<Guid> SharedHabit()
     {

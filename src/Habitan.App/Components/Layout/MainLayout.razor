@@ -9,9 +9,9 @@
 <div class="app" data-screen="@(Path == "" ? "today" : null)">
     <nav class="rail" aria-label="@T("Main")">
         <div class="brand">Habitan</div>
-        @{ var todo = Tracker.StillToDo(); }
-        <button class="bell" aria-expanded="@todoOpen" aria-label="@T("Still to do today: {0}", todo.Count)" @onclick="() => todoOpen = !todoOpen">
-            <svg class="i"><use href="#i-bell" /></svg>@if (todo.Count > 0) { <span class="badge" aria-hidden="true">@todo.Count</span> }
+        @{ var todo = Tracker.StillToDo(); var noMood = Tracker.MoodOn(Tracker.Today) == null; var open = todo.Count + (noMood ? 1 : 0); }
+        <button class="bell" aria-expanded="@todoOpen" aria-label="@T("Still to do today: {0}", open)" @onclick="() => todoOpen = !todoOpen">
+            <svg class="i"><use href="#i-bell" /></svg>@if (open > 0) { <span class="badge" aria-hidden="true">@open</span> }
         </button>
         @foreach (var (path, icon, label) in Tabs)
         {
@@ -25,19 +25,39 @@
     <div class="todo-scrim" @onclick="() => todoOpen = false"></div>
     <div class="todo" role="dialog" aria-labelledby="todo-h">
         <h2 class="cap" id="todo-h">@T("Still to do today")</h2>
-        @if (todo.Count == 0)
+        @if (noMood)
+        {
+            @* Ticket 29: today's Mood is one open item until it is picked. *@
+            <div class="tmood">
+                <span class="t">@T("How was today?")</span>
+                <div class="moods" role="group" aria-label="@T("Mood")">
+                    @foreach (var m in Faces)
+                    {
+                        <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(Tracker.Today, m)">@Face(m)</button>
+                    }
+                </div>
+            </div>
+        }
+        @if (open == 0)
         {
             <p class="s">@T("Nothing left for today.")</p>
         }
-        else
+        @if (todo.Count > 0)
         {
             <div class="list">
                 @foreach (var p in todo)
                 {
-                    <button class="li" @onclick="() => OpenHabit(p.Habit.Id)">
-                        <div class="tile small" style="--c:@Ui.Glaze(p.Habit);--p:@Ui.Pct(p)"><span class="glaze"></span></div>
-                        <div class="grow"><div class="t">@p.Habit.Name</div><div class="s">@Ui.Meta(p, Tracker.Today)</div></div>
-                    </button>
+                    <div class="li" @key="p.Habit.Id">
+                        <button class="open" @onclick="() => OpenHabit(p.Habit.Id)">
+                            <div class="tile small" style="--c:@Ui.Glaze(p.Habit);--p:@Ui.Pct(p)"><span class="glaze"></span></div>
+                            <div class="grow"><div class="t">@p.Habit.Name</div><div class="s">@Ui.Meta(p, Tracker.Today)</div></div>
+                        </button>
+                        @if (Ui.IsCheckbox(p))
+                        {
+                            @* Ticket 28: a checkbox Habit is logged right here; the panel stays open. *@
+                            <button class="iconbtn" aria-label="@T("Mark {0} done", p.Habit.Name)" @onclick="() => Tracker.LogCheckIn(p.Habit.Id)"><svg class="i"><use href="#i-check" /></svg></button>
+                        }
+                    </div>
                 }
             </div>
         }
@@ -114,7 +134,7 @@
             await InvokeAsync(async () =>
             {
                 if (Ui.Lang != Tracker.Language) Ui.SetLanguage(Tracker.Language);
-                await Ui.ApplyLook(JS, Tracker.Accent);
+                await Ui.ApplyLook(JS, Tracker);
             });
         }
         catch (Exception e) when (e is ObjectDisposedException or JSException) { } // the window closed meanwhile
@@ -127,7 +147,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await Ui.ApplyLook(JS, Tracker.Accent);
+        await Ui.ApplyLook(JS, Tracker);
         self = DotNetObjectReference.Create(this);
         try { await JS.InvokeVoidAsync("habitanPull", self); } catch (JSException) { } // no gesture script, e.g. a stale index.html: Sync now in Settings still works
         await StartSyncAsync();

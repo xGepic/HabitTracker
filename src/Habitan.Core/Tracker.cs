@@ -33,7 +33,7 @@ public sealed class Tracker
         habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
         live.Clear(); deleted.Clear(); deletedGroups.Clear(); deletedHabits.Clear(); deletedEntries.Clear();
         journal.Clear(); deletedJournal.Clear(); moods.Clear();
-        (Accent, Language) = (default, default);
+        (Accent, Language, Theme) = (default, default, default);
         var ops = log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal).ToList();
         foreach (var op in ops) Apply(op);
         Purge(ops); // also removes deleted data that arrived from another device
@@ -66,6 +66,11 @@ public sealed class Tracker
     public Language Language { get; private set; }
 
     public void SetLanguage(Language language) => Record(new LanguageSet(clock.Now, language));
+
+    /// <summary>Light until the user chooses another. Synced like the accent.</summary>
+    public Theme Theme { get; private set; }
+
+    public void SetTheme(Theme theme) => Record(new ThemeSet(clock.Now, theme));
 
     /// <summary>The local date from the injected clock; the UI uses this, never the system clock.</summary>
     public DateOnly Today => DateOnly.FromDateTime(clock.Now);
@@ -440,6 +445,7 @@ public sealed class Tracker
             case EntryDeleted e: deletedEntries.Add(e.EntryId); entries.Remove(e.EntryId); break;
             case AccentSet a: Accent = a.Accent; break;
             case LanguageSet l: Language = l.Language; break;
+            case ThemeSet t: Theme = t.Theme; break;
             case JournalUpserted j when !deletedJournal.Contains(j.Entry.Id): journal[j.Entry.Id] = j.Entry; break;
             case JournalDeleted j: deletedJournal.Add(j.EntryId); journal.Remove(j.EntryId); break;
             case MoodSet { Mood: { } m } s: moods[s.Date] = m; break;

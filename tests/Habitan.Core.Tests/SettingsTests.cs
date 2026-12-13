@@ -27,4 +27,15 @@ public class SettingsTests
 
         Assert.Equal(Language.German, new Tracker(clock, log).Language);
     }
+
+    [Fact]
+    public void The_theme_defaults_to_light_and_a_choice_survives_a_restart()
+    {
+        var tracker = new Tracker(clock, log);
+        Assert.Equal(Theme.Light, tracker.Theme);
+
+        tracker.SetTheme(Theme.Automatic);
+
+        Assert.Equal(Theme.Automatic, new Tracker(clock, log).Theme);
+    }
 }

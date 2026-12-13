@@ -129,9 +129,10 @@ public static class Ui
     /// <summary>An average Mood (1-5) as the nearest Mood.</summary>
     public static Mood NearestMood(double average) => (Mood)(int)Math.Round(average, MidpointRounding.AwayFromZero);
 
-    public static async Task ApplyLook(IJSRuntime js, Accent a)
+    /// <summary>Applies the accent, language and theme to the page; the page also remembers accent and theme for the next start.</summary>
+    public static async Task ApplyLook(IJSRuntime js, Tracker t)
     {
-        try { await js.InvokeVoidAsync("setLook", a.ToString().ToLowerInvariant(), Lang == Language.German ? "de" : "en"); }
+        try { await js.InvokeVoidAsync("setLook", t.Accent.ToString().ToLowerInvariant(), Lang == Language.German ? "de" : "en", t.Theme.ToString().ToLowerInvariant()); }
         catch (JSException) { } // the page is going away; the next start applies it again
     }
 }

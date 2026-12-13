@@ -71,6 +71,16 @@ public class MoodTests
         Assert.Equal((4.0, 3, 2.0, 3), (row.With, row.DaysWith, row.Without, row.DaysWithout));
     }
 
+    [Theory]
+    [InlineData(3.5, 3.0, true)]   // half a Mood step: clear
+    [InlineData(3.0, 3.5, true)]   // lower counts too
+    [InlineData(3.4, 3.0, false)]  // less: noise
+    public void A_difference_of_at_least_half_a_Mood_step_is_clear(double with, double without, bool clear)
+    {
+        var row = new HabitMood(null!, with, 10, without, 10);
+        Assert.Equal((Math.Round(with - without, 3), clear), (Math.Round(row.Lift, 3), row.Clear));
+    }
+
     [Fact]
     public void A_Mood_for_a_future_day_is_refused()
     {

@@ -28,6 +28,9 @@ public sealed record Habit(Guid Id, string Name, Direction Direction, Period Per
 /// <summary>The app's accent glaze, set in Settings.</summary>
 public enum Accent { Cobalt, Jade, Amber }
 
+/// <summary>Light or dark wall, set in Settings; Automatic follows the device.</summary>
+public enum Theme { Light, Dark, Automatic }
+
 public enum Rating { Positive, Neutral, Negative }
 
 /// <summary>An existing behaviour on the Scorecard, honestly rated.</summary>
@@ -73,6 +76,13 @@ public enum Language { English, German }
 public enum Mood { Awful = 1, Bad, Okay, Good, Great }
 
 /// <summary>A Habit's average Mood on days with a Check-in and on days without, and how many days each rests on.</summary>
-public sealed record HabitMood(Habit Habit, double With, int DaysWith, double Without, int DaysWithout);
+public sealed record HabitMood(Habit Habit, double With, int DaysWith, double Without, int DaysWithout)
+{
+    /// <summary>How much higher the Mood is on logged days (negative: lower).</summary>
+    public double Lift => With - Without;
+
+    /// <summary>Half a Mood step or more; smaller differences are noise at a few weeks of data.</summary>
+    public bool Clear => Math.Round(Math.Abs(Lift), 6) >= 0.5;
+}
 
 public sealed record JournalEntry(Guid Id, DateOnly Date, string Text, DateTime Written);

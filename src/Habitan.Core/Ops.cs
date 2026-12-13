@@ -17,6 +17,7 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(EntryDeleted), "entry-")]
 [JsonDerivedType(typeof(AccentSet), "accent")]
 [JsonDerivedType(typeof(LanguageSet), "language")]
+[JsonDerivedType(typeof(ThemeSet), "theme")]
 [JsonDerivedType(typeof(JournalUpserted), "journal")]
 [JsonDerivedType(typeof(JournalDeleted), "journal-")]
 [JsonDerivedType(typeof(MoodSet), "mood")]
@@ -49,6 +50,7 @@ public sealed record EntryDeleted(DateTime At, Guid EntryId) : Op(At);
 
 public sealed record AccentSet(DateTime At, Accent Accent) : Op(At);
 public sealed record LanguageSet(DateTime At, Language Language) : Op(At);
+public sealed record ThemeSet(DateTime At, Theme Theme) : Op(At);
 
 public sealed record JournalUpserted(DateTime At, JournalEntry Entry) : Op(At);
 /// <summary>A tombstone, so a delete wins over an edit made offline elsewhere.</summary>
