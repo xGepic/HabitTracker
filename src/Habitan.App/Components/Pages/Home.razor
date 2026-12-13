@@ -192,7 +192,7 @@
     }
     else if (Detail is { } d)
     {
-        var (streak, siblings) = (Tracker.Streak(d.Id), rows.Where(r => r.Habit.GroupId == d.Habit.GroupId).ToList());
+        var (stats, siblings) = (Tracker.Stats(d.Id), rows.Where(r => r.Habit.GroupId == d.Habit.GroupId).ToList());
         var index = siblings.FindIndex(r => r.Id == d.Id);
         var checkIns = Tracker.CheckIns(d.Id, Day);
         <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Today")</button>
@@ -204,7 +204,13 @@
         {
             <div class="cue">@T("{0}, I will {1}.", d.Habit.Cue, Ui.Lang == Language.English ? d.Name.ToLower(Ui.Culture) : d.Name)</div>
         }
-        <p class="momentum"><b>@streak</b>@T("{0} in a row", Ui.StreakUnit(d.Habit.Period, streak))</p>
+        <p class="momentum"><b>@stats.Streak</b>@T("{0} in a row", Ui.StreakUnit(d.Habit.Period, stats.Streak))</p>
+        @* Ticket 42 *@
+        <div class="review stats">
+            <div><span class="rk">@T("Best streak")</span><b>@stats.BestStreak</b><span class="rs">@Ui.StreakUnit(d.Habit.Period, stats.BestStreak)</span></div>
+            <div><span class="rk">@T("All time")</span><b>@Ui.Num(stats.Total)</b><span class="rs">@d.Unit · @T("{0} Check-ins", stats.CheckIns)</span></div>
+            <div><span class="rk">@T("This month")</span><b>@Ui.Num(stats.ThisMonth)</b><span class="rs">@d.Unit · @T("last month {0}", Ui.Num(stats.LastMonth))</span></div>
+        </div>
         <div class="section">
             <HeatWall Cells="Tracker.HeatMap(d.Id)" Period="d.Habit.Period" Today="today" Glaze="@Ui.Glaze(d.Habit)" IsBreak="d.IsBreak" />
         </div>
@@ -345,7 +351,8 @@
     void Logged(HabitProgress h, decimal? amount)
     {
         var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), h.Unit);
-        ShowToast(h.IsBreak ? T("Logged {0} {1} · {2}", n, unit, h.Name) : T("Added {0} {1} · {2}", n, unit, h.Name));
+        ShowToast(list.Milestone is { } m ? T("{0} {1} in a row · {2}", m, Ui.StreakUnit(h.Habit.Period, m), h.Name) // ticket 44
+            : h.IsBreak ? T("Logged {0} {1} · {2}", n, unit, h.Name) : T("Added {0} {1} · {2}", n, unit, h.Name));
     }
 
     void UndoLast()
@@ -488,15 +495,20 @@
         try { await JS.InvokeVoidAsync("habitanSort", self); } catch (JSException) { } // stale index.html: the ↑ ↓ buttons still work
     }
 
-    /// <summary>Moves the dragged Habit or Group to <paramref name="targetId"/>'s place. Habits move within their own Group only.</summary>
+    /// <summary>
+    /// Drops the dragged Habit or Group just before or <paramref name="after"/> <paramref name="targetId"/>. A Habit dropped
+    /// in another Group joins it (ticket 45).
+    /// </summary>
+    // shortcut: a Group with no Habits isn't shown on Today, so it can't be dropped into; the editor does that.
     [JSInvokable]
-    public Task Reorder(string list, Guid id, Guid targetId) => InvokeAsync(() =>
+    public Task Reorder(string list, Guid id, Guid targetId, bool after) => InvokeAsync(() =>
     {
-        if (list == "groups" && groups.ToList().FindIndex(g => g.Id == targetId) is var gi and >= 0) Tracker.MoveGroup(id, gi);
+        var plus = after ? 1 : 0;
+        if (list == "groups" && groups.Where(g => g.Id != id).ToList().FindIndex(g => g.Id == targetId) is var gi and >= 0) Tracker.MoveGroup(id, gi + plus);
         if (list == "habits" && rows.FirstOrDefault(r => r.Id == targetId) is { } target)
         {
-            var siblings = rows.Where(r => r.Habit.GroupId == target.Habit.GroupId).ToList();
-            if (siblings.Any(r => r.Id == id)) Tracker.MoveHabit(id, siblings.FindIndex(r => r.Id == targetId)); // shortcut: no moving between Groups by drag; the editor does that
+            var others = rows.Where(r => r.Habit.GroupId == target.Habit.GroupId && r.Id != id).ToList();
+            Tracker.MoveHabit(id, target.Habit.GroupId, others.FindIndex(r => r.Id == targetId) + plus);
         }
         Refresh();
         StateHasChanged();

@@ -46,6 +46,9 @@ public sealed record WeekReview(DateOnly Start, int Met, int Judged, double? Moo
     public double? Rate => Judged == 0 ? null : (double)Met / Judged;
 }
 
+/// <summary>A Habit's record so far: its Streak and best Streak, and its Check-ins in all, this calendar month and last.</summary>
+public sealed record HabitStats(int Streak, int BestStreak, int CheckIns, decimal Total, decimal ThisMonth, decimal LastMonth);
+
 /// <summary>The average Mood on one weekday, over every day with a Mood; null when there is none yet.</summary>
 public sealed record WeekdayMood(DayOfWeek Day, double? Average, int Days);
 

@@ -726,3 +726,63 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] A line shows where the item will land; dropping moves it
 - [x] Habits can't be dragged into another Group (the editor does that)
 - [x] Checked on Windows with the mouse
+
+---
+
+# 42: Best streak and totals
+
+**What to build:** In a Habit's details, under the Streak: the longest Streak ever, all-time Check-ins (amount and count), and this calendar month against last.
+
+**Source:** user request (suggestion 8).
+
+**Blocked by:** 36
+
+**Status:** done
+
+- [x] `Tracker.Stats(id)`; the best Streak follows the same forgiving rule as the Streak, with tests
+- [x] Three figures in the detail pane, in English and German
+
+---
+
+# 43: Browse past weeks in the review
+
+**What to build:** Arrows on the weekly review card step back through earlier weeks (up to a year) and forward to this week. A past week reads "Week of …" and compares with the week before it.
+
+**Source:** user request (suggestion 9).
+
+**Blocked by:** 38
+
+**Status:** done
+
+- [x] Checked on Windows
+
+---
+
+# 44: Streak milestones
+
+**What to build:** When a log on Today takes a Streak to 7, 30, 100 or 365 Periods, the toast says so ("7 days in a row · Read") instead of the usual "Added …".
+
+**Source:** user request (suggestion 10).
+
+**Blocked by:** 34
+
+**Status:** done
+
+- [x] `TodayList.Milestone` with tests; a log that leaves the Streak unchanged is no milestone
+- [ ] Not shown for check-offs from the bell
+
+---
+
+# 45: Drag Habits between Groups
+
+**What to build:** Dragging a Habit's grip onto a row of another Group (or the ungrouped Habits) moves it there, at that place. Replaces ticket 41's "within their own Group" limit.
+
+**Source:** user request (suggestion 12).
+
+**Blocked by:** 41
+
+**Status:** done
+
+- [x] `Tracker.MoveHabit(id, group, index)` with a test
+- [x] Checked on Windows with the mouse, both directions
+- [ ] A Group with no Habits isn't on Today, so it can't be dropped into (the editor does that)

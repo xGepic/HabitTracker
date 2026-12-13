@@ -10,13 +10,14 @@ sealed class HabitHistory
     readonly List<GoalVersion> versions;
     readonly Dictionary<DateOnly, decimal> sums;
     readonly List<Pause> pauses;
+    readonly List<CheckIn> checkIns;
     readonly DateOnly today;
     List<HabitProgress>? all;
 
     public HabitHistory(Habit habit, IEnumerable<GoalVersion> goals, IEnumerable<CheckIn> checkIns, IEnumerable<Pause> pauses, DateOnly today)
     {
         this.pauses = pauses.ToList();
-        var ins = checkIns.ToList();
+        var ins = this.checkIns = checkIns.ToList();
         (Habit, this.today) = (habit, today);
         versions = goals.OrderBy(g => g.From).ToList();
         sums = ins.GroupBy(c => Periods.Start(habit.Period, c.Date)).ToDictionary(g => g.Key, g => g.Sum(c => c.Amount));
@@ -55,17 +56,30 @@ sealed class HabitHistory
     }
 
     /// <inheritdoc cref="Tracker.Streak"/> Paused Periods are skipped: they neither add nor count as a miss.
-    public int Streak()
+    public int Streak() => Streaks().Current;
+
+    /// <summary>The Streak now and the longest it has ever been, by the same rule.</summary>
+    (int Current, int Best) Streaks()
     {
         var history = All();
-        int streak = 0, misses = 0;
+        int streak = 0, misses = 0, best = 0;
         for (var i = 0; i < history.Count; i++)
         {
             var state = history[i].State;
             if (state == PeriodState.Met) (streak, misses) = (streak + 1, 0);
             else if (state == PeriodState.Unmet && i > 0 && i < history.Count - 1 && ++misses >= 2) streak = 0;
+            best = Math.Max(best, streak);
         }
-        return streak;
+        return (streak, best);
+    }
+
+    /// <inheritdoc cref="HabitStats"/>
+    public HabitStats Stats()
+    {
+        var (streak, best) = Streaks();
+        var month = new DateOnly(today.Year, today.Month, 1);
+        decimal In(DateOnly from) => checkIns.Where(c => c.Date >= from && c.Date < from.AddMonths(1)).Sum(c => c.Amount);
+        return new HabitStats(streak, best, checkIns.Count, checkIns.Sum(c => c.Amount), In(month), In(month.AddMonths(-1)));
     }
 
     /// <summary>One cell per Period from the Start to the current Period.</summary>

@@ -53,18 +53,19 @@
             addEventListener('pointermove', e => {
                 if (!drag) return;
                 const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-sort-id]');
-                const same = over && over.closest('[data-sort-list]') === drag.list; // Habits stay in their own Group
+                const same = over?.closest('[data-sort-list]')?.dataset.sortList === drag.list.dataset.sortList; // Habits may change Group, never become Groups
                 unmark();
                 drag.target = same && over !== drag.item ? over : null;
-                // moving down lands after the target, moving up before it (Tracker's MoveTo)
-                drag.target?.classList.add(drag.item.compareDocumentPosition(drag.target) & Node.DOCUMENT_POSITION_FOLLOWING ? 'sort-after' : 'sort-before');
+                // moving down lands after the target, moving up before it
+                drag.after = !!drag.target && !!(drag.item.compareDocumentPosition(drag.target) & Node.DOCUMENT_POSITION_FOLLOWING);
+                drag.target?.classList.add(drag.after ? 'sort-after' : 'sort-before');
             });
             const end = () => {
                 if (!drag) return;
-                const { item, list, target } = drag;
+                const { item, list, target, after } = drag;
                 drag = null;
                 clear();
-                if (target) window.habitanSortApp.invokeMethodAsync('Reorder', list.dataset.sortList, item.dataset.sortId, target.dataset.sortId);
+                if (target) window.habitanSortApp.invokeMethodAsync('Reorder', list.dataset.sortList, item.dataset.sortId, target.dataset.sortId, after);
             };
             addEventListener('pointerup', end);
             addEventListener('pointercancel', () => { drag = null; clear(); });

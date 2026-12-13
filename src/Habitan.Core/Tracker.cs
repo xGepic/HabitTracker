@@ -191,11 +191,14 @@ public sealed class Tracker
     }
 
     /// <summary>Moves a Habit to <paramref name="index"/> within its own Group (or among the ungrouped Habits).</summary>
-    public void MoveHabit(Guid id, int index)
+    public void MoveHabit(Guid id, int index) => MoveHabit(id, GroupOf(habits[id]), index);
+
+    /// <summary>Moves a Habit into <paramref name="group"/> (null: ungrouped), to <paramref name="index"/> among the Habits already there.</summary>
+    public void MoveHabit(Guid id, Guid? group, int index)
     {
-        var group = GroupOf(habits[id]);
-        var siblings = MainList().Select(p => p.Habit).Where(h => GroupOf(h) == group).ToList();
-        foreach (var (h, i) in MoveTo(siblings, habits[id], index, (h, o) => h.Order == o))
+        if (group is { } g && !groups.ContainsKey(g)) throw new ArgumentException("That Group doesn't exist.");
+        var others = MainList().Select(p => p.Habit).Where(h => h.GroupId == group && h.Id != id).ToList();
+        foreach (var (h, i) in MoveTo(others, habits[id] with { GroupId = group }, index, (h, o) => habits[h.Id] == h with { Order = o }))
             Record(new HabitUpserted(clock.Now, h with { Order = i }));
     }
 
@@ -318,6 +321,8 @@ public sealed class Tracker
     /// a second in a row resets to 0. The current Period and the Start's Period count only if Met and are never a miss.
     /// </summary>
     public int Streak(Guid habitId) => HistoryOf(habits[habitId]).Streak();
+
+    public HabitStats Stats(Guid habitId) => HistoryOf(habits[habitId]).Stats();
 
     /// <summary>One cell per Period from the Habit's Start to the current Period.</summary>
     public IReadOnlyList<HeatCell> HeatMap(Guid habitId) => HistoryOf(habits[habitId]).HeatMap();

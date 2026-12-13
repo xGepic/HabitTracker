@@ -64,11 +64,18 @@ public sealed class TodayList
         return true;
     }
 
+    /// <summary>The Streak the last log just reached, if it is one of <see cref="Milestones"/>; otherwise null (ticket 44).</summary>
+    public int? Milestone { get; private set; }
+
+    public static readonly int[] Milestones = [7, 30, 100, 365];
+
     /// <summary>Logs a Check-in on the shown day: one Step, or <paramref name="amount"/>.</summary>
     public void Log(HabitProgress h, decimal? amount, string? note)
     {
-        var wasMet = h.State == PeriodState.Met;
+        var (wasMet, before) = (h.State == PeriodState.Met, tracker.Streak(h.Id));
         tracker.LogCheckIn(h.Id, amount, note, Day);
+        var after = tracker.Streak(h.Id);
+        Milestone = after > before && Milestones.Contains(after) ? after : null;
         loggedOn = Day;
         Refresh();
         firing.Clear();

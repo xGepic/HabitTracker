@@ -93,6 +93,8 @@ form.inline{display:flex;gap:8px}
 .review>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:10px;background:var(--bisque-sunk)}
 .review b{font-size:22px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .review .rk,.review .rs{font-size:13px;color:var(--ink-2)}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.review.stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:4px 0 8px}
 .wkh{margin-top:18px}
 .wkmood{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:460px;text-align:center}
 .wkmood>div{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink-2)}
