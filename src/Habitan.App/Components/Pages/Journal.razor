@@ -1,4 +1,5 @@
 @page "/journal"
+@inherits SyncedPage
 @inject Tracker Tracker
 
 <main class="main">
@@ -63,7 +64,13 @@
     Guid? editing, confirm;
     string? text, editText, error;
 
-    protected override void OnInitialized() => (entries, day) = (Tracker.Journal(), Tracker.Today);
+    protected override void OnInitialized()
+    {
+        day = Tracker.Today;
+        base.OnInitialized();
+    }
+
+    protected override void Reload() => entries = Tracker.Journal();
 
     string DayTitle(DateOnly d) => d == Tracker.Today ? T("Today")
         : d.Year == Tracker.Today.Year ? d.ToString(T("dddd d MMMM"), Ui.Culture)

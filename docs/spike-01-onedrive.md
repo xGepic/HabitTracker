@@ -15,6 +15,7 @@ The code builds for Android and Windows. On Windows the app starts and the WebVi
    - `msal<client-id>://auth` (Android)
 4. Under API permissions, add Microsoft Graph, delegated, `Files.ReadWrite.AppFolder`. No admin consent is needed for personal accounts.
 5. Copy the Application (client) ID into `OneDrive.ClientId` in `spikes/OneDriveSpike/OneDrive.cs`. It must stay a `const`, because the Android redirect activity's URL scheme is built from it.
+6. Copy the same ID into `OneDriveAccount.ClientId` in `src/Habitan.App/OneDriveAccount.cs`. That turns on sync in the real app (ticket 16): until then Settings says sync is off.
 
 ## 2. Run the checks
 

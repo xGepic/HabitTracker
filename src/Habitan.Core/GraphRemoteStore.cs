@@ -1,0 +1,60 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+
+namespace Habitan.Core;
+
+/// <summary>
+/// The remote store on the user's own OneDrive (ADR 0002): one file per device, <c>ops-&lt;device&gt;.json</c>, in the
+/// app's folder (Apps/Habitan), reached through Microsoft Graph with the <c>Files.ReadWrite.AppFolder</c> scope.
+/// </summary>
+public sealed class GraphRemoteStore(HttpClient http, Func<Task<string>> accessToken) : IRemoteStore
+{
+    const string Root = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
+    const string Prefix = "ops-", Suffix = ".json";
+
+    public async Task<IReadOnlyList<string>> DevicesAsync()
+    {
+        var devices = new List<string>();
+        // Graph pages the listing; follow nextLink until it runs out.
+        for (string? url = Root + "/children?$select=name"; url != null;)
+        {
+            using var res = await SendAsync(HttpMethod.Get, url);
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+            foreach (var item in doc.RootElement.GetProperty("value").EnumerateArray())
+                if (item.GetProperty("name").GetString() is { } n && n.StartsWith(Prefix) && n.EndsWith(Suffix))
+                    devices.Add(n[Prefix.Length..^Suffix.Length]);
+            url = doc.RootElement.TryGetProperty("@odata.nextLink", out var next) ? next.GetString() : null;
+        }
+        return devices;
+    }
+
+    public async Task<IReadOnlyList<Op>> ReadAsync(string device)
+    {
+        using var res = await SendAsync(HttpMethod.Get, FileUrl(device), notFoundIsEmpty: true);
+        if (res.StatusCode == HttpStatusCode.NotFound) return [];
+        // shortcut: an Op type from a newer app version on another device fails the whole read; skip unknown Ops if devices update at different times.
+        return JsonSerializer.Deserialize(await res.Content.ReadAsStreamAsync(), OpJson.Default.ListOp) ?? [];
+    }
+
+    // shortcut: a simple PUT, which Graph accepts up to 250 MB; years of one person's Ops stay far below that.
+    public async Task WriteAsync(string device, IReadOnlyList<Op> ops)
+    {
+        var json = JsonSerializer.Serialize(ops.ToList(), OpJson.Default.ListOp);
+        using var res = await SendAsync(HttpMethod.Put, FileUrl(device), content: new StringContent(json, Encoding.UTF8, "application/json"));
+    }
+
+    static string FileUrl(string device) => $"{Root}:/{Uri.EscapeDataString(Prefix + device + Suffix)}:/content";
+
+    async Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, HttpContent? content = null, bool notFoundIsEmpty = false)
+    {
+        using var req = new HttpRequestMessage(method, url) { Content = content };
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await accessToken());
+        var res = await http.SendAsync(req);
+        if (notFoundIsEmpty && res.StatusCode == HttpStatusCode.NotFound) return res;
+        try { res.EnsureSuccessStatusCode(); }
+        catch { res.Dispose(); throw; }
+        return res;
+    }
+}

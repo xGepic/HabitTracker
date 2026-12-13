@@ -1,4 +1,5 @@
 @page "/"
+@inherits SyncedPage
 @inject Tracker Tracker
 
 <main class="main">
@@ -264,9 +265,11 @@
     [SupplyParameterFromQuery] public Guid? Draft { get; set; }
     [SupplyParameterFromQuery] public bool Groups { get; set; }
 
+    protected override void Reload() => Refresh();
+
     protected override void OnInitialized()
     {
-        Refresh();
+        base.OnInitialized();
         if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
         else if (Groups) OpenGroups();
     }

@@ -285,12 +285,12 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 01, 14, 15
 
-**Status:** ready-for-agent
+**Status:** in progress. The code is built and tested against a fake Graph; it needs the client ID from ticket 01 (`OneDriveAccount.ClientId`, see [spike-01-onedrive.md](spike-01-onedrive.md)) and the device check below.
 
-- [ ] The OneDrive remote store implements the remote-store interface using Microsoft Graph and the app folder, and each device writes only its own operations file
-- [ ] Sign-in through MSAL works from settings on Android and Windows, once per device
-- [ ] Sync runs on app open, debounced after changes, and on pull-to-refresh
-- [ ] Changes made offline are queued and sent when back online
+- [x] The OneDrive remote store implements the remote-store interface using Microsoft Graph and the app folder, and each device writes only its own operations file
+- [ ] Sign-in through MSAL works from settings on Android and Windows, once per device (built; not run without a client ID)
+- [x] Sync runs on app open, debounced after changes, and on pull-to-refresh
+- [x] Changes made offline are queued and sent when back online
 - [ ] Checked by hand on a real Android phone and a Windows PC: Check-ins made offline on both are kept, a delete on one stays deleted, and Habit edits end up identical
 
 ---

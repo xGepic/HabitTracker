@@ -1,0 +1,93 @@
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Habitan.Core.Tests;
+
+/// <summary>Stands in for Microsoft Graph's app folder: files by name, the children listing, and the bearer token check.</summary>
+sealed class FakeGraph : HttpMessageHandler
+{
+    const string Root = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
+    public readonly Dictionary<string, string> Files = [];
+    public int Requests;
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+    {
+        Requests++;
+        if (req.Headers.Authorization?.ToString() != "Bearer token-1") return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+        var url = req.RequestUri!.GetLeftPart(UriPartial.Path);
+        if (req.Method == HttpMethod.Get && url == Root + "/children")
+        {
+            var items = string.Join(",", Files.Keys.Select(n => $$"""{"name":"{{n}}"}"""));
+            return Json($$"""{"value":[{{items}}]}""");
+        }
+        var m = Regex.Match(url, "^" + Regex.Escape(Root) + ":/(.+):/content$");
+        if (!m.Success) return new HttpResponseMessage(HttpStatusCode.BadRequest);
+        var name = Uri.UnescapeDataString(m.Groups[1].Value);
+        if (req.Method == HttpMethod.Put)
+        {
+            Files[name] = await req.Content!.ReadAsStringAsync(ct);
+            return new HttpResponseMessage(HttpStatusCode.Created);
+        }
+        return Files.TryGetValue(name, out var body) ? Json(body) : new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    static HttpResponseMessage Json(string s) => new(HttpStatusCode.OK) { Content = new StringContent(s, Encoding.UTF8, "application/json") };
+}
+
+public class GraphRemoteStoreTests
+{
+    readonly FakeGraph graph = new();
+    GraphRemoteStore Store() => new(new HttpClient(graph), () => Task.FromResult("token-1"));
+
+    [Fact]
+    public async Task A_written_device_file_is_listed_and_read_back()
+    {
+        var ops = new List<Op> { new AccentSet(new DateTime(2026, 12, 12), Accent.Jade) { Device = "phone" } };
+
+        await Store().WriteAsync("phone", ops);
+
+        Assert.Equal(["phone"], await Store().DevicesAsync());
+        var read = Assert.Single(await Store().ReadAsync("phone"));
+        Assert.Equal((ops[0].Id, "phone", Accent.Jade), (read.Id, read.Device, ((AccentSet)read).Accent));
+    }
+
+    [Fact]
+    public async Task Other_files_in_the_app_folder_are_not_devices()
+    {
+        graph.Files["spike-Android-Pixel.txt"] = "hello";
+        graph.Files["ops-pc.json"] = "[]";
+
+        Assert.Equal(["pc"], await Store().DevicesAsync());
+    }
+
+    [Fact]
+    public async Task A_device_without_a_file_has_no_ops_and_graph_errors_are_raised()
+    {
+        Assert.Empty(await Store().ReadAsync("nobody"));
+
+        var badToken = new GraphRemoteStore(new HttpClient(graph), () => Task.FromResult("expired"));
+        await Assert.ThrowsAsync<HttpRequestException>(badToken.DevicesAsync);
+    }
+
+    [Fact]
+    public async Task Two_devices_sync_through_graph_and_end_up_identical()
+    {
+        var clock = new FakeClock(new DateTime(2026, 12, 12, 9, 0, 0));
+        var (logA, logB) = (new MemoryOpLog(), new MemoryOpLog());
+        var (a, b) = (new Tracker(clock, logA, "a"), new Tracker(clock, logB, "b"));
+        var water = a.CreateHabit(new NewHabit("Water", 2, "L", 0.5m));
+        a.WriteJournal("Hello from A");
+
+        await SyncEngine.SyncAsync(logA, Store(), "a");
+        await SyncEngine.SyncAsync(logB, Store(), "b");
+        b.Reload();
+        b.LogCheckIn(water);
+        await SyncEngine.SyncAsync(logB, Store(), "b");
+        await SyncEngine.SyncAsync(logA, Store(), "a");
+        a.Reload();
+
+        Assert.Equal(0.5m, a.MainList().Single().Progress);
+        Assert.Equal("Hello from A", b.Journal().Single().Text);
+    }
+}

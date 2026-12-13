@@ -1,4 +1,5 @@
 @page "/scorecard"
+@inherits SyncedPage
 @inject Tracker Tracker
 @inject NavigationManager Nav
 
@@ -60,7 +61,7 @@
     Guid? editing;
     string? newText, editText, error;
 
-    protected override void OnInitialized() => entries = Tracker.Scorecard();
+    protected override void Reload() => entries = Tracker.Scorecard();
 
     void Do(Action change)
     {

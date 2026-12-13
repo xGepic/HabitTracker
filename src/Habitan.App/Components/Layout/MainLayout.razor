@@ -3,6 +3,8 @@
 @inject NavigationManager Nav
 @inject Tracker Tracker
 @inject IJSRuntime JS
+@inject SyncService Sync
+@inject OneDriveAccount Account
 
 <div class="app" data-screen="@(Path == "" ? "today" : null)">
     <nav class="rail" aria-label="@T("Main")">
@@ -14,6 +16,7 @@
     </nav>
     @Body
 </div>
+<div class="ptr" aria-hidden="true">@(pulled && Sync.State == SyncState.Syncing ? T("Syncing…") : T("Release to sync"))</div>
 
 @code {
     static (string Path, string Icon, string Label)[] Tabs =>
@@ -32,6 +35,53 @@
         Ui.SetLanguage(Tracker.Language); // before any page renders
         Nav.LocationChanged += OnLocationChanged;
         Ui.LanguageChanged += Rerender;
+        Sync.Merged += OnMerged;
+        Sync.StatusChanged += OnStatus;
+        Connectivity.Current.ConnectivityChanged += OnConnectivity;
+    }
+
+    // ---- sync triggers (ticket 16): open, back online, pull-to-refresh; changes nudge it from Core ----
+
+    bool pulled;
+    DotNetObjectReference<MainLayout>? self;
+
+    async Task StartSyncAsync()
+    {
+        await Account.TrySilentAsync();
+        await Sync.SyncNowAsync();
+    }
+
+    [JSInvokable]
+    public async Task PullToSync()
+    {
+        pulled = true;
+        await Sync.SyncNowAsync();
+        pulled = false;
+        StateHasChanged();
+    }
+
+    void OnConnectivity(object? sender, ConnectivityChangedEventArgs e)
+    {
+        if (e.NetworkAccess == NetworkAccess.Internet) _ = InvokeAsync(Sync.SyncNowAsync);
+    }
+
+    void OnStatus()
+    {
+        if (pulled) _ = InvokeAsync(StateHasChanged);
+    }
+
+    // Another device may have changed the accent or language too.
+    async void OnMerged()
+    {
+        try
+        {
+            await InvokeAsync(async () =>
+            {
+                if (Ui.Lang != Tracker.Language) Ui.SetLanguage(Tracker.Language);
+                await Ui.ApplyLook(JS, Tracker.Accent);
+            });
+        }
+        catch (ObjectDisposedException) { } // the window closed meanwhile
     }
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
@@ -41,12 +91,20 @@
     // shortcut: the stored accent applies after the first render, so a non-Cobalt accent shows Cobalt for a moment on start; persist it outside the op log if that flash bothers.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await Ui.ApplyLook(JS, Tracker.Accent);
+        if (!firstRender) return;
+        await Ui.ApplyLook(JS, Tracker.Accent);
+        self = DotNetObjectReference.Create(this);
+        try { await JS.InvokeVoidAsync("habitanPull", self); } catch (JSException) { }
+        await StartSyncAsync();
     }
 
     public void Dispose()
     {
         Nav.LocationChanged -= OnLocationChanged;
         Ui.LanguageChanged -= Rerender;
+        Sync.Merged -= OnMerged;
+        Sync.StatusChanged -= OnStatus;
+        Connectivity.Current.ConnectivityChanged -= OnConnectivity;
+        self?.Dispose();
     }
 }

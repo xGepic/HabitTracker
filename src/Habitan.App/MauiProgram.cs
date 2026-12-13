@@ -16,8 +16,12 @@ public static class MauiProgram
 			});
 
 		builder.Services.AddMauiBlazorWebView();
-		builder.Services.AddSingleton(new Tracker(new SystemClock(),
-			new SqliteOpLog(Path.Combine(FileSystem.AppDataDirectory, "habitan.db")), DeviceId()));
+		var (clock, log, device) = (new SystemClock(), new SqliteOpLog(Path.Combine(FileSystem.AppDataDirectory, "habitan.db")), DeviceId());
+		var tracker = new Tracker(clock, log, device);
+		var account = new OneDriveAccount();
+		builder.Services.AddSingleton(tracker);
+		builder.Services.AddSingleton(account);
+		builder.Services.AddSingleton(new SyncService(tracker, log, device, clock, () => account.Store));
 
 #if DEBUG
 		builder.Services.AddBlazorWebViewDeveloperTools();

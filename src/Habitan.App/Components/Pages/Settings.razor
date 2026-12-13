@@ -1,4 +1,6 @@
 @page "/settings"
+@inherits SyncedPage
+@inject OneDriveAccount Account
 @inject Tracker Tracker
 @inject IJSRuntime JS
 @inject NavigationManager Nav
@@ -24,6 +26,27 @@
                 <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.German)" @onchange="() => PickLanguage(Language.German)"><span lang="de">Deutsch</span></label>
             </div>
         </div>
+        <div class="map">
+            <h2>@T("OneDrive sync")</h2>
+            <p>@T("Keeps your phone and PC in step through your own OneDrive. Works offline; changes are sent when you're back online.")</p>
+            @if (!OneDriveAccount.Configured)
+            {
+                <p class="s">@T("This build has no Microsoft app registration yet, so sync is off.")</p>
+            }
+            else if (Account.UserName == null)
+            {
+                <button class="ghost" disabled="@busy" @onclick="SignIn">@T("Sign in with Microsoft")</button>
+            }
+            else
+            {
+                <p><b>@T("Signed in as {0}", Account.UserName)</b><br><span role="status">@Status</span></p>
+                <div class="btnrow">
+                    <button class="ghost" disabled="@(busy || Sync.State == SyncState.Syncing)" @onclick="SyncNow">@T("Sync now")</button>
+                    <button class="link" disabled="@busy" @onclick="SignOut">@T("Sign out")</button>
+                </div>
+            }
+            @if (error != null) { <p class="field err" role="alert">@error</p> }
+        </div>
         <div class="list">
             <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>@T("Edit")</button></div>
             <div class="li"><div class="grow"><div class="t">@T("Archived habits")</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? T("1 habit, history kept") : T("{0} habits, history kept", n))</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>@T("Open")</button></div>
@@ -39,6 +62,59 @@
     {
         Tracker.SetAccent(accent);
         await Ui.ApplyLook(JS, accent);
+    }
+
+    bool busy;
+    string? error;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Sync.StatusChanged += OnStatus;
+    }
+
+    void OnStatus() => InvokeAsync(StateHasChanged);
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        Sync.StatusChanged -= OnStatus;
+    }
+
+    string Status => Sync.State switch
+    {
+        SyncState.Syncing => T("Syncing…"),
+        SyncState.Offline => T("Offline. Changes are kept and sent when you're back online."),
+        SyncState.Failed => T("Sync failed: {0}", Sync.Error),
+        _ when Sync.LastSynced is { } at => T("Last synced {0}", at.Date == DateTime.Today ? at.ToString("HH:mm") : at.ToString(T("d MMM"), Ui.Culture) + " " + at.ToString("HH:mm")),
+        _ => T("Not synced yet"),
+    };
+
+    async Task SignIn()
+    {
+        (busy, error) = (true, null);
+        try
+        {
+            await Account.SignInAsync();
+            await Sync.SyncNowAsync();
+        }
+        catch (Microsoft.Identity.Client.MsalException e) { error = T("Sign-in didn't complete: {0}", e.Message); }
+        finally { busy = false; }
+    }
+
+    async Task SyncNow()
+    {
+        busy = true;
+        await Sync.SyncNowAsync();
+        busy = false;
+    }
+
+    async Task SignOut()
+    {
+        busy = true;
+        await Account.SignOutAsync();
+        await Sync.SyncNowAsync(); // records the signed-out state
+        busy = false;
     }
 
     async Task PickLanguage(Language language)

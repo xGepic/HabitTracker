@@ -55,4 +55,5 @@ public interface IOpLog
 
 /// <summary>Source-generated, so Op serialisation survives trimming on Android.</summary>
 [JsonSerializable(typeof(Op))]
+[JsonSerializable(typeof(List<Op>))]
 internal sealed partial class OpJson : JsonSerializerContext;

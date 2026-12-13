@@ -348,11 +348,15 @@ public sealed class Tracker
         return new HabitProgress(h, amount, progress, state, start, end);
     }
 
+    /// <summary>Raised after each change made on this device (not on <see cref="Reload"/>), so sync can follow it.</summary>
+    public event Action? Changed;
+
     void Record(Op op)
     {
         op = op with { Device = device };
         log.Append(op);
         Apply(op);
+        Changed?.Invoke();
     }
 
     void Apply(Op op)

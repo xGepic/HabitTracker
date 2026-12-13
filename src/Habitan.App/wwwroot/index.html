@@ -21,6 +21,25 @@
     </div>
 
     <script src="_framework/blazor.webview.js" autostart="false"></script>
+    <script>
+        // Pull-to-refresh on touch screens: pull the main list down from the top and let go to sync now (ticket 16).
+        window.habitanPull = app => {
+            let startY = null, ready = false;
+            const root = document.documentElement;
+            addEventListener('touchstart', e => {
+                startY = scrollY === 0 && e.touches.length === 1 && e.target.closest('.main') ? e.touches[0].clientY : null;
+            }, { passive: true });
+            addEventListener('touchmove', e => {
+                if (startY === null) return;
+                ready = e.touches[0].clientY - startY > 80;
+                root.classList.toggle('ptr-ready', ready);
+            }, { passive: true });
+            addEventListener('touchend', () => {
+                if (ready) { root.classList.add('ptr-busy'); app.invokeMethodAsync('PullToSync').finally(() => root.classList.remove('ptr-busy')); }
+                startY = null; ready = false; root.classList.remove('ptr-ready');
+            });
+        };
+    </script>
     <script>window.setLook = (accent, lang) => { const d = document.documentElement; d.dataset.accent = accent; d.lang = lang; };</script>
 </body>
 </html>
