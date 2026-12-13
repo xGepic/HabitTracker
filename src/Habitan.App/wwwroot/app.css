@@ -1,113 +1,583 @@
 /* App-only additions; the design itself lives untouched in habitan.css (copied from design/). */
-#app{min-height:100%}
-h1:focus{outline:none}
-.err{color:var(--brk)}
-#blazor-error-ui{display:none;position:fixed;left:0;right:0;bottom:0;z-index:1000;padding:.6rem 1.25rem;background:lightyellow;box-shadow:0 -1px 2px rgba(0,0,0,.2)}
-#blazor-error-ui .dismiss{cursor:pointer;position:absolute;right:.75rem;top:.5rem}
-.tile.empty .glaze::before{display:none} /* no meniscus line on an empty tile */
-.swatches label span.iconbtn{display:grid;place-items:center} /* centre the icon choices */
-.seg input:disabled + span{opacity:.55;cursor:not-allowed} /* fixed after creation */
-.chips i.none{background:transparent;box-shadow:inset 0 0 0 1px var(--edge)} /* mini map: before the Start */
-.chips.mini i.cell{aspect-ratio:auto} /* mini map: the heat map's cells at chip size */
-.chips.mini i.now{outline:1.5px solid var(--ink);outline-offset:1px}
-.li.wrap{flex-wrap:wrap} /* archive rows: the confirm and detail drop below */
-.li .full{width:100%}
-.li button.open{text-align:left}
-.tile.small{width:40px;height:40px} /* list thumbnail, not a tap target */
-.addform{padding:12px 14px;display:flex;gap:10px}
-.pageerr{margin:0 20px 12px}
-form.inline{display:flex;gap:8px}
-.link.gap{margin-left:12px}
-.li .full h3{margin-top:14px}
-@media (max-width:859px){.rail{grid-template-columns:repeat(5,1fr)}} /* five tabs since the Journal */
-.jwrite{padding:12px 14px}
-.jbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px;flex-wrap:wrap}
-.jday{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:14px;font-weight:600}
-.jday .input{width:auto;padding:7px 10px}
-.jdate{margin:18px 20px 8px}
-.jtext{white-space:pre-wrap;overflow-wrap:anywhere} /* keep the writer's line breaks */
+#app {
+  min-height: 100%
+}
+
+h1:focus {
+  outline: none
+}
+
+.err {
+  color: var(--brk)
+}
+
+#blazor-error-ui {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  padding: .6rem 1.25rem;
+  background: lightyellow;
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, .2)
+}
+
+#blazor-error-ui .dismiss {
+  cursor: pointer;
+  position: absolute;
+  right: .75rem;
+  top: .5rem
+}
+
+.tile.empty .glaze::before {
+  display: none
+}
+
+/* no meniscus line on an empty tile */
+.swatches label span.iconbtn {
+  display: grid;
+  place-items: center
+}
+
+/* centre the icon choices */
+.seg input:disabled+span {
+  opacity: .55;
+  cursor: not-allowed
+}
+
+/* fixed after creation */
+.chips i.none {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge)
+}
+
+/* mini map: before the Start */
+.chips.mini i.cell {
+  aspect-ratio: auto
+}
+
+/* mini map: the heat map's cells at chip size */
+.chips.mini i.now {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px
+}
+
+.li.wrap {
+  flex-wrap: wrap
+}
+
+/* archive rows: the confirm and detail drop below */
+.li .full {
+  width: 100%
+}
+
+.li button.open {
+  text-align: left
+}
+
+.tile.small {
+  width: 40px;
+  height: 40px
+}
+
+/* list thumbnail, not a tap target */
+.addform {
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px
+}
+
+.pageerr {
+  margin: 0 20px 12px
+}
+
+form.inline {
+  display: flex;
+  gap: 8px
+}
+
+.link.gap {
+  margin-left: 12px
+}
+
+.li .full h3 {
+  margin-top: 14px
+}
+
+@media (max-width:859px) {
+  .rail {
+    grid-template-columns: repeat(5, 1fr)
+  }
+}
+
+/* five tabs since the Journal */
+.jwrite {
+  padding: 12px 14px
+}
+
+.jbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap
+}
+
+.jday {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 600
+}
+
+.jday .input {
+  width: auto;
+  padding: 7px 10px
+}
+
+.jdate {
+  margin: 18px 20px 8px
+}
+
+.jtext {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere
+}
+
+/* keep the writer's line breaks */
 /* Mood (ticket 19): faces on the day row, a five-week calendar beside the entries on wide screens, above them otherwise */
-.moods{display:flex;gap:2px}
-.face{font-size:20px;line-height:1;padding:4px;border-radius:var(--r-tile);background:transparent}
-.face.on{box-shadow:inset 0 0 0 2px var(--acc)}
-.mood{padding:14px 16px}
-.mood .cap{margin:0 0 10px}
-.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.mcal .wd{font-size:11px;color:var(--ink-2)}
-.mday{aspect-ratio:1;border-radius:var(--r-tile);background:var(--grout);font-size:18px;color:var(--ink-2);padding:0}
-.mday:disabled{background:transparent;box-shadow:inset 0 0 0 1px var(--edge);font-size:12px}
-.mday.today{outline:2px solid var(--ink);outline-offset:1px}
-.mday.sel{outline:2px solid var(--acc);outline-offset:1px}
-.mcount{display:flex;justify-content:space-between;margin-top:12px;font-size:16px}
-.mcount b{font-size:13px;color:var(--ink-2)}
-.jface{margin-left:8px;font-size:16px;letter-spacing:0}
-.jsearch{padding:16px 20px 0}
-.mlist{margin:0;box-shadow:inset 0 0 0 1px var(--grout-line)}
-.lift{font-size:18px;font-variant-numeric:tabular-nums}
-.map p.nodiff{margin:12px 0 2px}
-@media (min-width:1180px){
-  .jcols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 8px;align-items:start}
-  .jcols .mood{grid-column:2;grid-row:1 / span 2;position:sticky;top:16px;margin-top:0}
+.moods {
+  display: flex;
+  gap: 2px
 }
-.ptr{position:fixed;top:0;left:0;right:0;z-index:30;padding:12px;text-align:center;font-weight:600;font-size:14px;color:var(--acc);background:var(--bisque);
-  box-shadow:0 1px 2px rgba(30,42,47,.12);transform:translateY(-100%);transition:transform .2s var(--ease-pour)} /* pull-to-refresh hint */
-.ptr-ready .ptr,.ptr-busy .ptr{transform:none}
+
+.face {
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px;
+  border-radius: var(--r-tile);
+  background: transparent
+}
+
+.face.on {
+  box-shadow: inset 0 0 0 2px var(--acc)
+}
+
+.mood {
+  padding: 14px 16px
+}
+
+.mood .cap {
+  margin: 0 0 10px
+}
+
+.mcal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center
+}
+
+.mcal .wd {
+  font-size: 11px;
+  color: var(--ink-2)
+}
+
+.mday {
+  aspect-ratio: 1;
+  border-radius: var(--r-tile);
+  background: var(--grout);
+  font-size: 18px;
+  color: var(--ink-2);
+  padding: 0
+}
+
+.mday:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: 12px
+}
+
+.mday.today {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px
+}
+
+.mday.sel {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px
+}
+
+.mcount {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 16px
+}
+
+.mcount b {
+  font-size: 13px;
+  color: var(--ink-2)
+}
+
+.jface {
+  margin-left: 8px;
+  font-size: 16px;
+  letter-spacing: 0
+}
+
+.jsearch {
+  padding: 16px 20px 0
+}
+
+.mlist {
+  margin: 0;
+  box-shadow: inset 0 0 0 1px var(--grout-line)
+}
+
+.lift {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums
+}
+
+.map p.nodiff {
+  margin: 12px 0 2px
+}
+
+@media (min-width:1180px) {
+  .jcols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 0 8px;
+    align-items: start
+  }
+
+  .jcols .mood {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 16px;
+    margin-top: 0
+  }
+}
+
+.ptr {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--acc);
+  background: var(--bisque);
+  box-shadow: 0 1px 2px rgba(30, 42, 47, .12);
+  transform: translateY(-100%);
+  transition: transform .2s var(--ease-pour)
+}
+
+/* pull-to-refresh hint */
+.ptr-ready .ptr,
+.ptr-busy .ptr {
+  transform: none
+}
+
 /* Still to do (ticket 27): a bell floating above the tab bar on phones, beside the wordmark on wide screens */
-.bell{position:absolute;top:-56px;right:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
-  background:var(--bisque);box-shadow:0 1px 2px rgba(30,42,47,.12)}
-.bell .badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bisque);
-  font-size:11px;font-weight:700;line-height:18px;text-align:center}
-.todo-scrim{position:fixed;inset:0;z-index:30}
-.todo{position:fixed;left:12px;right:12px;bottom:140px;z-index:31;max-height:60vh;overflow:auto;background:var(--bisque);border-radius:var(--r-panel);
-  padding:14px 14px 6px;box-shadow:0 -8px 30px rgba(30,42,47,.18)}
-.todo .cap{margin:0 0 8px}
-.todo .s{color:var(--ink-2);font-size:14px}
-.todo .list{margin:0 0 8px}
-.todo .li .open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
-.tmood{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 2px 12px}
-@media (min-width:860px){
-  .bell{top:18px;right:14px;box-shadow:none;background:transparent}
-  .bell:hover{background:var(--grout)}
-  .todo{left:20px;right:auto;bottom:auto;top:70px;width:340px;box-shadow:0 8px 30px rgba(30,42,47,.18)}
+.bell {
+  position: absolute;
+  top: -56px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--bisque);
+  box-shadow: 0 1px 2px rgba(30, 42, 47, .12)
 }
+
+.bell .badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--bisque);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center
+}
+
+.todo-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30
+}
+
+.todo {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 140px;
+  z-index: 31;
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--bisque);
+  border-radius: var(--r-panel);
+  padding: 14px 14px 6px;
+  box-shadow: 0 -8px 30px rgba(30, 42, 47, .18)
+}
+
+.todo .cap {
+  margin: 0 0 8px
+}
+
+.todo .s {
+  color: var(--ink-2);
+  font-size: 14px
+}
+
+.todo .list {
+  margin: 0 0 8px
+}
+
+.todo .li .open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  text-align: left
+}
+
+.tmood {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 2px 12px
+}
+
+@media (min-width:860px) {
+  .bell {
+    top: 18px;
+    right: 14px;
+    box-shadow: none;
+    background: transparent
+  }
+
+  .bell:hover {
+    background: var(--grout)
+  }
+
+  .todo {
+    left: 20px;
+    right: auto;
+    bottom: auto;
+    top: 70px;
+    width: 340px;
+    box-shadow: 0 8px 30px rgba(30, 42, 47, .18)
+  }
+}
+
 /* Dark mode (ticket 32): the same Glaze & Grout tokens on a dark wall. Accents are lifted for contrast, so accent fills take dark ink. */
-:root[data-theme="dark"]{
-  --grout:#161C1F; --grout-line:#212A2E; --bisque:#222B2F; --bisque-sunk:#2F393E; --edge:#46535A;
-  --ink:#E4EAE8; --ink-2:#A9B5B9; --ink-3:#96A3A8;
-  --acc:#8EA6F2; --acc-ink:#10172B; --acc-soft:#28345A;
-  --brk:#D0675F; --g-oxblood:#B84A42;
-  color-scheme:dark;
+:root[data-theme="dark"] {
+  --grout: #161C1F;
+  --grout-line: #212A2E;
+  --bisque: #222B2F;
+  --bisque-sunk: #2F393E;
+  --edge: #46535A;
+  --ink: #E4EAE8;
+  --ink-2: #A9B5B9;
+  --ink-3: #96A3A8;
+  --acc: #8EA6F2;
+  --acc-ink: #10172B;
+  --acc-soft: #28345A;
+  --brk: #D0675F;
+  --g-oxblood: #B84A42;
+  color-scheme: dark;
 }
-:root[data-theme="dark"][data-accent="jade"]{--acc:#5CC4A4;--acc-soft:#1D3B33}
-:root[data-theme="dark"][data-accent="amber"]{--acc:#E2A660;--acc-soft:#42311E}
-:root[data-theme="dark"] :is(.input,.amount input,.styles label > span){background:var(--bisque-sunk)}
-:root[data-theme="dark"] :is(.iconbtn:hover,.ghost:hover){background:var(--bisque-sunk)}
-:root[data-theme="dark"] .toast{background:#38464D;color:var(--ink)}
+
+:root[data-theme="dark"][data-accent="jade"] {
+  --acc: #5CC4A4;
+  --acc-soft: #1D3B33
+}
+
+:root[data-theme="dark"][data-accent="amber"] {
+  --acc: #E2A660;
+  --acc-soft: #42311E
+}
+
+:root[data-theme="dark"] :is(.input, .amount input, .styles label > span) {
+  background: var(--bisque-sunk)
+}
+
+:root[data-theme="dark"] :is(.iconbtn:hover, .ghost:hover) {
+  background: var(--bisque-sunk)
+}
+
+:root[data-theme="dark"] .toast {
+  background: #38464D;
+  color: var(--ink)
+}
+
 /* Pauses (ticket 37): a paused Period is hatched, a paused tile faded, so neither reads as a miss */
-.cell.paused{background:repeating-linear-gradient(135deg,var(--bisque-sunk) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--edge)}
-.tile.paused{opacity:.55}
-.pauseform{flex-wrap:wrap;gap:10px}
-.pauseform .input{width:auto}
+.cell.paused {
+  background: repeating-linear-gradient(135deg, var(--bisque-sunk) 0 3px, transparent 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--edge)
+}
+
+.tile.paused {
+  opacity: .55
+}
+
+.pauseform {
+  flex-wrap: wrap;
+  gap: 10px
+}
+
+.pauseform .input {
+  width: auto
+}
+
 /* Weekly review (ticket 38) and Mood by weekday (ticket 39) */
-.review{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.review>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:10px;background:var(--bisque-sunk)}
-.review b{font-size:22px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.review .rk,.review .rs{font-size:13px;color:var(--ink-2)}
-.rhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.review.stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:4px 0 8px}
-.wkh{margin-top:18px}
-.wkmood{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:460px;text-align:center}
-.wkmood>div{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink-2)}
-.wkmood b{font-size:22px;font-weight:400}
+.review {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px
+}
+
+.review>div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bisque-sunk)
+}
+
+.review b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.review .rk,
+.review .rs {
+  font-size: 13px;
+  color: var(--ink-2)
+}
+
+.rhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px
+}
+
+.review.stats {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  margin: 4px 0 8px
+}
+
+.wkh {
+  margin-top: 18px
+}
+
+.wkmood {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 460px;
+  text-align: center
+}
+
+.wkmood>div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--ink-2)
+}
+
+.wkmood b {
+  font-size: 22px;
+  font-weight: 400
+}
+
 /* Drag to reorder (ticket 41): a grip, mouse or touch; the ↑ ↓ buttons stay for the keyboard and screen readers */
-.row{grid-template-columns:auto minmax(0,1fr) auto auto}
-.grip{cursor:grab;color:var(--ink-3);padding:6px 2px;user-select:none;touch-action:none;font-size:18px;line-height:1}
-.row .grip{opacity:0;transition:opacity .15s}
-.row:hover .grip,.row.sort-from .grip{opacity:1}
-@media (hover:none){.row .grip{opacity:.6}}
-.sort-from{opacity:.45}
-.sort-before{box-shadow:0 -3px 0 var(--acc)}
-.sort-after{box-shadow:0 3px 0 var(--acc)}
-.pauseform .jday{margin-right:0}
-.info h2{display:flex;align-items:center;gap:10px}
-.info ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.5;max-width:70ch}
+.row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto
+}
+
+.grip {
+  cursor: grab;
+  color: var(--ink-3);
+  padding: 6px 2px;
+  user-select: none;
+  touch-action: none;
+  font-size: 18px;
+  line-height: 1
+}
+
+.row .grip {
+  opacity: 0;
+  transition: opacity .15s
+}
+
+.row:hover .grip,
+.row.sort-from .grip {
+  opacity: 1
+}
+
+@media (hover:none) {
+  .row .grip {
+    opacity: .6
+  }
+}
+
+.sort-from {
+  opacity: .45
+}
+
+.sort-before {
+  box-shadow: 0 -3px 0 var(--acc)
+}
+
+.sort-after {
+  box-shadow: 0 3px 0 var(--acc)
+}
+
+.pauseform .jday {
+  margin-right: 0
+}
+
+.info h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+.info ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.5;
+  max-width: 70ch
+}
