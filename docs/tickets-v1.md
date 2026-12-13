@@ -327,7 +327,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 - [x] Settings offers English and Deutsch, each named in its own language, with English selected by default
 - [x] Choosing a language applies it across every screen immediately and keeps it after a restart
-- [x] Dates and weekdays follow the language (e.g. "Sonntag, 13. Dezember")
+- [x] Dates and weekdays follow the language, with Austrian month names (e.g. "Montag, 4. Jänner")
 - [x] The choice is recorded as a sync operation, last write wins
 - [x] A test fails if any text shown in the app has no German translation, or a translation drops one of its placeholders
 - [x] Core tests cover the default, the choice surviving a restart and syncing

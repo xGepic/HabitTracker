@@ -17,7 +17,7 @@ public static class Ui
 
     public static void SetLanguage(Language language)
     {
-        (Lang, Culture) = (language, CultureInfo.GetCultureInfo(language == Language.German ? "de-DE" : "en-GB"));
+        (Lang, Culture) = (language, CultureInfo.GetCultureInfo(language == Language.German ? "de-AT" : "en-GB"));
         LanguageChanged?.Invoke();
     }
 
