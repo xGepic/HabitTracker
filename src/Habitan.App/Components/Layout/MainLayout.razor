@@ -88,7 +88,6 @@
 
     void Rerender() => InvokeAsync(StateHasChanged);
 
-    // shortcut: the stored accent applies after the first render, so a non-Cobalt accent shows Cobalt for a moment on start; persist it outside the op log if that flash bothers.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;

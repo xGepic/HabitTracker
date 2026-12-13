@@ -6,6 +6,7 @@
     <title>Habitan</title>
     <base href="/" />
     <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script>try { document.documentElement.dataset.accent = localStorage.getItem('accent') || 'cobalt'; } catch { } // last accent, before the first frame (ticket 24)</script>
     <link rel="stylesheet" href="habitan.css" />
     <link rel="stylesheet" href="app.css" />
     <link rel="icon" href="data:,">
@@ -40,6 +41,6 @@
             });
         };
     </script>
-    <script>window.setLook = (accent, lang) => { const d = document.documentElement; d.dataset.accent = accent; d.lang = lang; };</script>
+    <script>window.setLook = (accent, lang) => { const d = document.documentElement; d.dataset.accent = accent; d.lang = lang; try { localStorage.setItem('accent', accent); } catch { } };</script>
 </body>
 </html>

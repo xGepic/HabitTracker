@@ -36,6 +36,42 @@ public class MoodTests
     }
 
     [Fact]
+    public void Each_Habit_compares_the_average_Mood_on_days_it_was_logged_with_days_it_was_not()
+    {
+        clock.Now = new DateTime(2026, 11, 30, 8, 0, 0);
+        var walk = T.CreateHabit(new NewHabit("Walk", 1, "time"));
+        var coffee = T.CreateHabit(new NewHabit("Coffee", 2, "coffees", Direction: Direction.Break));
+        var fresh = T.CreateHabit(new NewHabit("Stretch", 1, "time"));
+        clock.Now = new DateTime(2026, 12, 12, 21, 0, 0);
+        T.SetMood(new DateOnly(2026, 11, 29), Mood.Awful); // before the Habits existed: not counted
+        // Walk on 1-4 Dec (Great, Great, Good, Good); not on 5-7 Dec (Bad, Okay, Bad); 8 Dec has no Mood.
+        Mood[] moods = [Mood.Great, Mood.Great, Mood.Good, Mood.Good, Mood.Bad, Mood.Okay, Mood.Bad];
+        for (var i = 0; i < moods.Length; i++) T.SetMood(new DateOnly(2026, 12, 1 + i), moods[i]);
+        for (var d = 1; d <= 4; d++) T.LogCheckIn(walk, on: new DateOnly(2026, 12, d));
+        T.LogCheckIn(walk, on: new DateOnly(2026, 12, 8));
+        // Coffee on 5-7 Dec only.
+        for (var d = 5; d <= 7; d++) T.LogCheckIn(coffee, on: new DateOnly(2026, 12, d));
+        T.LogCheckIn(fresh, on: new DateOnly(2026, 12, 1)); // only 1 day with: left out
+
+        var rows = T.MoodByHabit();
+
+        Assert.Equal(["Walk", "Coffee"], rows.Select(r => r.Habit.Name));
+        Assert.Equal([(4.5, 4, 2.333, 3), (2.333, 3, 4.5, 4)],
+            rows.Select(r => (Math.Round(r.With, 3), r.DaysWith, Math.Round(r.Without, 3), r.DaysWithout)));
+    }
+
+    [Fact]
+    public void A_Habit_backfilled_before_it_was_created_counts_from_its_first_Check_in()
+    {
+        var read = T.CreateHabit(new NewHabit("Read", 1, "time")); // created on 12 Dec
+        for (var d = 1; d <= 6; d++) T.SetMood(new DateOnly(2026, 12, d), d <= 3 ? Mood.Good : Mood.Bad);
+        for (var d = 1; d <= 3; d++) T.LogCheckIn(read, on: new DateOnly(2026, 12, d));
+
+        var row = Assert.Single(T.MoodByHabit());
+        Assert.Equal((4.0, 3, 2.0, 3), (row.With, row.DaysWith, row.Without, row.DaysWithout));
+    }
+
+    [Fact]
     public void A_Mood_for_a_future_day_is_refused()
     {
         Assert.Throws<ArgumentException>(() => T.SetMood(Today.AddDays(1), Mood.Okay));

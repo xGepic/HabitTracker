@@ -176,7 +176,7 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 - **Slate Ink** (ink), **Ink 2** (ink-2), **Ink 3** (ink-3): primary text, secondary text and meta, tertiary text (Habit Stack cues, hints, placeholders).
 
 ### Named Rules
-**The Accent Is the App's Voice Rule.** The accent marks only the app's own state: Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner and the overall heat maps. It never colours a Habit, and text links are ink.
+**The Accent Is the App's Voice Rule.** The accent marks only the app's own state: Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood heat map. It never colours a Habit, and text links are ink.
 
 **The Oxblood Is Break Rule.** Break Habits always use the oxblood outline with one notch per occurrence and are never filled. Build Habits use the kiln set, and the Build picker never offers oxblood.
 
@@ -290,7 +290,7 @@ The single easing curve is the pour, `cubic-bezier(.16,1,.3,1)`. Glaze pours in 
 
 ### Do:
 - **Do** show Progress as a glaze level poured from the bottom, never as a ring of stroke or a checkmark.
-- **Do** keep the accent to Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner and the overall heat maps.
+- **Do** keep the accent to Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood heat map.
 - **Do** draw every Break Habit as an oxblood outline with one notch per occurrence.
 - **Do** use the five-step ramp for every heat map: the Habit's glaze for its own wall, the accent for the overall maps.
 - **Do** set panels into the grout with the set lift (`0 1px 2px rgba(30,42,47,.12)`) and nothing heavier at rest.

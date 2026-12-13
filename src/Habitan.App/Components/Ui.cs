@@ -119,6 +119,16 @@ public static class Ui
     /// Restyles the whole app: habitan.css keys every accent colour off data-accent on the html element, and lang
     /// tells screen readers which voice to use.
     /// </summary>
+    /// <summary>The Moods from good to bad, as the Journal's day row shows them.</summary>
+    public static readonly Mood[] Faces = [Mood.Great, Mood.Good, Mood.Okay, Mood.Bad, Mood.Awful];
+
+    public static string Face(Mood m) => m switch { Mood.Great => "😄", Mood.Good => "🙂", Mood.Okay => "😐", Mood.Bad => "🙁", _ => "😢" };
+
+    public static string MoodName(Mood m) => m switch { Mood.Great => T("Great"), Mood.Good => T("Good"), Mood.Okay => T("Okay"), Mood.Bad => T("Bad"), _ => T("Awful") };
+
+    /// <summary>An average Mood (1-5) as the nearest Mood.</summary>
+    public static Mood NearestMood(double average) => (Mood)(int)Math.Round(average, MidpointRounding.AwayFromZero);
+
     public static async Task ApplyLook(IJSRuntime js, Accent a)
     {
         try { await js.InvokeVoidAsync("setLook", a.ToString().ToLowerInvariant(), Lang == Language.German ? "de" : "en"); }

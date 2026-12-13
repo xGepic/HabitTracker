@@ -57,6 +57,16 @@ public sealed class SqliteOpLog : IOpLog
 
     public void Append(Op op) => Exec("INSERT INTO ops (json) VALUES ($json)", JsonSerializer.Serialize(op, OpJson.Default.Op));
 
+    public void Remove(IReadOnlyCollection<Guid> ids)
+    {
+        using var db = Open();
+        using var cmd = db.CreateCommand();
+        // secure_delete overwrites the freed space, so deleted text isn't left readable in the file.
+        cmd.CommandText = "PRAGMA secure_delete = ON; DELETE FROM ops WHERE json_extract(json, '$.Id') IN (SELECT value FROM json_each($ids))";
+        cmd.Parameters.AddWithValue("$ids", JsonSerializer.Serialize(ids.Select(i => i.ToString()).ToList(), OpJson.Default.ListString));
+        cmd.ExecuteNonQuery();
+    }
+
     void Exec(string sql, string? json = null)
     {
         using var db = Open();

@@ -46,9 +46,13 @@
         </aside>
         <div class="jlist">
         @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
+        <div class="jsearch">
+            <label class="sr" for="jr-search">@T("Search the Journal")</label>
+            <input class="input" id="jr-search" type="search" placeholder="@T("Search the Journal")" @bind="search" @bind:event="oninput" @bind:after="Reload">
+        </div>
         @foreach (var date in entries.GroupBy(e => e.Date))
         {
-            <h2 class="cap jdate">@DayTitle(date.Key)</h2>
+            <h2 class="cap jdate">@DayTitle(date.Key)@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true">@Face(dm)</span><span class="sr">@MoodName(dm)</span></span> }</h2>
             <div class="list">
                 @foreach (var e in date)
                 {
@@ -85,7 +89,7 @@
         }
         @if (entries.Count == 0)
         {
-            <p class="empty">@T("Nothing written yet. Start with today.")</p>
+            <p class="empty">@(string.IsNullOrWhiteSpace(search) ? T("Nothing written yet. Start with today.") : T("No entries contain “{0}”.", search.Trim()))</p>
         }
         </div>
         </div>
@@ -104,7 +108,9 @@
         base.OnInitialized();
     }
 
-    protected override void Reload() => entries = Tracker.Journal();
+    string? search;
+
+    protected override void Reload() => entries = Tracker.Journal(search);
 
     string DayTitle(DateOnly d) => d == Tracker.Today ? T("Today")
         : d.Year == Tracker.Today.Year ? d.ToString(T("dddd d MMMM"), Ui.Culture)
@@ -114,14 +120,8 @@
     {
         try { change(); (error, editing, confirm) = (null, null, null); }
         catch (ArgumentException e) { error = T(e.Message); }
-        entries = Tracker.Journal();
+        Reload();
     }
-
-    static readonly Mood[] Faces = [Mood.Great, Mood.Good, Mood.Okay, Mood.Bad, Mood.Awful]; // good to bad, as on the day row
-
-    static string Face(Mood m) => m switch { Mood.Great => "😄", Mood.Good => "🙂", Mood.Okay => "😐", Mood.Bad => "🙁", _ => "😢" };
-
-    static string MoodName(Mood m) => m switch { Mood.Great => T("Great"), Mood.Good => T("Good"), Mood.Okay => T("Okay"), Mood.Bad => T("Bad"), _ => T("Awful") };
 
     /// <summary>Monday of the week four weeks before this one, so today's week is the last row.</summary>
     DateOnly CalStart => Periods.Start(Period.Week, Tracker.Today).AddDays(-28);

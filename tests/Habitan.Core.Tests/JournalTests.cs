@@ -30,6 +30,20 @@ public class JournalTests
     }
 
     [Fact]
+    public void Search_keeps_entries_containing_the_text_ignoring_case_and_an_empty_search_keeps_all()
+    {
+        T.WriteJournal("Long walk by the river.");
+        clock.Now = clock.Now.AddMinutes(1);
+        T.WriteJournal("Rainy day, stayed in.");
+        clock.Now = clock.Now.AddMinutes(1);
+        T.WriteJournal("Walked to work");
+
+        Assert.Equal(["Walked to work", "Long walk by the river."], T.Journal(" WALK ").Select(e => e.Text));
+        Assert.Empty(T.Journal("snow"));
+        Assert.Equal(3, T.Journal("  ").Count);
+    }
+
+    [Fact]
     public void An_empty_entry_or_a_future_date_is_refused()
     {
         Assert.Throws<ArgumentException>(() => T.WriteJournal("   "));

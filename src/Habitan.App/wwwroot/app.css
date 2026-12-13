@@ -40,6 +40,9 @@ form.inline{display:flex;gap:8px}
 .mday.sel{outline:2px solid var(--acc);outline-offset:1px}
 .mcount{display:flex;justify-content:space-between;margin-top:12px;font-size:16px}
 .mcount b{font-size:13px;color:var(--ink-2)}
+.jface{margin-left:8px;font-size:16px;letter-spacing:0}
+.jsearch{padding:16px 20px 0}
+.mlist{margin:0;box-shadow:inset 0 0 0 1px var(--grout-line)}
 @media (min-width:1180px){
   .jcols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 8px;align-items:start}
   .jcols .mood{grid-column:2;grid-row:1 / span 2;position:sticky;top:16px;margin-top:0}

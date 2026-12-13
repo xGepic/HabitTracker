@@ -13,3 +13,8 @@ There is one user with two or more devices, each keeping its own local copy and 
 - Habits, Groups and Scorecard entries are edited in place. For those, the most recent edit wins.
 - A Habit's Goal or Limit must be stored with the date it took effect, so past Periods are still judged by the Goal in force at the time.
 - The app depends on a Microsoft account and on OneDrive access from MAUI on both Android and Windows. This should be proven with a spike before building on it.
+
+## Later refinements
+
+- Archiving and restoring are their own Ops (ticket 25). A Habit edit or Goal change that arrives after the archive is ignored, so an offline edit can't bring an Archived Habit back; only a restore can.
+- Deletes remove the deleted data from the log and keep only the tombstone (ticket 26). Ops about deleted data merged from another device are removed on the next replay, and each device's sync file drops them on its next write.

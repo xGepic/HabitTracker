@@ -19,4 +19,5 @@ public sealed class MemoryOpLog : IOpLog
     readonly List<Op> ops = [];
     public IEnumerable<Op> Load() => ops.ToList();
     public void Append(Op op) => ops.Add(op);
+    public void Remove(IReadOnlyCollection<Guid> ids) => ops.RemoveAll(o => ids.Contains(o.Id));
 }

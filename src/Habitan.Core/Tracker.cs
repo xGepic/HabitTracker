@@ -34,7 +34,27 @@ public sealed class Tracker
         live.Clear(); deleted.Clear(); deletedGroups.Clear(); deletedHabits.Clear(); deletedEntries.Clear();
         journal.Clear(); deletedJournal.Clear(); moods.Clear();
         (Accent, Language) = (default, default);
-        foreach (var op in log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal)) Apply(op);
+        var ops = log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal).ToList();
+        foreach (var op in ops) Apply(op);
+        Purge(ops); // also removes deleted data that arrived from another device
+    }
+
+    /// <summary>Removes every Op holding data that a tombstone deleted, keeping the tombstones sync needs.</summary>
+    void Purge(IEnumerable<Op> ops)
+    {
+        var gone = ops.Where(op => op switch
+        {
+            HabitUpserted u => deletedHabits.Contains(u.Habit.Id),
+            HabitArchived a => deletedHabits.Contains(a.HabitId),
+            HabitRestored r => deletedHabits.Contains(r.HabitId),
+            GoalVersionAdded g => deletedHabits.Contains(g.Version.HabitId),
+            CheckInAdded c => deleted.Contains(c.CheckIn.Id) || deletedHabits.Contains(c.CheckIn.HabitId),
+            GroupUpserted g => deletedGroups.Contains(g.Group.Id),
+            EntryUpserted e => deletedEntries.Contains(e.Entry.Id),
+            JournalUpserted j => deletedJournal.Contains(j.Entry.Id),
+            _ => false,
+        }).Select(op => op.Id).ToList();
+        if (gone.Count > 0) log.Remove(gone);
     }
 
     /// <summary>The app's accent glaze: Cobalt until the user chooses another.</summary>
@@ -84,9 +104,9 @@ public sealed class Tracker
     // ---- Archive ----
 
     /// <summary>Hides a Habit from the main list; its history stays unchanged.</summary>
-    public void Archive(Guid id) => Record(new HabitUpserted(clock.Now, habits[id] with { Archived = Today }));
+    public void Archive(Guid id) => Record(new HabitArchived(clock.Now, id, Today));
 
-    public void Restore(Guid id) => Record(new HabitUpserted(clock.Now, habits[id] with { Archived = null }));
+    public void Restore(Guid id) => Record(new HabitRestored(clock.Now, id));
 
     /// <summary>Removes an Archived Habit, its Goal versions and its Check-ins everywhere.</summary>
     public void DeletePermanently(Guid id)
@@ -225,9 +245,10 @@ public sealed class Tracker
 
     // ---- Journal ----
 
-    /// <summary>Newest day first; within a day, the latest written first.</summary>
-    public IReadOnlyList<JournalEntry> Journal() =>
-        journal.Values.OrderByDescending(e => e.Date).ThenByDescending(e => e.Written).ToList();
+    /// <summary>Newest day first; within a day, the latest written first. A search keeps entries containing it, ignoring case.</summary>
+    public IReadOnlyList<JournalEntry> Journal(string? search = null) =>
+        journal.Values.Where(e => string.IsNullOrWhiteSpace(search) || e.Text.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(e => e.Date).ThenByDescending(e => e.Written).ToList();
 
     public Guid WriteJournal(string text, DateOnly? on = null)
     {
@@ -243,6 +264,25 @@ public sealed class Tracker
     public void DeleteJournal(Guid id)
     {
         if (journal.ContainsKey(id)) Record(new JournalDeleted(clock.Now, id));
+    }
+
+    /// <summary>
+    /// For each active Habit with at least 3 days on each side: the average Mood on days with a Check-in and on days
+    /// without, counting only days with a Mood since the Habit began: its creation or its first Check-in, if backfilled earlier.
+    /// Biggest lift first.
+    /// </summary>
+    public IReadOnlyList<HabitMood> MoodByHabit()
+    {
+        var rows = new List<HabitMood>();
+        foreach (var h in habits.Values.Where(h => h.Archived == null))
+        {
+            var logged = checkIns.Where(c => c.HabitId == h.Id).Select(c => c.Date).ToHashSet();
+            var began = logged.Append(h.Created).Min();
+            var days = moods.Where(m => m.Key >= began).ToLookup(m => logged.Contains(m.Key), m => (double)m.Value);
+            if (days[true].Count() >= 3 && days[false].Count() >= 3)
+                rows.Add(new HabitMood(h, days[true].Average(), days[true].Count(), days[false].Average(), days[false].Count()));
+        }
+        return rows.OrderByDescending(r => r.With - r.Without).ToList();
     }
 
     public Mood? MoodOn(DateOnly day) => moods.TryGetValue(day, out var m) ? m : null;
@@ -369,14 +409,20 @@ public sealed class Tracker
         op = op with { Device = device };
         log.Append(op);
         Apply(op);
+        if (op is HabitDeleted or CheckInDeleted or GroupDeleted or EntryDeleted or JournalDeleted) Purge(log.Load());
         Changed?.Invoke();
     }
+
+    bool IsArchived(Guid habitId) => habits.TryGetValue(habitId, out var h) && h.Archived != null;
 
     void Apply(Op op)
     {
         switch (op)
         {
-            case HabitUpserted u when !deletedHabits.Contains(u.Habit.Id): habits[u.Habit.Id] = u.Habit; break;
+            case HabitUpserted u when !deletedHabits.Contains(u.Habit.Id) && !(IsArchived(u.Habit.Id) && u.Habit.Archived == null):
+                habits[u.Habit.Id] = u.Habit; break; // an edit made without knowing of the archive changes nothing
+            case HabitArchived a when habits.TryGetValue(a.HabitId, out var h): habits[h.Id] = h with { Archived = a.On }; break;
+            case HabitRestored r when habits.TryGetValue(r.HabitId, out var h): habits[h.Id] = h with { Archived = null }; break;
             case HabitDeleted d:
                 deletedHabits.Add(d.HabitId);
                 habits.Remove(d.HabitId);
@@ -394,7 +440,7 @@ public sealed class Tracker
             case JournalDeleted j: deletedJournal.Add(j.EntryId); journal.Remove(j.EntryId); break;
             case MoodSet { Mood: { } m } s: moods[s.Date] = m; break;
             case MoodSet s: moods.Remove(s.Date); break;
-            case GoalVersionAdded g when !deletedHabits.Contains(g.Version.HabitId): goals.Add(g.Version); break;
+            case GoalVersionAdded g when !deletedHabits.Contains(g.Version.HabitId) && !IsArchived(g.Version.HabitId): goals.Add(g.Version); break;
             case CheckInAdded c when !deleted.Contains(c.CheckIn.Id) && !deletedHabits.Contains(c.CheckIn.HabitId) && live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d:
                 deleted.Add(d.CheckInId); // kept even if the add hasn't arrived yet, so a delete always wins

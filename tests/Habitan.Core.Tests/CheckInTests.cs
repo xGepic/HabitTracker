@@ -65,7 +65,7 @@ public class CheckInTests
 
         Assert.Equal(0.5m, Progress);
         Assert.Contains(log.Load(), op => op is CheckInDeleted d && d.CheckInId == first);
-        Assert.Contains(log.Load(), op => op is CheckInAdded a && a.CheckIn.Id == first);
+        Assert.DoesNotContain(log.Load(), op => op is CheckInAdded a && a.CheckIn.Id == first); // its data is gone, only the tombstone stays
         Assert.Equal(0.5m, new Tracker(clock, log).MainList().Single().Progress); // replay keeps it deleted
     }
 }

@@ -198,6 +198,62 @@ public class SyncTests
     }
 
     [Fact]
+    public async Task An_edit_made_offline_after_the_Habit_was_archived_elsewhere_changes_nothing()
+    {
+        var water = await SharedHabit();
+        a.T.Archive(water); Later();
+        b.T.EditHabit(water, new NewHabit("Water renamed", 3, "L", 0.5m)); Later();
+        await SyncBoth();
+
+        var archived = Assert.Single(b.T.ArchivedHabits()).Habit;
+        Assert.Equal("Water", archived.Name);
+        Assert.Empty(b.T.MainList());
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+
+        b.T.Restore(water); Later();
+        await SyncBoth();
+        var restored = Assert.Single(a.T.MainList());
+        Assert.Equal(("Water", 2m), (restored.Habit.Name, restored.Amount)); // the offline rename and Goal change stay ignored
+    }
+
+    [Fact]
+    public async Task An_edit_made_before_the_archive_still_applies()
+    {
+        var water = await SharedHabit();
+        b.T.EditHabit(water, new NewHabit("Water renamed", 2, "L", 0.5m)); Later();
+        a.T.Archive(water); Later();
+        await SyncBoth();
+
+        Assert.Equal("Water renamed", Assert.Single(a.T.ArchivedHabits()).Habit.Name);
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+    }
+
+    [Fact]
+    public async Task Data_deleted_on_one_device_is_removed_from_both_logs_leaving_only_tombstones()
+    {
+        var water = await SharedHabit();
+        b.T.LogCheckIn(water, note: "secret note"); Later();
+        var entry = b.T.WriteJournal("Private thoughts"); Later();
+        await SyncBoth();
+
+        a.T.Archive(water); Later();
+        a.T.DeletePermanently(water); Later();
+        a.T.DeleteJournal(entry); Later();
+        await SyncBoth();
+        await b.Sync(remote); // B's own file now without the deleted data; A merges nothing back
+        await a.Sync(remote);
+
+        foreach (var log in new[] { a.Log, b.Log })
+        {
+            var ops = log.Load().ToList();
+            Assert.DoesNotContain(ops, o => o is HabitUpserted or GoalVersionAdded or CheckInAdded or JournalUpserted);
+            Assert.Contains(ops, o => o is HabitDeleted);
+            Assert.Contains(ops, o => o is JournalDeleted);
+        }
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+    }
+
+    [Fact]
     public async Task The_later_language_choice_wins()
     {
         a.T.SetLanguage(Language.German); Later();

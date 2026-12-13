@@ -235,5 +235,13 @@ public static class German
         ["Okay"] = "Okay",
         ["Bad"] = "Schlecht",
         ["Awful"] = "Furchtbar",
+        ["Search the Journal"] = "Tagebuch durchsuchen",
+        ["No entries contain “{0}”."] = "Kein Eintrag enthält „{0}“.",
+        ["Mood on {0} days"] = "Stimmung an {0} Tagen",
+        ["Mood and habits"] = "Stimmung und Gewohnheiten",
+        ["Your average Mood on days you logged a habit, and on days you didn't."] = "Deine durchschnittliche Stimmung an Tagen, an denen du eine Gewohnheit eingetragen hast, und an Tagen ohne.",
+        ["Not enough days yet: a habit shows once it has 3 days with a Mood when you logged it and 3 when you didn't."] = "Noch zu wenige Tage: Eine Gewohnheit erscheint, sobald sie 3 Tage mit Stimmung hat, an denen du sie eingetragen hast, und 3, an denen nicht.",
+        ["Logged: {0} over {1} days"] = "Eingetragen: {0} an {1} Tagen",
+        ["Not logged: {0} over {1} days"] = "Nicht eingetragen: {0} an {1} Tagen",
     };
 }

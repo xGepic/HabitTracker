@@ -72,4 +72,7 @@ public enum Language { English, German }
 /// <summary>How a day felt, picked once per day on the Journal; worst first so the number reads as a score.</summary>
 public enum Mood { Awful = 1, Bad, Okay, Good, Great }
 
+/// <summary>A Habit's average Mood on days with a Check-in and on days without, and how many days each rests on.</summary>
+public sealed record HabitMood(Habit Habit, double With, int DaysWith, double Without, int DaysWithout);
+
 public sealed record JournalEntry(Guid Id, DateOnly Date, string Text, DateTime Written);

@@ -6,6 +6,8 @@ namespace Habitan.Core;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
 [JsonDerivedType(typeof(HabitUpserted), "habit")]
 [JsonDerivedType(typeof(HabitDeleted), "habit-")]
+[JsonDerivedType(typeof(HabitArchived), "habit-archive")]
+[JsonDerivedType(typeof(HabitRestored), "habit-restore")]
 [JsonDerivedType(typeof(GoalVersionAdded), "goal")]
 [JsonDerivedType(typeof(CheckInAdded), "checkin+")]
 [JsonDerivedType(typeof(CheckInDeleted), "checkin-")]
@@ -29,6 +31,10 @@ public abstract record Op(DateTime At)
 public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At);
 /// <summary>Permanent removal: a tombstone, so the Habit and everything of it stay gone whatever arrives later.</summary>
 public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At);
+/// <summary>Archives a Habit, changing nothing else about it, so an edit made earlier on another device still applies.</summary>
+public sealed record HabitArchived(DateTime At, Guid HabitId, DateOnly On) : Op(At);
+/// <summary>Brings an Archived Habit back. The only way out of the archive, so an edit made offline elsewhere can't.</summary>
+public sealed record HabitRestored(DateTime At, Guid HabitId) : Op(At);
 public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At);
 public sealed record CheckInAdded(DateTime At, CheckIn CheckIn) : Op(At);
 /// <summary>A tombstone: the Check-in stays deleted whatever order Ops arrive in.</summary>
@@ -54,9 +60,12 @@ public interface IOpLog
 {
     IEnumerable<Op> Load();
     void Append(Op op);
+    /// <summary>Deletes Ops for good, e.g. the data behind a tombstone.</summary>
+    void Remove(IReadOnlyCollection<Guid> ids);
 }
 
 /// <summary>Source-generated, so Op serialisation survives trimming on Android.</summary>
 [JsonSerializable(typeof(Op))]
 [JsonSerializable(typeof(List<Op>))]
+[JsonSerializable(typeof(List<string>))]
 internal sealed partial class OpJson : JsonSerializerContext;

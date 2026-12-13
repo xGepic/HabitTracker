@@ -31,4 +31,25 @@ public class SqliteOpLogTests
         }
         finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
     }
+
+    [Fact]
+    public void Removed_ops_are_gone_from_the_log_and_their_text_from_the_file()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"habitan-{Guid.NewGuid():N}.db");
+        try
+        {
+            var log = new SqliteOpLog(path);
+            var secret = new JournalUpserted(new DateTime(2026, 12, 12), new JournalEntry(Guid.NewGuid(), new DateOnly(2026, 12, 12), "zebra-secret-42", new DateTime(2026, 12, 12)));
+            var kept = new AccentSet(new DateTime(2026, 12, 12), Accent.Jade);
+            log.Append(secret);
+            log.Append(kept);
+
+            log.Remove([secret.Id]);
+
+            Assert.Equal([kept.Id], new SqliteOpLog(path).Load().Select(o => o.Id));
+            SqliteConnection.ClearAllPools();
+            Assert.DoesNotContain("zebra-secret-42", System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+        }
+        finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
+    }
 }

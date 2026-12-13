@@ -12,10 +12,62 @@
                 <HeatWall Cells="Cells(period)" Period="period" Today="Tracker.Today" Glaze="var(--acc)" LegendEnd="100%" />
             </div>
         }
+        @* Mood (ticket 22): Awful is the palest set cell, Great the deepest; a day without a Mood stays empty. *@
+        <div class="map">
+            <h2>@T("Mood")</h2>
+            <h3>@T("Last 26 weeks")</h3>
+            <div class="wall" style="--c:var(--acc);--cols:26" role="img" aria-label="@T("Mood on {0} days", moods.Count(m => m.Key >= MoodStart))">
+                @for (var d = MoodStart; d < MoodStart.AddDays(26 * 7); d = d.AddDays(1))
+                {
+                    if (d > Tracker.Today || !moods.TryGetValue(d, out var m))
+                    {
+                        <span class="cell none"></span>
+                    }
+                    else
+                    {
+                        <span class="cell @(d == Tracker.Today ? "now" : "")" data-l="@(m > Mood.Awful ? (int)m - 1 : null)" title="@d.ToString(T("ddd d MMM"), Ui.Culture): @MoodName(m)"></span>
+                    }
+                }
+            </div>
+            <div class="legend" style="--c:var(--acc)">@T("Awful")<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@T("Great")</div>
+        </div>
+        @* Mood and habits (ticket 21) *@
+        <div class="map">
+            <h2>@T("Mood and habits")</h2>
+            <p>@T("Your average Mood on days you logged a habit, and on days you didn't.")</p>
+            @if (byHabit.Count == 0)
+            {
+                <p>@T("Not enough days yet: a habit shows once it has 3 days with a Mood when you logged it and 3 when you didn't.")</p>
+            }
+            else
+            {
+                <div class="list mlist">
+                    @foreach (var r in byHabit)
+                    {
+                        <div class="li">
+                            <div class="grow">
+                                <div class="t">@r.Habit.Name</div>
+                                <div class="s">@T("Logged: {0} over {1} days", Avg(r.With), r.DaysWith) · @T("Not logged: {0} over {1} days", Avg(r.Without), r.DaysWithout)</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
     </section>
 </main>
 
 @code {
+    IReadOnlyDictionary<DateOnly, Mood> moods = new Dictionary<DateOnly, Mood>();
+    IReadOnlyList<HabitMood> byHabit = [];
+
+    protected override void Reload() => (moods, byHabit) = (Tracker.Moods(), Tracker.MoodByHabit());
+
+    /// <summary>Monday 25 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
+    DateOnly MoodStart => Periods.Start(Period.Week, Tracker.Today).AddDays(-7 * 25);
+
+    static string Avg(double average) => $"{Face(NearestMood(average))} {MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
+
     static (Period, string)[] Maps => [(Period.Day, T("Daily habits")), (Period.Week, T("Weekly habits")), (Period.Month, T("Monthly habits"))];
 
     // HeatWall draws a Period with no eligible Habits (Share null) as an empty cell, not as 0%.

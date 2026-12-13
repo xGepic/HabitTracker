@@ -25,6 +25,13 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 17 | Language setting: English and German | 14 | [x] | [x] |
 | 18 | Journal | 02 | [x] | [x] |
 | 19 | Mood on the Journal | 18 | [x] | [x] |
+| 20 | Mood beside each Journal day | 19 | [x] | [x] |
+| 21 | Mood and Habits | 19 | [x] | [x] |
+| 22 | Mood heat map | 12, 19 | [x] | [x] |
+| 23 | Journal search | 18 | [x] | [x] |
+| 24 | Accent without a flash on start | 14 | [x] | [x] |
+| 25 | An Archived Habit ignores offline edits | 11, 15 | [x] | [x] |
+| 26 | Deleting for good removes the data | 11, 15, 18 | [x] | [x] |
 
 Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
 
@@ -368,3 +375,115 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] The calendar runs Monday to Sunday, ends with this week, and counts each face over those five weeks
 - [x] The later Mood for a day wins after sync; Moods of other days are kept
 - [x] Core tests cover picking, replacing, clearing, validation, restart and sync
+
+---
+
+# 20: Mood beside each Journal day
+
+**What to build:** Each day heading in the Journal list shows that day's Mood face, so entries and Mood read together.
+
+**Source:** user request (suggestion 3).
+
+**Blocked by:** 19
+
+**Status:** done
+
+- [x] A day heading shows its Mood face, with the Mood's name for screen readers; a day without a Mood shows none
+
+---
+
+# 21: Mood and Habits
+
+**What to build:** On the Heat maps tab, a "Mood and habits" panel that compares, for each active Habit, the average Mood on days it was logged with the average on days it wasn't. Only days with a Mood count, from the Habit's creation on (or from its first Check-in, if that was backfilled earlier). A Habit needs at least 3 such days on each side to be shown. Habits are listed by the biggest lift first.
+
+**Source:** user request (suggestion 4).
+
+**Blocked by:** 19
+
+**Status:** done
+
+- [x] Core gives, per active Habit, the average Mood with and without a Check-in that day and the number of days behind each
+- [x] A Habit with fewer than 3 days on either side is left out; with none left, the panel explains what's needed
+- [x] Each row shows both averages as a face and a name, and how many days they rest on
+- [x] Core tests cover the averages, the day counts, the 3-day minimum and the ordering
+
+---
+
+# 22: Mood heat map
+
+**What to build:** On the Heat maps tab, a daily heat map of Mood over the last 26 weeks, drawn like the other heat maps: a deeper glaze for a better Mood, an empty cell for a day without one. The Journal keeps its five-week calendar.
+
+**Source:** user request (suggestion 5).
+
+**Blocked by:** 12, 19
+
+**Status:** done
+
+- [x] Each day with a Mood is a cell from Awful (palest) to Great (deepest); days without a Mood are empty
+- [x] Each cell names its day and Mood; the legend runs from Awful to Great
+
+---
+
+# 23: Journal search
+
+**What to build:** A search box on the Journal that narrows the list to entries whose text contains what was typed, ignoring case.
+
+**Source:** user request (suggestion 6).
+
+**Blocked by:** 18
+
+**Status:** done
+
+- [x] Typing filters entries as you type; clearing the box shows them all again
+- [x] No match shows a short message instead of an empty page
+- [x] Core tests cover matching, case and an empty search
+
+---
+
+# 24: Accent without a flash on start
+
+**What to build:** The chosen accent is visible from the first frame, instead of Cobalt showing for a moment until the app has read its data.
+
+**Source:** user request (suggestion 7); removes the shortcut noted in ticket 14.
+
+**Blocked by:** 14
+
+**Status:** done
+
+- [x] The page keeps the last applied accent in the WebView's storage and applies it before anything is drawn
+- [x] The accent from the op log still wins once loaded, so a change synced from another device shows
+
+---
+
+# 25: An Archived Habit ignores offline edits
+
+**What to build:** If a Habit is archived on one device and then edited on another that hadn't heard about it yet, the edit makes no change after sync: the Habit stays archived, unchanged. Restoring is its own operation, so it is the only way out of the archive.
+
+**Source:** user request (suggestion 8). Refines ADR 0002's latest-write-wins for Habits.
+
+**Blocked by:** 11, 15
+
+**Status:** done
+
+- [x] Restore records its own Op; an edit or Goal change arriving after the archive is ignored
+- [x] An edit made before the archive still applies, and a restore after it works as before
+- [x] Sync tests cover both devices' views
+
+---
+
+# 26: Deleting for good removes the data
+
+**What to build:** Deleting a Habit still goes through the archive first: Archive hides it, and only "Delete permanently" in the archive removes it. That permanent delete, and deleting a Journal entry, Scorecard entry, Group or Check-in, now removes the deleted data from the local store, keeping only the small tombstone sync needs. The device's sync file drops it on the next sync, and other devices drop their copies when they merge the tombstone.
+
+**Source:** user request (suggestion 9).
+
+**Blocked by:** 11, 15, 18
+
+**Status:** done
+
+- [x] After a delete, no Op holding the deleted data stays in the log; only its tombstone does
+- [x] SQLite overwrites deleted rows, so the text isn't left in free pages of the file
+- [x] Ops about deleted data merged from another device are removed too
+- [x] Core tests cover a permanently deleted Habit, a deleted Journal entry and the sync case
+- Shortcut: OneDrive's own version history of the sync file may still hold old copies until it expires
+
