@@ -18,7 +18,7 @@
         </div>
         <div class="list">
             <div class="li"><div class="grow"><div class="t">Groups</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : "No groups yet")</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>Edit</button></div>
-            <div class="li"><div class="grow"><div class="t">Archived habits</div><div class="s">@Tracker.ArchivedHabits().Count @(Tracker.ArchivedHabits().Count == 1 ? "habit" : "habits"), history kept</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>Open</button></div>
+            <div class="li"><div class="grow"><div class="t">Archived habits</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? "1 habit" : $"{n} habits"), history kept</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>Open</button></div>
         </div>
     </section>
 </main>

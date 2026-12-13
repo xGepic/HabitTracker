@@ -16,11 +16,11 @@ Source: [spec-v1.md](spec-v1.md). Vocabulary follows [GLOSSARY.md](../GLOSSARY.m
 | 08 | Habit detail screen with never-miss-twice Streak | 03, 05 | [x] | [x] |
 | 09 | Per-Habit heat map and mini heat map display style | 06, 08 | [x] | [x] |
 | 10 | Groups | 02 | [x] | [x] |
-| 11 | Archive, restore, permanent delete | 08 | [x] | [ ] |
-| 12 | Overall heat maps (day, week, month) | 09, 11 | [x] | [ ] |
-| 13 | Scorecard | 05, 06 | [x] | [ ] |
-| 14 | Settings: accent colour | 02 | [x] | [ ] |
-| 15 | Sync engine with in-memory remote store | 04, 06 | [x] | [ ] |
+| 11 | Archive, restore, permanent delete | 08 | [x] | [x] |
+| 12 | Overall heat maps (day, week, month) | 09, 11 | [x] | [x] |
+| 13 | Scorecard | 05, 06 | [x] | [x] |
+| 14 | Settings: accent colour | 02 | [x] | [x] |
+| 15 | Sync engine with in-memory remote store | 04, 06 | [x] | [x] |
 | 16 | OneDrive remote store and sync triggers | 01, 14, 15 | [x] | [ ] |
 
 Every ticket that adds or changes data (Habits, Goal/Limit versions, Check-ins, Groups, Scorecard entries, settings) records each change as a sync operation in the local store, so ticket 15 can sync it without those tickets having to land first.
@@ -203,14 +203,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Archiving removes the Habit from the main list and records the archive date
-- [ ] The archive view lists Archived Habits and opens their detail screen
-- [ ] Restoring returns the Habit to the main list with all its history
-- [ ] Permanent delete asks for confirmation and removes the Habit and its data
-- [ ] An Archived Habit's Streak is walked only up to its archive date
-- [ ] Core tests cover archive, restore, permanent delete and the archived Streak
+- [x] Archiving removes the Habit from the main list and records the archive date
+- [x] The archive view lists Archived Habits and opens their detail screen
+- [x] Restoring returns the Habit to the main list with all its history
+- [x] Permanent delete asks for confirmation and removes the Habit and its data
+- [x] An Archived Habit's Streak is walked only up to its archive date
+- [x] Core tests cover archive, restore, permanent delete and the archived Streak
 
 ---
 
@@ -220,14 +220,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 09, 11
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A Habit is eligible for a Period if its Start is on or before the end of that Period and it was not archived before the Period began
-- [ ] Archived Habits still count for Periods before they were archived, and not after
-- [ ] Permanently deleted Habits are excluded from every heat map
-- [ ] In the current Period, Break Habits that are on track count as Met
-- [ ] A Period with no eligible Habits is shown empty, not as 0%
-- [ ] Core tests cover eligibility, archiving and deleting, the current-Period Break rule and the empty cell
+- [x] A Habit is eligible for a Period if its Start is on or before the end of that Period and it was not archived before the Period began
+- [x] Archived Habits still count for Periods before they were archived, and not after
+- [x] Permanently deleted Habits are excluded from every heat map
+- [x] In the current Period, Break Habits that are on track count as Met
+- [x] A Period with no eligible Habits is shown empty, not as 0%
+- [x] Core tests cover eligibility, archiving and deleting, the current-Period Break rule and the empty cell
 
 ---
 
@@ -237,12 +237,12 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 05, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Entries can be added, rated, edited, reordered and deleted
-- [ ] Converting opens the Habit editor with the name and Direction filled in
-- [ ] The Scorecard entry remains after conversion
-- [ ] Core tests cover conversion for each rating
+- [x] Entries can be added, rated, edited, reordered and deleted
+- [x] Converting opens the Habit editor with the name and Direction filled in
+- [x] The Scorecard entry remains after conversion
+- [x] Core tests cover conversion for each rating
 
 ---
 
@@ -252,11 +252,11 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Settings shows the three accent colours, with Cobalt selected by default
-- [ ] Choosing a colour applies it across the app immediately and keeps it after a restart
-- [ ] The choice is recorded as a sync operation
+- [x] Settings shows the three accent colours, with Cobalt selected by default
+- [x] Choosing a colour applies it across the app immediately and keeps it after a restart
+- [x] The choice is recorded as a sync operation
 
 ---
 
@@ -266,14 +266,14 @@ This ticket sets up the solution structure from the spec:
 
 **Blocked by:** 04, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Check-ins merge by union of additions minus union of deletions, so a delete always wins
-- [ ] Goal/Limit versions merge by union
-- [ ] Habits, Groups, Scorecard entries and settings merge by last write wins on a per-entity timestamp, with deletes for permanent removal
-- [ ] Each device writes only its own operations and reads everyone else's
-- [ ] Running the same sync twice changes nothing
-- [ ] Sync-engine tests with two simulated devices cover: concurrent Check-in additions (both kept), a delete on one device winning over the other, last-write-wins Habit edits, union of Goal versions, and idempotent sync
+- [x] Check-ins merge by union of additions minus union of deletions, so a delete always wins
+- [x] Goal/Limit versions merge by union
+- [x] Habits, Groups, Scorecard entries and settings merge by last write wins on a per-entity timestamp, with deletes for permanent removal
+- [x] Each device writes only its own operations and reads everyone else's
+- [x] Running the same sync twice changes nothing
+- [x] Sync-engine tests with two simulated devices cover: concurrent Check-in additions (both kept), a delete on one device winning over the other, last-write-wins Habit edits, union of Goal versions, and idempotent sync
 
 ---
 

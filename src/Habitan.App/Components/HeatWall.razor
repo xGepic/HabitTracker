@@ -27,7 +27,7 @@
 }
 @if (!IsBreak)
 {
-    <div class="legend" style="--c:@Glaze">0%<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@Max</div>
+    <div class="legend" style="--c:@Glaze">0%<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@LegendEnd</div>
 }
 
 @code {
@@ -36,7 +36,7 @@
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
     [Parameter, EditorRequired] public string Glaze { get; set; } = "";
     [Parameter] public bool IsBreak { get; set; }
-    [Parameter] public string Max { get; set; } = "Goal";
+    [Parameter] public string LegendEnd { get; set; } = "Goal";
 
     // shortcut: shows a fixed recent window, so history older than it is not drawn; add paging if long histories need it.
     string Title => Period switch { Period.Day => "Last 26 weeks", Period.Week => "Last 52 weeks", _ => Today.Year.ToString() };

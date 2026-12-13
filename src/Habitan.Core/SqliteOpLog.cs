@@ -13,6 +13,35 @@ public sealed class SqliteOpLog : IOpLog
     {
         connectionString = new SqliteConnectionStringBuilder { DataSource = path }.ToString();
         Exec("CREATE TABLE IF NOT EXISTS ops (seq INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL)");
+        StoreMissingIds();
+    }
+
+    // Ops written before sync existed have no stored Id, so each load would give them a new one and every sync
+    // would re-send them as new. Store one Id per op, once.
+    void StoreMissingIds()
+    {
+        using var db = Open();
+        using var tx = db.BeginTransaction();
+        var missing = new List<(long Seq, string Json)>();
+        using (var cmd = db.CreateCommand())
+        {
+            cmd.CommandText = "SELECT seq, json FROM ops";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                using var doc = JsonDocument.Parse(r.GetString(1));
+                if (!doc.RootElement.TryGetProperty(nameof(Op.Id), out _)) missing.Add((r.GetInt64(0), r.GetString(1)));
+            }
+        }
+        foreach (var (seq, json) in missing)
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "UPDATE ops SET json = $json WHERE seq = $seq";
+            cmd.Parameters.AddWithValue("$json", JsonSerializer.Serialize(JsonSerializer.Deserialize(json, OpJson.Default.Op)!, OpJson.Default.Op));
+            cmd.Parameters.AddWithValue("$seq", seq);
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
     }
 
     public IEnumerable<Op> Load()

@@ -9,15 +9,15 @@
             @foreach (var a in archived)
             {
                 var h = a.Habit;
-                <div class="li" style="flex-wrap:wrap" @key="h.Id">
-                    <div class="tile" style="--c:@Ui.Glaze(h);--p:100%;width:40px;height:40px"><span class="glaze"></span></div>
-                    <button class="grow open" style="text-align:left" aria-expanded="@(open == h.Id)" @onclick="() => open = open == h.Id ? null : h.Id">
+                <div class="li wrap" @key="h.Id">
+                    <div class="tile small" style="--c:@Ui.Glaze(h);--p:100%"><span class="glaze"></span></div>
+                    <button class="grow open" aria-expanded="@(open == h.Id)" @onclick="() => open = open == h.Id ? null : h.Id">
                         <div class="t">@h.Name</div>
                         <div class="s">Archived @h.Archived!.Value.ToString("d MMMM", Ui.En)<br>@Ui.Adjective(h.Period) · @a.CheckIns Check-ins</div>
                     </button>
                     <button class="ghost" @onclick="() => Do(() => Tracker.Restore(h.Id))">Restore</button>
                     <button class="link danger" @onclick="() => confirm = h.Id">Delete</button>
-                    <div class="confirm @(confirm == h.Id ? "on" : "")" style="width:100%">
+                    <div class="confirm full @(confirm == h.Id ? "on" : "")">
                         <span>Delete @h.Name and all @a.CheckIns Check-ins everywhere? This can't be undone.</span>
                         <button class="ghost danger" @onclick="() => Do(() => Tracker.DeletePermanently(h.Id))">Delete permanently</button>
                         <button class="link" @onclick="() => confirm = null">Keep it</button>
@@ -25,9 +25,16 @@
                     @if (open == h.Id)
                     {
                         var streak = Tracker.Streak(h.Id);
-                        <div style="width:100%">
+                        <div class="full">
                             <p class="momentum"><b>@streak</b>@Ui.StreakUnit(h.Period, streak) in a row when archived</p>
                             <HeatWall Cells="Tracker.HeatMap(h.Id)" Period="h.Period" Today="Tracker.Today" Glaze="@Ui.Glaze(h)" IsBreak="h.Direction == Direction.Break" />
+                            @{ var last = Tracker.CheckIns(h.Id, h.Archived!.Value); }
+                            <h3>Check-ins in the @Ui.StreakUnit(h.Period, 1) it was archived</h3>
+                            @if (last.Count == 0) { <div class="s">None.</div> }
+                            @foreach (var c in last)
+                            {
+                                <div class="s">@c.Date.ToString("d MMM", Ui.En) · @Ui.Num(c.Amount) @h.Unit@(c.Note != null ? $" · {c.Note}" : "")</div>
+                            }
                         </div>
                     }
                 </div>
