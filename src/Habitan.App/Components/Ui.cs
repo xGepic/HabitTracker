@@ -114,6 +114,8 @@ public static class Ui
     /// <summary>The Moods from good to bad, as the Journal's day row shows them.</summary>
     public static readonly Mood[] Faces = [Mood.Great, Mood.Good, Mood.Okay, Mood.Bad, Mood.Awful];
 
+    public static string Face(Mood m) => m switch { Mood.Great => "😄", Mood.Good => "🙂", Mood.Okay => "😐", Mood.Bad => "🙁", _ => "😢" };
+
     /// <summary>A unit as shown: the app's own default units are translated, a unit the user typed is shown as typed.</summary>
     public static string Unit(string unit) => unit is "time" or "times" ? T(unit) : unit;
 

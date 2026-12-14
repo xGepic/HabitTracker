@@ -33,7 +33,7 @@
                 <div class="moods" role="group" aria-label="@T("Mood")">
                     @foreach (var m in Faces)
                     {
-                        <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(Tracker.Today, m)"><MoodFace M="m" /></button>
+                        <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(Tracker.Today, m)">@Face(m)</button>
                     }
                 </div>
             </div>

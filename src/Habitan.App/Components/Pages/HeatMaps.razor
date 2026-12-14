@@ -16,7 +16,7 @@
             </div>
             <div class="review">
                 <div><span class="rk">@T("Goals met")</span><b>@Pct(week.Rate)</b><span class="rs">@T("{0} of {1}", week.Met, week.Judged)<br>@Before(Pct(last.Rate))</span></div>
-                <div><span class="rk">@T("Mood")</span><b>@if (week.Mood is { } wm) { <MoodFace M="NearestMood(wm)" /> } @MoodNumber(week.Mood)</b><span class="rs">@Before(MoodNumber(last.Mood))</span></div>
+                <div><span class="rk">@T("Mood")</span><b>@if (week.Mood is { } wm) { @Face(NearestMood(wm)) } @MoodNumber(week.Mood)</b><span class="rs">@Before(MoodNumber(last.Mood))</span></div>
                 <div><span class="rk">@T("Strongest")</span><b>@(week.Best?.Habit.Name ?? T("none"))</b><span class="rs">@Score(week.Best)</span></div>
                 <div><span class="rk">@T("Needs attention")</span><b>@(week.Weakest?.Habit.Name ?? T("none"))</b><span class="rs">@(week.Weakest == null && week.Best != null ? (current ? T("Everything Met so far") : T("Everything Met")) : Score(week.Weakest))</span></div>
             </div>
@@ -51,7 +51,7 @@
             <div class="wkmood">
                 @foreach (var w in weekdays)
                 {
-                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@if (w.Average is { } a) { <MoodFace M="NearestMood(a)" /> }</b><span>@w.Average?.ToString("0.0", Ui.Culture)</span></div>
+                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@if (w.Average is { } a) { @Face(NearestMood(a)) }</b><span>@w.Average?.ToString("0.0", Ui.Culture)</span></div>
                 }
             </div>
         </div>
@@ -123,7 +123,7 @@
     /// <summary>Monday 25 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
     DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 25);
 
-    static string Avg(double average) => $"{MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
+    static string Avg(double average) => $"{Face(NearestMood(average))} {MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
 
     static (Period, string)[] Maps => [(Period.Day, T("Daily habits")), (Period.Week, T("Weekly habits")), (Period.Month, T("Monthly habits"))];
 

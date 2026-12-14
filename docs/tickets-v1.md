@@ -806,11 +806,12 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 # 47: Design polish (Hallmark audit) and German units
 
-**What to build:** The fixes from the Hallmark audit of 14 Dec 2026, without changing any layout: no middle-dot strings (line breaks and commas instead), labels in normal case instead of small tracked capitals, Mood faces drawn as icons instead of emoji, the glaze pour animated with `transform` instead of `height`, `overflow-x: clip`, long headings that wrap, hard-coded colours lifted into tokens, a pressed state on every button, a clearer disabled state, and icons hidden from screen readers where the button already has a label. Also: the app's default units ("time", "times") show in German ("Mal"), for existing Habits too, and new or drafted Habits start with "Mal".
+**What to build:** The fixes from the Hallmark audit of 14 Dec 2026, without changing any layout: no middle-dot strings (line breaks and commas instead), labels in normal case instead of small tracked capitals, the glaze pour animated with `transform` instead of `height`, `overflow-x: clip`, long headings that wrap, hard-coded colours lifted into tokens, a pressed state on every button, a clearer disabled state, and icons hidden from screen readers where the button already has a label. Also: the app's default units ("time", "times") show in German ("Mal"), for existing Habits too, and new or drafted Habits start with "Mal".
 
 **Source:** user request (Hallmark audit, then "do the polish and fix the German units too").
 
 **Status:** done
 
 - [x] Checked on Windows in dark mode: Today, the detail pane, Journal, Heat maps
+- [x] Mood faces stay emoji, by the user's choice (tried as icons, reverted)
 - [x] Off-scale spacing waived on the record in the stamp (the project's own rhythm)
