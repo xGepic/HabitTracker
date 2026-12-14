@@ -14,10 +14,10 @@
                 <div class="moods" role="group" aria-label="@T("Mood")">
                     @foreach (var m in Faces)
                     {
-                        <button type="button" class="face @(draft.Marked == m ? "on" : "")" aria-pressed="@(draft.Marked == m)" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => draft.Toggle(m)">@Face(m)</button>
+                        <button type="button" class="face @(draft.Marked == m ? "on" : "")" aria-pressed="@(draft.Marked == m)" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => draft.Toggle(m)"><MoodFace M="m" /></button>
                     }
                 </div>
-                <button class="ghost" type="submit"><svg class="i"><use href="#i-plus" /></svg>@(draft.SavesMoodOnly ? T("Save mood") : T("Save entry"))</button>
+                <button class="ghost" type="submit"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>@(draft.SavesMoodOnly ? T("Save mood") : T("Save entry"))</button>
             </div>
         </form>
         <aside class="list mood" aria-labelledby="mood-h">
@@ -33,14 +33,14 @@
                     var mood = Tracker.MoodOn(cell);
                     <button type="button" class="mday @(cell == Tracker.Today ? "today" : "") @(cell == draft.Day ? "sel" : "")" disabled="@(cell > Tracker.Today)"
                             aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => draft.Pick(cell)">
-                        @(mood is { } f ? Face(f) : cell.Day.ToString())
+                        @if (mood is { } f) { <MoodFace M="f" /> } else { @cell.Day }
                     </button>
                 }
             </div>
             <div class="mcount">
                 @foreach (var m in Faces)
                 {
-                    <span title="@MoodName(m)">@Face(m) <b>@Count(m)</b></span>
+                    <span title="@MoodName(m)"><MoodFace M="m" /> <b>@Count(m)</b></span>
                 }
             </div>
         </aside>
@@ -52,7 +52,7 @@
         </div>
         @foreach (var date in entries.GroupBy(e => e.Date))
         {
-            <h2 class="cap jdate">@DayTitle(date.Key)@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true">@Face(dm)</span><span class="sr">@MoodName(dm)</span></span> }</h2>
+            <h2 class="cap jdate">@DayTitle(date.Key)@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true"><MoodFace M="dm" /></span><span class="sr">@MoodName(dm)</span></span> }</h2>
             <div class="list">
                 @foreach (var e in date)
                 {

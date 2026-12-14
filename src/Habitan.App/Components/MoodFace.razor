@@ -1,0 +1,6 @@
+@* A Mood as a face from the icon sprite (index.html), never an emoji. Decorative: pair it with MoodName. *@
+<svg class="i moodface" aria-hidden="true"><use href="#i-mood-@(M.ToString().ToLowerInvariant())" /></svg>
+
+@code {
+    [Parameter, EditorRequired] public Mood M { get; set; }
+}

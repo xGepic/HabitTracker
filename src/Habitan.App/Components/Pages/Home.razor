@@ -10,12 +10,12 @@
         <div class="head">
             <div>
                 <h1 id="today-h">@Day.ToString("dddd", Ui.Culture)</h1>
-                <div class="sub">@Day.ToString(T("d MMMM"), Ui.Culture) · @T("{0} of {1} on track", rows.Count(r => r.OnTrack), rows.Count)</div>
+                <div class="sub">@Day.ToString(T("d MMMM"), Ui.Culture)<br>@T("{0} of {1} on track", rows.Count(r => r.OnTrack), rows.Count)</div>
             </div>
             <div class="btnrow">
-                <button class="iconbtn" aria-label="@T("Previous day")" @onclick="() => list.Step(-1)"><svg class="i"><use href="#i-chevron-left" /></svg></button>
-                <button class="iconbtn" aria-label="@T("Next day")" disabled="@(Day >= today)" @onclick="() => list.Step(1)"><svg class="i"><use href="#i-chevron-right" /></svg></button>
-                <button class="iconbtn acc" aria-label="@T("New habit")" @onclick="() => OpenEditor(null)"><svg class="i"><use href="#i-plus" /></svg></button>
+                <button class="iconbtn" aria-label="@T("Previous day")" @onclick="() => list.Step(-1)"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg></button>
+                <button class="iconbtn" aria-label="@T("Next day")" disabled="@(Day >= today)" @onclick="() => list.Step(1)"><svg class="i" aria-hidden="true"><use href="#i-chevron-right" /></svg></button>
+                <button class="iconbtn acc" aria-label="@T("New habit")" @onclick="() => OpenEditor(null)"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button>
             </div>
         </div>
         @if (Day < today)
@@ -79,15 +79,15 @@
     @if (mode == Side.Editor)
     {
         <form id="editor" class="@(form.Direction == Direction.Break ? "brk" : "")" @onsubmit="Save">
-            <button class="back" type="button" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Cancel")</button>
+            <button class="back" type="button" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Cancel")</button>
             <div class="dhead" style="margin-bottom:22px">
                 @if (form.Direction == Direction.Break)
                 {
-                    <span class="tile brk"><svg class="i"><use href="#i-@form.Icon" /></svg></span>
+                    <span class="tile brk"><svg class="i" aria-hidden="true"><use href="#i-@form.Icon" /></svg></span>
                 }
                 else
                 {
-                    <span class="tile full" style="--c:var(--g-@form.Glaze);--p:60%"><span class="glaze"></span><svg class="i"><use href="#i-@form.Icon" /></svg></span>
+                    <span class="tile full" style="--c:var(--g-@form.Glaze);--p:60%"><span class="glaze"></span><svg class="i" aria-hidden="true"><use href="#i-@form.Icon" /></svg></span>
                 }
                 <h2>@(editingId == null ? T("New habit") : T("Edit {0}", form.Name))</h2>
             </div>
@@ -137,7 +137,7 @@
                 <div class="swatches" role="radiogroup" aria-label="@T("Icon")" style="--c:var(--bisque-sunk)">
                     @foreach (var (id, label) in Ui.Icons)
                     {
-                        <label><input type="radio" name="icon" checked="@(form.Icon == id)" @onchange="() => form.Icon = id"><span class="iconbtn"><svg class="i"><use href="#i-@id" /></svg></span><span class="sr">@label</span></label>
+                        <label><input type="radio" name="icon" checked="@(form.Icon == id)" @onchange="() => form.Icon = id"><span class="iconbtn"><svg class="i" aria-hidden="true"><use href="#i-@id" /></svg></span><span class="sr">@label</span></label>
                     }
                 </div>
             </div>
@@ -163,7 +163,7 @@
     }
     else if (mode == Side.Groups)
     {
-        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Today")</button>
+        <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Today")</button>
         <h2>@T("Groups")</h2>
         <p class="sub" style="margin-bottom:18px">@T("Deleting a Group keeps its Habits; they become ungrouped.")</p>
         <div class="list" data-sort-list="groups">
@@ -186,7 +186,7 @@
         <form class="list" style="padding:12px 14px;display:flex;gap:10px;margin-top:12px" @onsubmit="AddGroup">
             <label class="sr" for="newgroup">@T("New group")</label>
             <input class="input" id="newgroup" @bind="newGroup" placeholder="@T("Add a group, e.g. Morning")">
-            <button class="iconbtn acc" aria-label="@T("Add group")" type="submit"><svg class="i"><use href="#i-plus" /></svg></button>
+            <button class="iconbtn acc" aria-label="@T("Add group")" type="submit"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button>
         </form>
         @if (error != null) { <p class="field err" role="alert">@error</p> }
     }
@@ -195,10 +195,10 @@
         var (stats, siblings) = (Tracker.Stats(d.Id), rows.Where(r => r.Habit.GroupId == d.Habit.GroupId).ToList());
         var index = siblings.FindIndex(r => r.Id == d.Id);
         var checkIns = Tracker.CheckIns(d.Id, Day);
-        <button class="back" @onclick="CloseSide"><svg class="i"><use href="#i-chevron-left" /></svg>@T("Today")</button>
+        <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Today")</button>
         <div class="dhead">
             <div class="@Ui.TileClass(d)" style="--c:@Ui.Glaze(d.Habit);--p:@Ui.Pct(d)"><TileInner H="d" Notches="false" /></div>
-            <div><h2>@d.Name</h2><div class="dmeta">@Ui.Name(d.Habit.Direction) · @Ui.Adjective(d.Habit.Period).ToLower(Ui.Culture) · @(d.IsBreak ? T("Limit") : T("Goal")) @Ui.Num(d.Amount) @d.Unit · @T("Step") @Ui.Num(d.Habit.Step) @d.Unit</div></div>
+            <div><h2>@d.Name</h2><div class="dmeta">@Ui.Name(d.Habit.Direction), @Ui.Adjective(d.Habit.Period).ToLower(Ui.Culture)<br>@(d.IsBreak ? T("Limit") : T("Goal")) @Ui.Num(d.Amount) @Ui.Unit(d.Unit), @T("Step") @Ui.Num(d.Habit.Step) @Ui.Unit(d.Unit)</div></div>
         </div>
         @if (d.Habit.Cue != null)
         {
@@ -208,8 +208,8 @@
         @* Ticket 42 *@
         <div class="review stats">
             <div><span class="rk">@T("Best streak")</span><b>@stats.BestStreak</b><span class="rs">@Ui.StreakUnit(d.Habit.Period, stats.BestStreak)</span></div>
-            <div><span class="rk">@T("All time")</span><b>@Ui.Num(stats.Total)</b><span class="rs">@d.Unit · @T("{0} Check-ins", stats.CheckIns)</span></div>
-            <div><span class="rk">@T("This month")</span><b>@Ui.Num(stats.ThisMonth)</b><span class="rs">@d.Unit · @T("last month {0}", Ui.Num(stats.LastMonth))</span></div>
+            <div><span class="rk">@T("All time")</span><b>@Ui.Num(stats.Total) @Ui.Unit(d.Unit)</b><span class="rs">@T("{0} Check-ins", stats.CheckIns)</span></div>
+            <div><span class="rk">@T("This month")</span><b>@Ui.Num(stats.ThisMonth) @Ui.Unit(d.Unit)</b><span class="rs">@T("last month {0}", Ui.Num(stats.LastMonth))</span></div>
         </div>
         <div class="section">
             <HeatWall Cells="Tracker.HeatMap(d.Id)" Period="d.Habit.Period" Today="today" Glaze="@Ui.Glaze(d.Habit)" IsBreak="d.IsBreak" />
@@ -221,8 +221,8 @@
                 {
                     <div class="li" @key="c.Id">
                         <span class="when">@(d.Habit.Period == Period.Day ? c.RecordedAt.ToString("HH:mm") : c.Date.ToString(T("ddd d"), Ui.Culture))</span>
-                        <div class="grow"><div class="t">@Ui.Num(c.Amount) @d.Unit</div>@if (c.Note != null) { <div class="s">@c.Note</div> }</div>
-                        <button class="iconbtn" aria-label="@T("Delete Check-in {0} {1} at {2}", Ui.Num(c.Amount), d.Unit, c.RecordedAt.ToString("HH:mm"))" @onclick="() => { Tracker.DeleteCheckIn(c.Id); Refresh(); }"><svg class="i"><use href="#i-x" /></svg></button>
+                        <div class="grow"><div class="t">@Ui.Num(c.Amount) @Ui.Unit(d.Unit)</div>@if (c.Note != null) { <div class="s">@c.Note</div> }</div>
+                        <button class="iconbtn" aria-label="@T("Delete Check-in {0} {1} at {2}", Ui.Num(c.Amount), Ui.Unit(d.Unit), c.RecordedAt.ToString("HH:mm"))" @onclick="() => { Tracker.DeleteCheckIn(c.Id); Refresh(); }"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button>
                     </div>
                 }
                 @if (checkIns.Count == 0)
@@ -239,7 +239,7 @@
                 {
                     <div class="li" @key="p.Id">
                         <div class="grow"><div class="t">@PauseRange(p)</div>@if (p.HabitId == null) { <div class="s">@T("All habits")</div> }</div>
-                        <button class="iconbtn" aria-label="@T("Remove the pause {0}", PauseRange(p))" @onclick="() => { Tracker.Unpause(p.Id); Refresh(); }"><svg class="i"><use href="#i-x" /></svg></button>
+                        <button class="iconbtn" aria-label="@T("Remove the pause {0}", PauseRange(p))" @onclick="() => { Tracker.Unpause(p.Id); Refresh(); }"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button>
                     </div>
                 }
                 <form class="li pauseform" @onsubmit="() => AddPause(d.Id, false)">
@@ -252,10 +252,10 @@
             @if (pauseError != null) { <p class="field err" role="alert">@pauseError</p> }
         </div>
         <div class="actions section">
-            <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i"><use href="#i-pencil" /></svg>@T("Edit")</button>
+            <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg>@T("Edit")</button>
             <button class="ghost" aria-label="@T("Move {0} up", d.Name)" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ @T("Move up")</button>
             <button class="ghost" aria-label="@T("Move {0} down", d.Name)" disabled="@(index == siblings.Count - 1)" @onclick="() => Move(d.Id, index + 1)">↓ @T("Move down")</button>
-            <button class="ghost" @onclick="() => Archive(d)"><svg class="i"><use href="#i-archive" /></svg>@T("Archive")</button>
+            <button class="ghost" @onclick="() => Archive(d)"><svg class="i" aria-hidden="true"><use href="#i-archive" /></svg>@T("Archive")</button>
         </div>
     }
 </aside>
@@ -266,11 +266,11 @@
     {
         <h2 id="sh-name">@s.Name</h2>
         <div class="sub">@Ui.Meta(s, today)</div>
-        <div class="amount"><label class="sr" for="sh-amt">@T("Amount")</label><input id="sh-amt" inputmode="decimal" @bind="sheetAmount" @ref="amountInput"><span>@s.Unit</span></div>
+        <div class="amount"><label class="sr" for="sh-amt">@T("Amount")</label><input id="sh-amt" inputmode="decimal" @bind="sheetAmount" @ref="amountInput"><span>@Ui.Unit(s.Unit)</span></div>
         <div class="quick">
             @foreach (var k in new[] { 1, 2, 4 })
             {
-                <button type="button" @onclick="() => sheetAmount = Ui.Num(k * s.Habit.Step)">@Ui.Num(k * s.Habit.Step) @s.Unit</button>
+                <button type="button" @onclick="() => sheetAmount = Ui.Num(k * s.Habit.Step)">@Ui.Num(k * s.Habit.Step) @Ui.Unit(s.Unit)</button>
             }
         </div>
         <label class="field"><span>@T("Note")</span><input class="input" @bind="sheetNote" placeholder="@T("Optional")"></label>
@@ -281,7 +281,7 @@
 
 <div class="toast @(toast != null ? "on" : "")" role="status">
     <span>@toast</span>
-    <button @onclick="UndoLast"><svg class="i" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button>
+    <button @onclick="UndoLast"><svg class="i" aria-hidden="true" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button>
 </div>
 
 @code {
@@ -350,9 +350,9 @@
 
     void Logged(HabitProgress h, decimal? amount)
     {
-        var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), h.Unit);
-        ShowToast(list.Milestone is { } m ? T("{0} {1} in a row · {2}", m, Ui.StreakUnit(h.Habit.Period, m), h.Name) // ticket 44
-            : h.IsBreak ? T("Logged {0} {1} · {2}", n, unit, h.Name) : T("Added {0} {1} · {2}", n, unit, h.Name));
+        var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), Ui.Unit(h.Unit));
+        ShowToast(list.Milestone is { } m ? T("{2}: {0} {1} in a row", m, Ui.StreakUnit(h.Habit.Period, m), h.Name) // ticket 44
+            : h.IsBreak ? T("{2}: logged {0} {1}", n, unit, h.Name) : T("{2}: added {0} {1}", n, unit, h.Name));
     }
 
     void UndoLast()
@@ -363,8 +363,8 @@
 
     string TapLabel(HabitProgress h) => h.IsCheckbox
         ? (h.State == PeriodState.Met ? T("{0}: mark not done. Hold to enter an amount", h.Name) : T("{0}: mark done. Hold to enter an amount", h.Name))
-        : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), h.Unit)
-        : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), h.Unit);
+        : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit))
+        : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit));
 
     // ---- toast ----
     string? toast;
@@ -442,7 +442,7 @@
         (editingId, error, mode, sideOpen) = (h?.Id, null, Side.Editor, true);
         form = h == null ? new HabitForm() : new HabitForm
         {
-            Name = h.Name, Direction = h.Habit.Direction, Period = h.Habit.Period, Amount = Ui.Num(h.Amount), Unit = h.Unit,
+            Name = h.Name, Direction = h.Habit.Direction, Period = h.Habit.Period, Amount = Ui.Num(h.Amount), Unit = Ui.Unit(h.Unit),
             Step = Ui.Num(h.Habit.Step), Cue = h.Habit.Cue, Icon = h.Habit.Icon, Style = h.Habit.Style,
             Glaze = h.IsBreak ? Glazes.Kiln[0] : h.Habit.Glaze, Group = h.Habit.GroupId?.ToString() ?? "",
         };
@@ -452,7 +452,7 @@
     void OpenDraft(NewHabit n)
     {
         OpenEditor(null);
-        (form.Name, form.Direction, form.Amount, form.Unit) = (n.Name, n.Direction, Ui.Num(n.Amount), n.Unit);
+        (form.Name, form.Direction, form.Amount, form.Unit) = (n.Name, n.Direction, Ui.Num(n.Amount), Ui.Unit(n.Unit));
     }
 
     void Archive(HabitProgress h)
@@ -460,7 +460,7 @@
         Tracker.Archive(h.Id);
         Refresh();
         CloseSide();
-        ShowToast(T("Archived {0} · history kept in Settings", h.Name));
+        ShowToast(T("Archived {0}. Its history is kept in Settings.", h.Name));
     }
 
     void OpenGroups() => (mode, sideOpen, error, confirmDelete) = (Side.Groups, true, null, null);
@@ -536,7 +536,7 @@
     }
 
     string PauseRange(Pause p) => p.From == p.To ? p.From.ToString(T("d MMM"), Ui.Culture)
-        : T("{0} – {1}", p.From.ToString(T("d MMM"), Ui.Culture), p.To.ToString(T("d MMM"), Ui.Culture));
+        : T("{0} to {1}", p.From.ToString(T("d MMM"), Ui.Culture), p.To.ToString(T("d MMM"), Ui.Culture));
 
     void Move(Guid id, int index)
     {
@@ -564,7 +564,7 @@
         public Direction Direction { get; set; }
         public Period Period { get; set; }
         public string Amount { get; set; } = "1";
-        public string Unit { get; set; } = "time";
+        public string Unit { get; set; } = Ui.Unit("time"); // German by default: a new Habit gets "Mal"
         public string Step { get; set; } = "1";
         public string? Cue { get; set; }
         public string Icon { get; set; } = "flame";

@@ -70,13 +70,13 @@ public static class Ui
         if (h.State == PeriodState.Paused) return T("Paused {0}", w);
         if (h.IsBreak)
         {
-            if (h.Amount == 0) return h.Progress == 0 ? T("None {0}", w) : T("{0} {1} · limit is none", Num(h.Progress), w);
+            if (h.Amount == 0) return h.Progress == 0 ? T("None {0}", w) : T("{0} {1}, limit is none", Num(h.Progress), w);
             return h.State == PeriodState.Unmet
-                ? T("{0} {1} · over the limit of {2}", Num(h.Progress), w, Num(h.Amount))
-                : T("{0} of at most {1} {2} · {3} more allowed", Num(h.Progress), Num(h.Amount), w, Num(h.Remaining));
+                ? T("{0} {1}, over the limit of {2}", Num(h.Progress), w, Num(h.Amount))
+                : T("{0} of at most {1} {2}, {3} more allowed", Num(h.Progress), Num(h.Amount), w, Num(h.Remaining));
         }
         if (h.IsCheckbox) return h.State == PeriodState.Met ? T("Done {0}", w) : T("Not yet {0}", w);
-        return T("{0} of {1} {2} {3}", Num(h.Progress), Num(h.Amount), h.Unit, w);
+        return T("{0} of {1} {2} {3}", Num(h.Progress), Num(h.Amount), Unit(h.Unit), w);
     }
 
     public static string Glaze(Habit h) => $"var(--g-{h.Glaze})";
@@ -114,7 +114,8 @@ public static class Ui
     /// <summary>The Moods from good to bad, as the Journal's day row shows them.</summary>
     public static readonly Mood[] Faces = [Mood.Great, Mood.Good, Mood.Okay, Mood.Bad, Mood.Awful];
 
-    public static string Face(Mood m) => m switch { Mood.Great => "😄", Mood.Good => "🙂", Mood.Okay => "😐", Mood.Bad => "🙁", _ => "😢" };
+    /// <summary>A unit as shown: the app's own default units are translated, a unit the user typed is shown as typed.</summary>
+    public static string Unit(string unit) => unit is "time" or "times" ? T(unit) : unit;
 
     public static string MoodName(Mood m) => m switch { Mood.Great => T("Great"), Mood.Good => T("Good"), Mood.Okay => T("Okay"), Mood.Bad => T("Bad"), _ => T("Awful") };
 

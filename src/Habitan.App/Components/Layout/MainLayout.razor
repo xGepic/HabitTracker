@@ -11,11 +11,11 @@
         <div class="brand">Habitan</div>
         @{ var todo = Tracker.StillToDo(); var noMood = Tracker.MoodOn(Tracker.Today) == null; var open = Tracker.OpenToday(); }
         <button class="bell" aria-expanded="@todoOpen" aria-label="@T("Still to do today: {0}", open)" @onclick="() => todoOpen = !todoOpen">
-            <svg class="i"><use href="#i-bell" /></svg>@if (open > 0) { <span class="badge" aria-hidden="true">@open</span> }
+            <svg class="i" aria-hidden="true"><use href="#i-bell" /></svg>@if (open > 0) { <span class="badge" aria-hidden="true">@open</span> }
         </button>
         @foreach (var (path, icon, label) in Tabs)
         {
-            <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i"><use href="#i-@icon" /></svg>@label</button>
+            <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@label</button>
         }
     </nav>
     @Body
@@ -33,7 +33,7 @@
                 <div class="moods" role="group" aria-label="@T("Mood")">
                     @foreach (var m in Faces)
                     {
-                        <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(Tracker.Today, m)">@Face(m)</button>
+                        <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(Tracker.Today, m)"><MoodFace M="m" /></button>
                     }
                 </div>
             </div>
@@ -55,7 +55,7 @@
                         @if (p.IsCheckbox)
                         {
                             @* Ticket 28: a checkbox Habit is logged right here; the panel stays open. *@
-                            <button class="iconbtn" aria-label="@T("Mark {0} done", p.Habit.Name)" @onclick="() => CheckOff(p)"><svg class="i"><use href="#i-check" /></svg></button>
+                            <button class="iconbtn" aria-label="@T("Mark {0} done", p.Habit.Name)" @onclick="() => CheckOff(p)"><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></button>
                         }
                     </div>
                 }
@@ -82,7 +82,7 @@
     async void CheckOff(HabitProgress p)
     {
         if (Milestones.Log(Tracker, p.Habit.Id) is not { } m) return;
-        toast = T("{0} {1} in a row · {2}", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name);
+        toast = T("{2}: {0} {1} in a row", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name);
         toastTimer?.Cancel();
         toastTimer = new CancellationTokenSource();
         try

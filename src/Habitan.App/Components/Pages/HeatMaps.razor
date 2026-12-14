@@ -10,15 +10,15 @@
             <div class="rhead">
                 <h2>@(current ? T("This week") : T("Week of {0}", week.Start.ToString(T("d MMM"), Ui.Culture)))</h2>
                 <div class="btnrow">
-                    <button class="iconbtn" aria-label="@T("Previous week")" disabled="@(reviewDay <= Tracker.Today.AddYears(-1))" @onclick="() => StepWeek(-7)"><svg class="i"><use href="#i-chevron-left" /></svg></button>
-                    <button class="iconbtn" aria-label="@T("Next week")" disabled="@current" @onclick="() => StepWeek(7)"><svg class="i"><use href="#i-chevron-right" /></svg></button>
+                    <button class="iconbtn" aria-label="@T("Previous week")" disabled="@(reviewDay <= Tracker.Today.AddYears(-1))" @onclick="() => StepWeek(-7)"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg></button>
+                    <button class="iconbtn" aria-label="@T("Next week")" disabled="@current" @onclick="() => StepWeek(7)"><svg class="i" aria-hidden="true"><use href="#i-chevron-right" /></svg></button>
                 </div>
             </div>
             <div class="review">
-                <div><span class="rk">@T("Goals met")</span><b>@Pct(week.Rate)</b><span class="rs">@T("{0} of {1}", week.Met, week.Judged) · @Before(Pct(last.Rate))</span></div>
-                <div><span class="rk">@T("Mood")</span><b>@MoodText(week.Mood)</b><span class="rs">@Before(MoodText(last.Mood))</span></div>
-                <div><span class="rk">@T("Strongest")</span><b>@(week.Best?.Habit.Name ?? "–")</b><span class="rs">@Score(week.Best)</span></div>
-                <div><span class="rk">@T("Needs attention")</span><b>@(week.Weakest?.Habit.Name ?? "–")</b><span class="rs">@(week.Weakest == null && week.Best != null ? (current ? T("Everything Met so far") : T("Everything Met")) : Score(week.Weakest))</span></div>
+                <div><span class="rk">@T("Goals met")</span><b>@Pct(week.Rate)</b><span class="rs">@T("{0} of {1}", week.Met, week.Judged)<br>@Before(Pct(last.Rate))</span></div>
+                <div><span class="rk">@T("Mood")</span><b>@if (week.Mood is { } wm) { <MoodFace M="NearestMood(wm)" /> } @MoodNumber(week.Mood)</b><span class="rs">@Before(MoodNumber(last.Mood))</span></div>
+                <div><span class="rk">@T("Strongest")</span><b>@(week.Best?.Habit.Name ?? T("none"))</b><span class="rs">@Score(week.Best)</span></div>
+                <div><span class="rk">@T("Needs attention")</span><b>@(week.Weakest?.Habit.Name ?? T("none"))</b><span class="rs">@(week.Weakest == null && week.Best != null ? (current ? T("Everything Met so far") : T("Everything Met")) : Score(week.Weakest))</span></div>
             </div>
         </div>
         @foreach (var (period, title) in Maps)
@@ -51,7 +51,7 @@
             <div class="wkmood">
                 @foreach (var w in weekdays)
                 {
-                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@(w.Average is { } a ? Face(NearestMood(a)) : "·")</b><span>@(w.Average?.ToString("0.0", Ui.Culture) ?? "–")</span></div>
+                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@if (w.Average is { } a) { <MoodFace M="NearestMood(a)" /> }</b><span>@w.Average?.ToString("0.0", Ui.Culture)</span></div>
                 }
             </div>
         </div>
@@ -74,7 +74,7 @@
                             <div class="li">
                                 <div class="grow">
                                     <div class="t">@r.Habit.Name</div>
-                                    <div class="s">@T("Logged: {0} over {1} days", Avg(r.With), r.DaysWith) · @T("Not logged: {0} over {1} days", Avg(r.Without), r.DaysWithout)</div>
+                                    <div class="s">@T("Logged: {0} over {1} days", Avg(r.With), r.DaysWith)<br>@T("Not logged: {0} over {1} days", Avg(r.Without), r.DaysWithout)</div>
                                 </div>
                                 <b class="lift">@r.Lift.ToString("+0.0;−0.0", Ui.Culture)</b>
                             </div>
@@ -114,16 +114,16 @@
 
     string Before(string figure) => current ? T("last week {0}", figure) : T("week before {0}", figure);
 
-    static string Pct(double? rate) => rate?.ToString("P0", Ui.Culture) ?? "–";
+    static string Pct(double? rate) => rate?.ToString("P0", Ui.Culture) ?? T("none");
 
-    static string MoodText(double? mood) => mood is { } m ? $"{Face(NearestMood(m))} {m.ToString("0.0", Ui.Culture)}" : "–";
+    static string MoodNumber(double? mood) => mood?.ToString("0.0", Ui.Culture) ?? T("none");
 
     static string Score(HabitScore? s) => s == null ? "" : T("{0} of {1}", s.Met, s.Judged);
 
     /// <summary>Monday 25 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
     DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 25);
 
-    static string Avg(double average) => $"{Face(NearestMood(average))} {MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
+    static string Avg(double average) => $"{MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
 
     static (Period, string)[] Maps => [(Period.Day, T("Daily habits")), (Period.Week, T("Weekly habits")), (Period.Month, T("Monthly habits"))];
 

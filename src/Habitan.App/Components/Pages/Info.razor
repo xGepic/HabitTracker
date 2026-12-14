@@ -8,7 +8,7 @@
         @foreach (var (icon, title, lines) in Sections)
         {
             <div class="map info">
-                <h2><svg class="i"><use href="#i-@icon" /></svg>@title</h2>
+                <h2><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@title</h2>
                 <ul>@foreach (var line in lines) { <li>@line</li> }</ul>
             </div>
         }

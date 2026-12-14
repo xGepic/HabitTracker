@@ -9,7 +9,7 @@
         <form class="list addform" @onsubmit="Add">
             <label class="sr" for="newentry">@T("New behaviour")</label>
             <input class="input" id="newentry" placeholder="@T("Add a behaviour, e.g. check phone on waking")" @bind="newText">
-            <button class="iconbtn acc" aria-label="@T("Add behaviour")"><svg class="i"><use href="#i-plus" /></svg></button>
+            <button class="iconbtn acc" aria-label="@T("Add behaviour")"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button>
         </form>
         @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
         <div class="list">
@@ -41,7 +41,7 @@
                     </div>
                     <button class="ghost" aria-label="@T("Move {0} up", e.Text)" disabled="@(i == 0)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i - 1))">↑</button>
                     <button class="ghost" aria-label="@T("Move {0} down", e.Text)" disabled="@(i == entries.Count - 1)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i + 1))">↓</button>
-                    <button class="iconbtn" aria-label="@T("Delete {0}", e.Text)" @onclick="() => Do(() => Tracker.DeleteEntry(e.Id))"><svg class="i"><use href="#i-x" /></svg></button>
+                    <button class="iconbtn" aria-label="@T("Delete {0}", e.Text)" @onclick="() => Do(() => Tracker.DeleteEntry(e.Id))"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button>
                 </div>
             }
             @if (entries.Count == 0)

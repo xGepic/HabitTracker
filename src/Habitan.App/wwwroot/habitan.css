@@ -1,3 +1,8 @@
+/* Hallmark · checked: 2026-12-14 · genre: app (inferred) · shape: app screen
+ * floor: 0 open after polish · fixed: 7a, 10a, 19, 30a, 33, 34, 39a, 48, 50, 63, 67 · reflex: 26b fixed
+ * waive 24b: the Glaze & Grout system predates a 4px scale; its 10/14/18px steps are the project's own rhythm
+ * built: the project · redesign: polish */
+
 /* Habitan: Glaze & Grout. One theme; accent switches via [data-accent] on <html>. */
 
 @font-face {
@@ -55,7 +60,7 @@
   --ink-3: #5F6D72;
   /* accent glaze (default Cobalt) */
   --acc: #2747A8;
-  --acc-ink: #FFFFFF;
+  --acc-ink: #FBFCFC;
   --acc-soft: #DCE3F4;
   /* kiln set: per-Habit glazes */
   --g-slate: #3D6E9E;
@@ -67,6 +72,12 @@
   --g-oxblood: #8E2B2B;
   --g-graphite: #4A5559;
   --brk: #8E2B2B;
+  /* surfaces and inks that used to be literals */
+  --paper: #FBFCFC;
+  --on-glaze: #FBFCFC;
+  --shade: #1E2A2F;
+  --shine: #FFFFFF;
+  --toast-bg: var(--ink);
   --r-tile: 8px;
   --r-panel: 12px;
   --ease-pour: cubic-bezier(.16, 1, .3, 1);
@@ -92,7 +103,8 @@
 
 html,
 body {
-  height: 100%
+  height: 100%;
+  overflow-x: clip
 }
 
 body {
@@ -329,10 +341,8 @@ h2 {
 
 h3,
 .cap {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--ink-2)
 }
 
@@ -354,14 +364,14 @@ h3,
   height: 44px;
   border-radius: 12px;
   background: var(--bisque);
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .12);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent);
   display: grid;
   place-items: center;
   color: var(--ink)
 }
 
 .iconbtn:hover {
-  background: #fff
+  background: var(--paper)
 }
 
 .iconbtn.acc {
@@ -371,7 +381,9 @@ h3,
 
 .iconbtn[disabled] {
   opacity: .4;
-  cursor: default
+  background: transparent;
+  box-shadow: none;
+  cursor: not-allowed
 }
 
 .btnrow {
@@ -431,7 +443,7 @@ h3,
   position: relative;
   overflow: hidden;
   background: var(--bisque);
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .12);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -449,16 +461,17 @@ h3,
   top: 5px;
   height: 4px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, .45)
+  background: color-mix(in srgb, var(--shine) 45%, transparent)
 }
 
 .day::before {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: var(--p);
+  height: 100%;
+  transform: translateY(calc(100% - var(--p)));
   background: var(--acc);
-  transition: height .5s var(--ease-pour)
+  transition: transform .5s var(--ease-pour)
 }
 
 .day .lbl {
@@ -520,7 +533,7 @@ h3,
   border-radius: var(--r-panel);
   padding: 10px 14px 10px 10px;
   margin-bottom: 8px;
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .12)
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent)
 }
 
 .row.sel {
@@ -582,7 +595,7 @@ h3,
   overflow: hidden;
   flex: none;
   background: var(--bisque-sunk);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(30, 42, 47, .08);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 60%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--shade) 8%, transparent);
   transition: box-shadow .35s var(--ease-pour), transform .12s
 }
 
@@ -593,9 +606,10 @@ h3,
 .tile .glaze {
   position: absolute;
   inset: auto 0 0 0;
-  height: var(--p);
+  height: 100%;
+  transform: translateY(calc(100% - var(--p)));
   background: var(--c);
-  transition: height .55s var(--ease-pour)
+  transition: transform .55s var(--ease-pour)
 }
 
 .tile .glaze::before {
@@ -617,7 +631,7 @@ h3,
   width: 20px;
   height: 6px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, .5);
+  background: color-mix(in srgb, var(--shine) 50%, transparent);
   pointer-events: none
 }
 
@@ -631,11 +645,11 @@ h3,
 }
 
 .tile.full svg.i {
-  color: #fff
+  color: var(--on-glaze)
 }
 
 .tile.met {
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 0 0 2px var(--bisque), 0 0 0 4px var(--acc)
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 70%, transparent), 0 0 0 2px var(--bisque), 0 0 0 4px var(--acc)
 }
 
 /* break tiles: outlined, one notch per occurrence */
@@ -704,7 +718,7 @@ h3,
 
 /* plain pour button for dot and mini-heat-map styles */
 .tile svg.i.on {
-  color: #fff;
+  color: var(--on-glaze);
   clip-path: inset(calc(100% - var(--p)) 0 0 0);
   transition: clip-path .55s var(--ease-pour)
 }
@@ -782,7 +796,7 @@ h3,
 
 .chips i.on {
   background: var(--c);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35)
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 35%, transparent)
 }
 
 .chips.mini i {
@@ -798,7 +812,7 @@ h3,
 
 .chips.brk i.on {
   background: var(--brk);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3)
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 30%, transparent)
 }
 
 /* pour moment: a quick gloss sweep when a Period becomes Met */
@@ -819,7 +833,7 @@ h3,
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--shine) 75%, transparent), transparent);
   animation: fire .6s var(--ease-pour) forwards
 }
 
@@ -827,7 +841,7 @@ h3,
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgba(30, 42, 47, .32);
+  background: color-mix(in srgb, var(--shade) 32%, transparent);
   z-index: 40;
   opacity: 0;
   pointer-events: none;
@@ -850,7 +864,7 @@ h3,
   padding: 20px 20px 28px;
   transform: translateY(105%);
   transition: transform .32s var(--ease-pour), visibility 0s linear .32s;
-  box-shadow: 0 -8px 30px rgba(30, 42, 47, .18);
+  box-shadow: 0 -8px 30px color-mix(in srgb, var(--shade) 18%, transparent);
   max-width: 520px;
   margin: 0 auto
 }
@@ -907,7 +921,7 @@ h3,
   padding: 10px 14px;
   border-radius: 10px;
   border: 1.5px solid var(--edge);
-  background: #fff
+  background: var(--paper)
 }
 
 .amount span {
@@ -962,7 +976,7 @@ textarea.input {
   padding: 11px 13px;
   border-radius: 10px;
   border: 1.5px solid var(--edge);
-  background: #fff;
+  background: var(--paper);
   font-size: 16px
 }
 
@@ -1012,7 +1026,7 @@ textarea.input {
 .seg input:checked+span {
   background: var(--bisque);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .15)
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 15%, transparent)
 }
 
 .seg input:focus-visible+span {
@@ -1040,7 +1054,7 @@ textarea.input {
   height: 36px;
   border-radius: 8px;
   background: var(--c);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35)
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 35%, transparent)
 }
 
 .swatches input:checked+span {
@@ -1077,7 +1091,7 @@ textarea.input {
   border: 1.5px solid var(--edge);
   font-size: 13px;
   font-weight: 600;
-  background: #fff
+  background: var(--paper)
 }
 
 .styles input:checked+span {
@@ -1126,7 +1140,7 @@ textarea.input {
 }
 
 .ghost:hover {
-  background: #fff
+  background: var(--paper)
 }
 
 .danger {
@@ -1214,7 +1228,7 @@ textarea.input {
 }
 
 .cell[data-l] {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35)
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--shine) 35%, transparent)
 }
 
 .cell[data-l="1"] {
@@ -1277,7 +1291,7 @@ textarea.input {
   border-radius: var(--r-panel);
   padding: 16px 18px 14px;
   margin: 0 20px 14px;
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .12)
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent)
 }
 
 .map h2 {
@@ -1294,7 +1308,7 @@ textarea.input {
 .list {
   background: var(--bisque);
   border-radius: var(--r-panel);
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .12);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent);
   margin: 0 20px 16px;
   overflow: hidden
 }
@@ -1367,7 +1381,7 @@ textarea.input {
 .rate input:checked+span {
   background: var(--bisque);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(30, 42, 47, .15)
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 15%, transparent)
 }
 
 .rate input[value="pos"]:checked+span {
@@ -1425,8 +1439,8 @@ textarea.input {
   transform: translate(-50%, 20px);
   opacity: 0;
   z-index: 50;
-  background: var(--ink);
-  color: #fff;
+  background: var(--toast-bg);
+  color: var(--on-glaze);
   border-radius: 12px;
   padding: 12px 16px;
   display: flex;
@@ -1444,7 +1458,7 @@ textarea.input {
 }
 
 .toast button {
-  color: color-mix(in srgb, var(--acc) 35%, #fff);
+  color: color-mix(in srgb, var(--acc) 35%, var(--on-glaze));
   font-weight: 700
 }
 

@@ -5,7 +5,7 @@
 
 <main class="main">
     <section class="screen on" aria-labelledby="arc-h">
-        <div class="head"><div><button class="back" @onclick='() => Nav.NavigateTo("settings")'><svg class="i"><use href="#i-chevron-left" /></svg>@T("Settings")</button><h1 id="arc-h">@T("Archived habits")</h1><div class="sub">@T("Hidden from Today. Their history stays in every heat map.")</div></div></div>
+        <div class="head"><div><button class="back" @onclick='() => Nav.NavigateTo("settings")'><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Settings")</button><h1 id="arc-h">@T("Archived habits")</h1><div class="sub">@T("Hidden from Today. Their history stays in every heat map.")</div></div></div>
         <div class="list">
             @foreach (var a in archived)
             {
@@ -14,7 +14,7 @@
                     <div class="tile small" style="--c:@Ui.Glaze(h);--p:100%"><span class="glaze"></span></div>
                     <button class="grow open" aria-expanded="@(open == h.Id)" @onclick="() => open = open == h.Id ? null : h.Id">
                         <div class="t">@h.Name</div>
-                        <div class="s">@T("Archived {0}", h.Archived!.Value.ToString(T("d MMMM"), Ui.Culture))<br>@Ui.Adjective(h.Period) · @T("{0} Check-ins", a.CheckIns)</div>
+                        <div class="s">@T("Archived {0}", h.Archived!.Value.ToString(T("d MMMM"), Ui.Culture))<br>@Ui.Adjective(h.Period), @T("{0} Check-ins", a.CheckIns)</div>
                     </button>
                     <button class="ghost" @onclick="() => Do(() => Tracker.Restore(h.Id))">@T("Restore")</button>
                     <button class="link danger" @onclick="() => confirm = h.Id">@T("Delete")</button>
@@ -34,7 +34,7 @@
                             @if (last.Count == 0) { <div class="s">@T("None.")</div> }
                             @foreach (var c in last)
                             {
-                                <div class="s">@c.Date.ToString(T("d MMM"), Ui.Culture) · @Ui.Num(c.Amount) @h.Unit@(c.Note != null ? $" · {c.Note}" : "")</div>
+                                <div class="s">@c.Date.ToString(T("d MMM"), Ui.Culture): @Ui.Num(c.Amount) @Ui.Unit(h.Unit)@if (c.Note != null) { <br>@c.Note }</div>
                             }
                         </div>
                     }
