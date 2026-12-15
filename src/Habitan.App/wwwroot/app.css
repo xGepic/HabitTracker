@@ -637,6 +637,20 @@ h2 {
   background-color: var(--c, var(--acc))
 }
 
+/* The ring has no .glaze: it is the tile's own conic background, under the plain middle disc (::before).
+   So the Bad-day pale glaze and the seam go into that background; the seam shows where it crosses the band. */
+.tile.dish.eased {
+  --ring: color-mix(in srgb, var(--c) 55%, var(--bisque-sunk))
+}
+
+.tile.dish.mended {
+  background: var(--seam) center / 100% 100% no-repeat, conic-gradient(var(--ring, var(--c)) var(--p), var(--bisque-sunk) 0)
+}
+
+.tile.dish.eased:not(.mended) {
+  background: conic-gradient(var(--ring) var(--p), var(--bisque-sunk) 0)
+}
+
 /* Stretch (53): gold glaze and a gold rim */
 .tile.gold,
 .cell.gold {
