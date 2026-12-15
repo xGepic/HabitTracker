@@ -64,6 +64,9 @@ public sealed class TodayList
         return true;
     }
 
+    /// <summary>What a stopped timer logs (ticket 54): whole minutes, rounded, and at least one.</summary>
+    public static int TimerMinutes(TimeSpan elapsed) => Math.Max(1, (int)Math.Round(elapsed.TotalMinutes, MidpointRounding.AwayFromZero));
+
     /// <summary>The Streak the last log just reached, if it is a milestone; otherwise null (ticket 44).</summary>
     public int? Milestone { get; private set; }
 

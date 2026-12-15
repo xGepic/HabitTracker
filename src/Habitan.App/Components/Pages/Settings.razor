@@ -34,6 +34,14 @@
             </div>
         </div>
         <div class="map">
+            <h2>@T("Sound")</h2>
+            <p>@T("A soft clink when you log, a brighter one when a goal is reached. Only on this device.")</p>
+            <div class="seg" role="radiogroup" aria-label="@T("Sound")">
+                <label><input type="radio" name="sound" checked="@Ui.SoundOn" @onchange="() => Ui.SoundOn = true"><span>@T("On")</span></label>
+                <label><input type="radio" name="sound" checked="@(!Ui.SoundOn)" @onchange="() => Ui.SoundOn = false"><span>@T("Off")</span></label>
+            </div>
+        </div>
+        <div class="map">
             <h2>@T("OneDrive sync")</h2>
             <p>@T("Keeps your phone and PC in step through your own OneDrive. Works offline; changes are sent when you're back online.")</p>
             @if (!OneDriveAccount.Configured)

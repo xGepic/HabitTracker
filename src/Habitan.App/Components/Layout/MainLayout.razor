@@ -81,7 +81,9 @@
 
     async void CheckOff(HabitProgress p)
     {
-        if (Milestones.Log(Tracker, p.Habit.Id) is not { } m) return;
+        var milestone = Milestones.Log(Tracker, p.Habit.Id);
+        _ = Ui.Feedback(JS, true); // a checkbox Habit: this check-off meets it (ticket 52)
+        if (milestone is not { } m) return;
         toast = T("{2}: {0} {1} in a row", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name);
         toastTimer?.Cancel();
         toastTimer = new CancellationTokenSource();

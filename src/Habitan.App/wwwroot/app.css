@@ -592,3 +592,166 @@ h2 {
   min-width: 0
 }
 
+
+/* ---------- tickets 48-56 ---------- */
+:root {
+  --gold: #B8902A;
+  /* kintsugi seam: a jagged gold crack across a tile or cell */
+  --seam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath d='M-2 20 L12 24 L19 17 L30 29 L38 25 L45 36 L58 33' fill='none' stroke='%23D9B145' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  --kiln-glow: #E8893A;
+}
+
+:root[data-theme="dark"] {
+  --gold: #D9B145
+}
+
+/* Bad day (48): the banner reuses the past-day strip; the offer is a quiet link under the date */
+.badday-off {
+  margin: -6px 20px 12px;
+  font-size: 13px
+}
+
+.tile.eased .glaze {
+  opacity: .55
+}
+
+.cell.eased {
+  opacity: .6
+}
+
+/* Kintsugi (50): the gold seam sits over the glaze, under the icon */
+.tile.mended .glaze::after,
+.cell.mended {
+  background-image: var(--seam);
+  background-size: 100% 100%
+}
+
+.tile.mended .glaze::after {
+  content: "";
+  position: absolute;
+  inset: 0
+}
+
+.cell.mended {
+  background-color: var(--c, var(--acc))
+}
+
+/* Stretch (53): gold glaze and a gold rim */
+.tile.gold,
+.cell.gold {
+  --c: var(--gold)
+}
+
+.cell.gold {
+  background: var(--gold)
+}
+
+.tile.gold.met {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 70%, transparent), 0 0 0 2px var(--bisque), 0 0 0 4px var(--gold)
+}
+
+/* Timer (54): a running tile breathes */
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 2px var(--bisque), 0 0 0 5px color-mix(in srgb, var(--c) 55%, transparent)
+  }
+}
+
+.tile.running {
+  animation: breathe 1.6s ease-in-out infinite
+}
+
+/* Challenge result (55) and graduation offer (56) */
+.challenge {
+  margin: 0 20px 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-panel);
+  background: var(--bisque);
+  box-shadow: inset 3px 0 0 var(--c, var(--gold))
+}
+
+.challenge .t {
+  font-weight: 700
+}
+
+.challenge .s {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 2px 0 8px
+}
+
+.side .challenge {
+  margin: 0 0 18px
+}
+
+.arc-cap {
+  margin: 18px 20px 8px
+}
+
+/* Kiln firing (51): last week's mosaic goes in matte and comes out glazed, cell by cell */
+.kiln {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 460px);
+  max-height: 86vh;
+  overflow: auto;
+  background: var(--bisque);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--shade) 24%, transparent)
+}
+
+.kiln .sub {
+  margin: 4px 0 16px
+}
+
+.mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) 1fr;
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 18px
+}
+
+.mname {
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mrow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px
+}
+
+.mrow.wk .cell {
+  grid-column: span 7;
+  aspect-ratio: auto;
+  height: 100%
+}
+
+@keyframes kiln {
+  0% {
+    filter: saturate(.15) brightness(1.3)
+  }
+
+  45% {
+    filter: saturate(1.3) brightness(1.15);
+    box-shadow: 0 0 10px 2px var(--kiln-glow)
+  }
+
+  100% {
+    filter: none
+  }
+}
+
+.kiln .cell {
+  animation: kiln 1.2s var(--ease-pour) both;
+  animation-delay: calc(var(--i) * 45ms + .3s)
+}

@@ -6,15 +6,18 @@
 <main class="main">
     <section class="screen on" aria-labelledby="arc-h">
         <div class="head"><div><button class="back" @onclick='() => Nav.NavigateTo("settings")'><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Settings")</button><h1 id="arc-h">@T("Archived habits")</h1><div class="sub">@T("Hidden from Today. Their history stays in every heat map.")</div></div></div>
+        @foreach (var (title, items) in Sections())
+        {
+        @if (title != null) { <h2 class="cap arc-cap">@title</h2> }
         <div class="list">
-            @foreach (var a in archived)
+            @foreach (var a in items)
             {
                 var h = a.Habit;
                 <div class="li wrap" @key="h.Id">
-                    <div class="tile small" style="--c:@Ui.Glaze(h);--p:100%"><span class="glaze"></span></div>
+                    <div class="tile small @(h.Graduated ? "gold" : "")" style="--c:@Ui.Glaze(h);--p:100%"><span class="glaze"></span></div>
                     <button class="grow open" aria-expanded="@(open == h.Id)" @onclick="() => open = open == h.Id ? null : h.Id">
                         <div class="t">@h.Name</div>
-                        <div class="s">@T("Archived {0}", h.Archived!.Value.ToString(T("d MMMM"), Ui.Culture))<br>@Ui.Adjective(h.Period), @T("{0} Check-ins", a.CheckIns)</div>
+                        <div class="s">@(h.Graduated ? T("Graduated {0}", h.Archived!.Value.ToString(T("d MMMM"), Ui.Culture)) : T("Archived {0}", h.Archived!.Value.ToString(T("d MMMM"), Ui.Culture)))<br>@Ui.Adjective(h.Period), @T("{0} Check-ins", a.CheckIns)</div>
                     </button>
                     <button class="ghost" @onclick="() => Do(() => Tracker.Restore(h.Id))">@T("Restore")</button>
                     <button class="link danger" @onclick="() => confirm = h.Id">@T("Delete")</button>
@@ -40,11 +43,12 @@
                     }
                 </div>
             }
-            @if (archived.Count == 0)
-            {
-                <div class="empty">@T("No archived habits. Archive one from its detail screen when you stop it.")</div>
-            }
         </div>
+        }
+        @if (archived.Count == 0)
+        {
+            <div class="list"><div class="empty">@T("No archived habits. Archive one from its detail screen when you stop it.")</div></div>
+        }
     </section>
 </main>
 
@@ -53,6 +57,15 @@
     Guid? open, confirm;
 
     protected override void Reload() => archived = Tracker.ArchivedHabits();
+
+    /// <summary>Ticket 56: graduated Habits get their own Hall of Fame above the rest; without any, one untitled list as before.</summary>
+    IEnumerable<(string? Title, List<ArchivedHabit> Items)> Sections()
+    {
+        var fame = archived.Where(a => a.Habit.Graduated).ToList();
+        var rest = archived.Where(a => !a.Habit.Graduated).ToList();
+        if (fame.Count > 0) yield return (T("Hall of Fame"), fame);
+        if (rest.Count > 0) yield return (fame.Count > 0 ? T("Archived") : null, rest);
+    }
 
     void Do(Action change)
     {

@@ -1,0 +1,60 @@
+@* Ticket 51: the first time Today opens in a new week, last week's tiles are fired into a mosaic, once per device. *@
+@inject Tracker Tracker
+
+@if (week is { } w)
+{
+    <div class="scrim on" @onclick="Done"></div>
+    <div class="kiln" role="dialog" aria-modal="true" aria-labelledby="kiln-h">
+        <h2 id="kiln-h">@T("Fired: the week of {0}", w.ToString(T("d MMMM"), Ui.Culture))</h2>
+        <p class="sub">@T("{0} of {1} Met. The week is set in glaze.", review.Met, review.Judged)</p>
+        <div class="mosaic" aria-hidden="true">
+            @foreach (var (h, cells, n) in rows)
+            {
+                <span class="mname">@h.Name</span>
+                <div class="mrow @(h.Period == Period.Week ? "wk" : "")" style="--c:@Ui.Glaze(h)">
+                    @foreach (var (c, i) in cells.Select((c, i) => (c, i)))
+                    {
+                        <span class="cell @Class(c)" data-l="@Level(c)" style="--i:@(n + i)"></span>
+                    }
+                </div>
+            }
+        </div>
+        <button class="primary" @onclick="Done" autofocus>@T("Lovely")</button>
+    </div>
+}
+
+@code {
+    const string Key = "kilnWeek";
+    DateOnly? week;
+    WeekReview review = null!;
+    List<(Habit Habit, HeatCell?[] Cells, int Index)> rows = [];
+
+    protected override void OnInitialized()
+    {
+        var last = Periods.WeeksBack(Tracker.Today, 1);
+        if (Preferences.Default.Get(Key, "") == last.ToString("O")) return;
+        review = Tracker.Review(last);
+        if (review.Judged == 0) { Preferences.Default.Set(Key, last.ToString("O")); return; } // nothing to fire
+        var n = 0;
+        foreach (var h in Tracker.MainList().Select(p => p.Habit).Where(h => h.Period != Period.Month))
+        {
+            var byStart = Tracker.HeatMap(h.Id).ToDictionary(c => c.PeriodStart);
+            IEnumerable<DateOnly> starts = h.Period == Period.Week ? [last] : Enumerable.Range(0, 7).Select(last.AddDays);
+            var cells = starts.Select(d => byStart.GetValueOrDefault(d)).ToArray();
+            if (cells.All(c => c == null)) continue; // began after that week
+            rows.Add((h, cells, n));
+            n += cells.Length;
+        }
+        week = last;
+    }
+
+    static string Class(HeatCell? c) => c == null ? "none" : c.Over ? "brk-over" : c.State == PeriodState.Paused ? "paused" : Ui.CellExtras(c);
+
+    static int? Level(HeatCell? c) => c == null || c.Over || c.State == PeriodState.Paused || Ui.Level(c.Intensity) == 0 ? null : Ui.Level(c.Intensity);
+
+    void Done()
+    {
+        Preferences.Default.Set(Key, week?.ToString("O") ?? "");
+        week = null;
+    }
+}

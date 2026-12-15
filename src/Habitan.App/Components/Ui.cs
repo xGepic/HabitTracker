@@ -75,8 +75,11 @@ public static class Ui
                 ? T("{0} {1}, over the limit of {2}", Num(h.Progress), w, Num(h.Amount))
                 : T("{0} of at most {1} {2}, {3} more allowed", Num(h.Progress), Num(h.Amount), w, Num(h.Remaining));
         }
+        if (h.Habit.Timer && TimerStart(h.Id) is { } started) return T("Timer running: {0}. Tap to stop", Elapsed(started));
         if (h.IsCheckbox) return h.State == PeriodState.Met ? T("Done {0}", w) : T("Not yet {0}", w);
-        return T("{0} of {1} {2} {3}", Num(h.Progress), Num(h.Amount), Unit(h.Unit), w);
+        var meta = T("{0} of {1} {2} {3}", Num(h.Progress), Num(h.Amount), Unit(h.Unit), w);
+        if (h.Eased) return T("{0}, two-minute version", meta);
+        return h.State == PeriodState.Met && h.Stretch is { } s && !h.Stretched ? T("{0}, stretch {1}", meta, Num(s)) : meta;
     }
 
     public static string Glaze(Habit h) => $"var(--g-{h.Glaze})";
@@ -94,7 +97,59 @@ public static class Ui
             : h.State == PeriodState.Met ? (h.Habit.Style == DisplayStyle.Ring ? "met" : "met full") : null,
         !h.IsBreak && h.Progress == 0 ? "empty" : null,
         firing ? "firing" : null,
+        h.Eased ? "eased" : null,                       // ticket 48: a Bad day's thinner glaze
+        h.Mended && h.State == PeriodState.Met ? "mended" : null, // ticket 50: the kintsugi seam
+        h.Stretched ? "gold" : null,                    // ticket 53
+        h.Habit.Timer && TimerStart(h.Id) != null ? "running" : null, // ticket 54
     }.Where(c => c != null));
+
+    /// <summary>A heat-map cell's extra classes: kintsugi seam, gold Stretch, thinner Bad-day glaze.</summary>
+    public static string CellExtras(HeatCell c) =>
+        $"{(c.Mended ? "mended" : "")} {(c.Stretched ? "gold" : "")} {(c.Eased ? "eased" : "")}".Trim();
+
+    /// <summary>
+    /// The Implementation intention's when and where (ticket 49), as typed: "at 7:00 in the kitchen". Null when neither is set.
+    /// </summary>
+    public static string? Plan(Habit h) => string.Join(' ', new[] { h.Cue, h.Place }.Where(x => x != null)) is { Length: > 0 } s ? s : null;
+
+    // ---- haptics and sound (ticket 52) ----
+
+    /// <summary>Sound is a choice per device (a phone in a meeting, a quiet PC), so it lives in Preferences, not the synced log.</summary>
+    public static bool SoundOn
+    {
+        get => Preferences.Default.Get("sound", true);
+        set => Preferences.Default.Set("sound", value);
+    }
+
+    /// <summary>A tap on a tile: a click and a soft clink; <paramref name="bright"/> (a Goal or milestone reached) a stronger buzz and a brighter chime.</summary>
+    public static async Task Feedback(IJSRuntime js, bool bright)
+    {
+        try { if (HapticFeedback.Default.IsSupported) HapticFeedback.Default.Perform(bright ? HapticFeedbackType.LongPress : HapticFeedbackType.Click); }
+        catch (Exception e) when (e is FeatureNotSupportedException or PermissionException) { } // no vibrator: the sound still plays
+        if (!SoundOn) return;
+        try { await js.InvokeVoidAsync("habitanClink", bright); } catch (JSException) { }
+    }
+
+    // ---- timers (ticket 54) ----
+
+    // shortcut: a running timer lives on this device only; a timer started on the phone isn't seen on the PC. Sync it if that's wanted.
+    static string TimerKey(Guid id) => $"timer:{id}";
+
+    /// <summary>When the Habit's timer was started on this device, or null if it isn't running. Survives closing the app.</summary>
+    public static DateTime? TimerStart(Guid id) =>
+        Preferences.Default.ContainsKey(TimerKey(id)) ? new DateTime(Preferences.Default.Get(TimerKey(id), 0L)) : null;
+
+    public static void StartTimer(Guid id) => Preferences.Default.Set(TimerKey(id), DateTime.Now.Ticks);
+
+    /// <summary>Stops the timer and returns the minutes to log.</summary>
+    public static int StopTimer(Guid id)
+    {
+        var minutes = TodayList.TimerMinutes(DateTime.Now - (TimerStart(id) ?? DateTime.Now));
+        Preferences.Default.Remove(TimerKey(id));
+        return minutes;
+    }
+
+    public static string Elapsed(DateTime start) => (DateTime.Now - start) is var t && t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
 
     /// <summary>The five-step ramp: 0 is empty, 4 only when the Goal is reached.</summary>
     public static int Level(decimal intensity) => intensity <= 0 ? 0 : intensity >= 1 ? 4 : (int)Math.Ceiling(intensity * 3);

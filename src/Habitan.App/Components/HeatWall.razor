@@ -21,7 +21,7 @@
         else
         {
             var level = Ui.Level(c.Intensity);
-            <span class="cell @(c.Current ? "now" : "")" data-l="@(level > 0 ? level : null)" title="@(IsBreak ? T("{0}: within the Limit", Label(p)) : $"{Label(p)}: {Math.Round(c.Intensity * 100)}%")"></span>
+            <span class="cell @(c.Current ? "now" : "") @Ui.CellExtras(c)" data-l="@(level > 0 ? level : null)" title="@(IsBreak ? T("{0}: within the Limit", Label(p)) : $"{Label(p)}: {Math.Round(c.Intensity * 100)}%")"></span>
         }
     }
 </div>

@@ -815,3 +815,140 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] Checked on Windows in dark mode: Today, the detail pane, Journal, Heat maps
 - [x] Mood faces stay emoji, by the user's choice (tried as icons, reverted)
 - [x] Off-scale spacing waived on the record in the stamp (the project's own rhythm)
+
+---
+
+# 48: Bad day
+
+**What to build:** A per-day Bad day mark on Today, offered once a daily Build Habit has a Two-minute version. On a Bad day that version is the Goal, the tile shows a thinner glaze and the heat map cell too. Synced as `BadDaySet` (latest write wins).
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 02, 06
+
+**Status:** done
+
+- [x] `Tracker.SetBadDay`, `IsBadDay`; `HabitProgress.Eased` with tests; editing on a Bad day adds no Goal version
+- [x] Two-minute version in the editor (daily Build only), validated below the Goal
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 49: Implementation intention
+
+**What to build:** The Habit Stack field becomes two: when and where. Detail reads "I will [Habit] [when] [where]." (German: "Ich werde [wann] [wo] [Gewohnheit]."); the list shows when and where under the name. Existing cues become the when.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 06
+
+**Status:** done
+
+- [x] `Habit.Place`, blank fields dropped, with a test
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 50: Kintsugi seams
+
+**What to build:** A Met Period right after a single miss, while a Streak was running, gets a gold seam: on its tile, in the heat map and the mini map. After two misses the next Met Period starts afresh and gets none.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 08, 09
+
+**Status:** done
+
+- [x] `HeatCell.Mended`, `HabitProgress.Mended`, from the same walk as the Streak, with a test
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 51: Kiln firing
+
+**What to build:** The first time Today opens in a new week, last week's daily and weekly tiles appear as a mosaic that goes in matte and comes out glazed, cell by cell, with the week's Met count. Once per device (Preferences); skipped when nothing was judged.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 38
+
+**Status:** done
+
+- [x] `KilnFiring.razor`; reduced motion shows the glazed mosaic without animation
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 52: Haptics and sound
+
+**What to build:** Each log clicks (Android) and plays a synthesised clink; a Goal reached or a milestone buzzes longer and chimes brighter. The bell's check-off too. Sound can be switched off in Settings, per device.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 04, 44
+
+**Status:** done
+
+- [x] `Ui.Feedback`, `habitanClink` in index.html, VIBRATE permission on Android
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 53: Stretch goal
+
+**What to build:** An optional amount above a Build Habit's Goal, versioned with it. Reaching it turns the tile and heat cell gold; the meta line names the stretch until then.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 06, 09
+
+**Status:** done
+
+- [x] `GoalVersion.Stretch`, `HabitProgress.Stretched`, `HeatCell.Stretched`, with tests
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 54: Timer Habits
+
+**What to build:** An editor switch: a tap starts a timer, the next tap stops it and logs the whole minutes (at least 1) for today. The tile breathes and the meta counts up while it runs; long-press still enters an amount. The running timer survives closing the app but stays on its device.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 04, 06
+
+**Status:** done
+
+- [x] `Habit.Timer`, `TodayList.TimerMinutes` with tests; a timer Habit is never a checkbox
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 55: Challenges
+
+**What to build:** An optional end date (with a 30-day shortcut). Rows show "Challenge: day 12 of 30". After the end the Habit leaves Today and the bell; a card shows Periods Met of judged with Archive, Keep going (drops the end) and Graduate when eligible. Days after the end are never judged.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 11
+
+**Status:** done
+
+- [x] `Habit.Ends`, `FinishedChallenges`, `ChallengeProgress`, `KeepGoing`, with tests
+- [ ] Checked by hand on Windows and Android
+
+---
+
+# 56: Graduation
+
+**What to build:** After 66 days with at least 9 in 10 judged Periods Met over them, the detail offers to graduate the Habit: archived into a Hall of Fame shown above the other Archived Habits, gold. Restore brings it back.
+
+**Source:** user request (feature ideas, 15 Dec 2026).
+
+**Blocked by:** 11, 42
+
+**Status:** done
+
+- [x] `Tracker.CanGraduate`, `Graduate`; `HabitArchived.Graduated`, with tests
+- [x] The toast after Archive or Graduate no longer offers Undo, which deleted the last Check-in instead
+- [ ] Checked by hand on Windows and Android

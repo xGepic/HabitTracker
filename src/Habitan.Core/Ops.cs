@@ -23,6 +23,7 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(MoodSet), "mood")]
 [JsonDerivedType(typeof(PauseAdded), "pause")]
 [JsonDerivedType(typeof(PauseDeleted), "pause-")]
+[JsonDerivedType(typeof(BadDaySet), "badday")]
 public abstract record Op(DateTime At)
 {
     /// <summary>Unique, so a merged Op is never applied twice.</summary>
@@ -43,8 +44,8 @@ public abstract record Op(DateTime At)
 public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At) { public override Guid[] DiesWith() => [Habit.Id]; }
 /// <summary>Permanent removal: a tombstone, so the Habit and everything of it stay gone whatever arrives later.</summary>
 public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => HabitId; }
-/// <summary>Archives a Habit, changing nothing else about it, so an edit made earlier on another device still applies.</summary>
-public sealed record HabitArchived(DateTime At, Guid HabitId, DateOnly On) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
+/// <summary>Archives a Habit, changing nothing else about it, so an edit made earlier on another device still applies. <paramref name="Graduated"/>: into the Hall of Fame.</summary>
+public sealed record HabitArchived(DateTime At, Guid HabitId, DateOnly On, bool Graduated = false) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
 /// <summary>Brings an Archived Habit back. The only way out of the archive, so an edit made offline elsewhere can't.</summary>
 public sealed record HabitRestored(DateTime At, Guid HabitId) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
 public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At) { public override Guid[] DiesWith() => [Version.HabitId]; }
@@ -73,6 +74,8 @@ public sealed record PauseAdded(DateTime At, Pause Pause) : Op(At)
 {
     public override Guid[] DiesWith() => Pause.HabitId is { } h ? [Pause.Id, h] : [Pause.Id];
 }
+/// <summary>Marks a day as a Bad day (or not), latest write wins.</summary>
+public sealed record BadDaySet(DateTime At, DateOnly Date, bool Bad) : Op(At) { public override Guid[] DiesWith() => []; }
 public sealed record PauseDeleted(DateTime At, Guid PauseId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => PauseId; }
 
 public interface IOpLog

@@ -16,6 +16,7 @@ public sealed class Tracker
     readonly HashSet<Guid> tombstones = []; // every deleted id, of any kind: see Op.DiesWith
     readonly Dictionary<DateOnly, Mood> moods = [];
     readonly Dictionary<Guid, Pause> pauses = [];
+    readonly HashSet<DateOnly> badDays = [];
     readonly Dictionary<Guid, HabitHistory> histories = []; // per Habit, dropped on any change and at midnight
     DateOnly historiesDay;
 
@@ -33,7 +34,7 @@ public sealed class Tracker
     public void Reload()
     {
         habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
-        live.Clear(); journal.Clear(); tombstones.Clear(); moods.Clear(); pauses.Clear();
+        live.Clear(); journal.Clear(); tombstones.Clear(); moods.Clear(); pauses.Clear(); badDays.Clear();
         (Accent, Language, Theme) = (default, Language.German, Theme.Dark); // the defaults until the user chooses
         var ops = log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal).ToList();
         foreach (var op in ops) Apply(op);
@@ -69,7 +70,7 @@ public sealed class Tracker
     {
         var habit = Validated(h, Guid.NewGuid(), Today, NextOrder(h.GroupId));
         Record(new HabitUpserted(clock.Now, habit));
-        Record(new GoalVersionAdded(clock.Now, new GoalVersion(habit.Id, h.Amount, Periods.Start(h.Period, Today))));
+        Record(new GoalVersionAdded(clock.Now, new GoalVersion(habit.Id, h.Amount, Periods.Start(h.Period, Today), Stretch(h))));
         return habit.Id;
     }
 
@@ -78,10 +79,11 @@ public sealed class Tracker
     {
         var old = habits[id];
         if (h.Period != old.Period || h.Direction != old.Direction) throw new ArgumentException("A Habit's Period and Direction can't be changed.");
-        var habit = Validated(h, id, old.Created, h.GroupId == GroupOf(old) ? old.Order : NextOrder(h.GroupId)) with { Archived = old.Archived };
+        var habit = Validated(h, id, old.Created, h.GroupId == GroupOf(old) ? old.Order : NextOrder(h.GroupId)) with { Archived = old.Archived, Graduated = old.Graduated };
+        var version = HistoryOf(old).VersionAt(Periods.Start(old.Period, Today)); // not Progress: a Bad day eases its Amount
         if (habit != old) Record(new HabitUpserted(clock.Now, habit));
-        if (h.Amount != Progress(old, Today).Amount)
-            Record(new GoalVersionAdded(clock.Now, new GoalVersion(id, h.Amount, Periods.Start(h.Period, Today))));
+        if (h.Amount != version.Amount || Stretch(h) != version.Stretch)
+            Record(new GoalVersionAdded(clock.Now, new GoalVersion(id, h.Amount, Periods.Start(h.Period, Today), Stretch(h))));
     }
 
     Habit Validated(NewHabit h, Guid id, DateOnly created, int order)
@@ -91,10 +93,18 @@ public sealed class Tracker
         if (h.Direction == Direction.Build ? h.Amount <= 0 : h.Amount < 0) throw new ArgumentException("A Goal must be greater than 0, and a Limit at least 0.");
         if (h.Step <= 0) throw new ArgumentException("A Step must be greater than 0.");
         if (h.Direction == Direction.Build && !Glazes.Kiln.Contains(h.Glaze)) throw new ArgumentException($"'{h.Glaze}' is not a glaze from the kiln set.");
-        var cue = string.IsNullOrWhiteSpace(h.Cue) ? null : h.Cue.Trim();
-        var glaze = h.Direction == Direction.Break ? Glazes.Break : h.Glaze;
-        return new Habit(id, h.Name.Trim(), h.Direction, h.Period, h.Unit.Trim(), h.Step, created, cue, h.Icon, glaze, h.Style, h.GroupId, order);
+        var build = h.Direction == Direction.Build;
+        if (build && h.Small is { } small && (small <= 0 || small >= h.Amount)) throw new ArgumentException("The two-minute version must be more than 0 and less than the Goal.");
+        if (build && h.Stretch is { } stretch && stretch <= h.Amount) throw new ArgumentException("A stretch goal must be more than the Goal.");
+        if (h.Ends < created) throw new ArgumentException("A challenge can't end before the habit began.");
+        static string? Text(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        var glaze = build ? h.Glaze : Glazes.Break;
+        return new Habit(id, h.Name.Trim(), h.Direction, h.Period, h.Unit.Trim(), h.Step, created, Text(h.Cue), h.Icon, glaze, h.Style, h.GroupId, order,
+            Place: Text(h.Place), Small: build ? h.Small : null, Timer: h.Timer, Ends: h.Ends);
     }
+
+    /// <summary>A Stretch is a Build Habit's only; Validated has checked it.</summary>
+    static decimal? Stretch(NewHabit h) => h.Direction == Direction.Build ? h.Stretch : null;
 
     // ---- Archive ----
 
@@ -102,6 +112,45 @@ public sealed class Tracker
     public void Archive(Guid id) => Record(new HabitArchived(clock.Now, id, Today));
 
     public void Restore(Guid id) => Record(new HabitRestored(clock.Now, id));
+
+    // ---- Challenges and graduation (tickets 55, 56) ----
+
+    /// <summary>Habits whose Challenge has ended and that wait on Today for the user to archive them or keep going.</summary>
+    public IReadOnlyList<ChallengeResult> FinishedChallenges() => habits.Values.Where(h => h.Archived == null && h.Ends < Today)
+        .OrderBy(h => h.Ends).Select(h => HistoryOf(h).Result()).ToList();
+
+    /// <summary>A running Challenge's current Period and its number of Periods, counted from the Start's ("day 12 of 30"); null without an end.</summary>
+    public (int Current, int Total)? ChallengeProgress(Guid id)
+    {
+        var h = habits[id];
+        if (h.Ends is not { } end) return null;
+        var first = Periods.Start(h.Period, StartOf(id));
+        int Count(DateOnly to) { var n = 0; for (var p = first; p <= to; p = Periods.Next(h.Period, p)) n++; return n; }
+        return (Count(Today), Count(end));
+    }
+
+    /// <summary>Drops a Challenge's end, so the Habit carries on as an ordinary one.</summary>
+    public void KeepGoing(Guid id) => Record(new HabitUpserted(clock.Now, habits[id] with { Ends = null }));
+
+    /// <summary>How long a Habit must have run before it can graduate (ticket 56): the average time to automaticity.</summary>
+    public const int GraduationDays = 66;
+
+    /// <summary>True once the Habit has run 66 days and was Met in at least 90% of them: it looks automatic.</summary>
+    public bool CanGraduate(Guid id) => HistoryOf(habits[id]).CanGraduate();
+
+    /// <summary>Archives the Habit into the Hall of Fame.</summary>
+    public void Graduate(Guid id) => Record(new HabitArchived(clock.Now, id, Today, Graduated: true));
+
+    // ---- Bad days (ticket 48) ----
+
+    /// <summary>On a Bad day each daily Build Habit with a two-minute version needs only that.</summary>
+    public bool IsBadDay(DateOnly day) => badDays.Contains(day);
+
+    public void SetBadDay(DateOnly day, bool bad)
+    {
+        if (day > Today) throw new ArgumentException("A future day can't be marked.");
+        if (bad != IsBadDay(day)) Record(new BadDaySet(clock.Now, day, bad));
+    }
 
     /// <summary>Removes an Archived Habit, its Goal versions and its Check-ins everywhere.</summary>
     public void DeletePermanently(Guid id)
@@ -154,7 +203,7 @@ public sealed class Tracker
     /// Every Habit with its Progress for the Period containing <paramref name="day"/> (default today):
     /// ungrouped Habits first, then each Group in order, Habits in their own order within it.
     /// </summary>
-    public IReadOnlyList<HabitProgress> MainList(DateOnly? day = null) => habits.Values.Where(h => h.Archived == null)
+    public IReadOnlyList<HabitProgress> MainList(DateOnly? day = null) => habits.Values.Where(h => h.Archived == null && !(h.Ends < Today))
         .OrderBy(h => GroupOf(h) is { } g ? groups[g].Order : -1).ThenBy(h => h.Order).ThenBy(h => h.Created)
         .Select(h => Progress(h, day ?? Today)).ToList();
 
@@ -342,7 +391,7 @@ public sealed class Tracker
         var cells = new List<OverallCell>();
         for (var p = Periods.Start(period, from); p <= current; p = Periods.Next(period, p))
         {
-            var states = candidates.Where(c => c.Start <= Periods.End(period, p) && !(c.Habit.Archived < p))
+            var states = candidates.Where(c => c.Start <= Periods.End(period, p) && !(c.Habit.Archived < p) && !(c.Habit.Ends < p))
                 .Select(c => c.Judge(p).State).Where(s => s != PeriodState.Paused).ToList();
             var met = states.Count(s => s == PeriodState.Met || (p == current && s == PeriodState.OnTrack));
             cells.Add(new OverallCell(p, states.Count == 0 ? null : (decimal)met / states.Count, p == current));
@@ -362,7 +411,7 @@ public sealed class Tracker
         }
         if (!histories.TryGetValue(h.Id, out var history) || history.Habit != h) // e.g. EditHabit judging the old version
             histories[h.Id] = history = new(h, goals.Where(g => g.HabitId == h.Id), checkIns.Where(c => c.HabitId == h.Id),
-                pauses.Values.Where(p => p.HabitId == null || p.HabitId == h.Id), Today);
+                pauses.Values.Where(p => p.HabitId == null || p.HabitId == h.Id), badDays, Today);
         return history;
     }
 
@@ -446,8 +495,8 @@ public sealed class Tracker
         {
             case HabitUpserted u when !(IsArchived(u.Habit.Id) && u.Habit.Archived == null):
                 habits[u.Habit.Id] = u.Habit; break; // an edit made without knowing of the archive changes nothing
-            case HabitArchived a when habits.TryGetValue(a.HabitId, out var h): habits[h.Id] = h with { Archived = a.On }; break;
-            case HabitRestored r when habits.TryGetValue(r.HabitId, out var h): habits[h.Id] = h with { Archived = null }; break;
+            case HabitArchived a when habits.TryGetValue(a.HabitId, out var h): habits[h.Id] = h with { Archived = a.On, Graduated = a.Graduated }; break;
+            case HabitRestored r when habits.TryGetValue(r.HabitId, out var h): habits[h.Id] = h with { Archived = null, Graduated = false }; break;
             case HabitDeleted d:
                 habits.Remove(d.HabitId);
                 goals.RemoveAll(g => g.HabitId == d.HabitId);
@@ -468,6 +517,8 @@ public sealed class Tracker
             case MoodSet s: moods.Remove(s.Date); break;
             case PauseAdded p: pauses[p.Pause.Id] = p.Pause; break;
             case PauseDeleted p: pauses.Remove(p.PauseId); break;
+            case BadDaySet { Bad: true } b: badDays.Add(b.Date); break;
+            case BadDaySet b: badDays.Remove(b.Date); break;
             case GoalVersionAdded g when !IsArchived(g.Version.HabitId): goals.Add(g.Version); break;
             case CheckInAdded c when live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d when live.Remove(d.CheckInId): checkIns.RemoveAll(c => c.Id == d.CheckInId); break;

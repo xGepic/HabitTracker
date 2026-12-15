@@ -88,6 +88,26 @@
             });
         };
     </script>
+    <script>
+        // Ticket 52: a glazed tile's clink, synthesised so there is no sound file. A ceramic ring is a tone plus an
+        // out-of-tune partial (x2.76); bright adds a second, higher strike for a reached Goal or milestone.
+        window.habitanClink = bright => {
+            try {
+                const a = window.habitanAudio ??= new AudioContext();
+                const t0 = a.currentTime;
+                (bright ? [[1318, 0], [1976, .08]] : [[1046, 0]]).forEach(([f, d]) => [[f, .16], [f * 2.76, .05]].forEach(([hz, vol]) => {
+                    const o = a.createOscillator(), g = a.createGain(), t = t0 + d;
+                    o.frequency.value = hz;
+                    g.gain.setValueAtTime(.0001, t);
+                    g.gain.exponentialRampToValueAtTime(vol, t + .004);
+                    g.gain.exponentialRampToValueAtTime(.0001, t + (bright ? .6 : .32));
+                    o.connect(g).connect(a.destination);
+                    o.start(t);
+                    o.stop(t + .7);
+                }));
+            } catch { }
+        };
+    </script>
     <script>window.setLook = (accent, lang, theme) => { const d = document.documentElement; d.dataset.accent = accent; d.lang = lang; window.lookTheme = theme; applyTheme(); try { localStorage.setItem('accent', accent); localStorage.setItem('theme', theme); } catch { } };</script>
 </body>
 </html>

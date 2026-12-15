@@ -61,9 +61,33 @@ _Avoid_: Done, completed, achieved
 The number of Met Periods in a row for a Habit, counted in that Habit's Periods. A single unmet Period does not break it, but it isn't counted either; two unmet Periods in a row reset it to zero. A Period still in progress is never unmet.
 _Avoid_: Chain, run
 
-**Habit Stack**:
-A cue attached to a Habit, in the form "After [cue], I will [Habit]".
-_Avoid_: Trigger, chain
+**Implementation intention**:
+A Habit's plan, in the form "I will [Habit] [when] [where]": a free-text when (a time, or an existing habit to stack on, "after my coffee") and a free-text where. Replaces the v1 Habit Stack cue, whose text became the when.
+_Avoid_: Trigger, chain, cue
+
+**Mended**:
+A Met Period that comes right after a single unmet one while a Streak was running: the Streak survived, and the Period shows a gold kintsugi seam.
+_Avoid_: Recovered, comeback
+
+**Stretch goal**:
+An optional amount above a Build Habit's Goal. Reaching it turns the Period gold; the Goal alone still makes it Met. Versioned with the Goal.
+_Avoid_: Bonus, target
+
+**Bad day**:
+A day the user marks as hard. On it, a daily Build Habit with a **Two-minute version** needs only that amount to be Met.
+_Avoid_: Sick day, easy mode
+
+**Two-minute version**:
+The smallest form of a daily Build Habit (e.g. one glass of water), which counts as its Goal on a Bad day.
+_Avoid_: Minimum, fallback
+
+**Challenge**:
+A Habit with an end date. After it, the Habit leaves Today and shows its result until the user archives it or keeps going.
+_Avoid_: Sprint, trial
+
+**Graduated Habit**:
+An Archived Habit that became automatic (66 days, Met at least 9 times in 10) and sits in the Hall of Fame.
+_Avoid_: Completed, done
 
 ## Self-assessment
 

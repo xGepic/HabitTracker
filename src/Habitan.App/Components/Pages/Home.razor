@@ -22,6 +22,32 @@
         {
             <div class="pastday"><span>@T("Logging for {0}", Day.ToString(T("dddd d MMMM"), Ui.Culture))</span><button @onclick="list.BackToToday">@T("Back to today")</button></div>
         }
+        @* Ticket 48: only offered once a daily Build Habit has a two-minute version, since it changes nothing otherwise. *@
+        @if (rows.Any(r => r.Habit is { Direction: Direction.Build, Period: Period.Day, Small: not null }))
+        {
+            @if (Tracker.IsBadDay(Day))
+            {
+                <div class="pastday badday"><span>@T("Bad day: the two-minute versions count. Showing up is enough.")</span><button @onclick="() => SetBadDay(false)">@T("Normal day")</button></div>
+            }
+            else
+            {
+                <p class="badday-off"><button class="link" @onclick="() => SetBadDay(true)">@T("Bad day? Switch to the two-minute versions")</button></p>
+            }
+        }
+        @* Ticket 55: a Challenge past its end waits here for a decision. *@
+        @foreach (var c in Tracker.FinishedChallenges())
+        {
+            var canGraduate = Tracker.CanGraduate(c.Habit.Id);
+            <div class="challenge" @key="c.Habit.Id" style="--c:@Ui.Glaze(c.Habit)">
+                <div class="t">@T("Challenge over: {0}", c.Habit.Name)</div>
+                <div class="s">@T("Met in {0} of {1} {2}.", c.Met, c.Judged, Ui.StreakUnit(c.Habit.Period, c.Judged))</div>
+                <div class="btnrow">
+                    @if (canGraduate) { <button class="ghost" @onclick="() => Graduate(c.Habit)">@T("Graduate")</button> }
+                    <button class="ghost" @onclick="() => ArchiveHabit(c.Habit)">@T("Archive")</button>
+                    <button class="link" @onclick="() => { Tracker.KeepGoing(c.Habit.Id); Refresh(); }">@T("Keep going")</button>
+                </div>
+            </div>
+        }
 
         @if (rows.Count == 0)
         {
@@ -47,7 +73,8 @@
                         <button class="open" @onclick="() => OpenDetail(h.Id)">
                             <div class="name">@h.Name</div>
                             <div class="meta">@Ui.Meta(h, today)</div>
-                            @if (h.Habit.Cue != null) { <div class="cue">@h.Habit.Cue</div> }
+                            @if (Ui.Plan(h.Habit) is { } plan) { <div class="cue">@plan</div> }
+                            @if (Tracker.ChallengeProgress(h.Id) is { } cp) { <div class="cue">@T("Challenge: {0} {1} of {2}", Ui.StreakUnit(h.Habit.Period, 1), cp.Current, cp.Total)</div> }
                             @if (h.Habit.Style == DisplayStyle.Dots && dots.Count > 0)
                             {
                                 <div class="chips @(h.IsBreak ? "brk" : "")" aria-hidden="true">@for (var i = 0; i < dots.Count; i++) { <i class="@(i < dots.On ? "on" : "")"></i> }</div>
@@ -60,7 +87,7 @@
                                     @foreach (var c in mini)
                                     {
                                         var level = Ui.Level(c.Intensity);
-                                        <i class="cell @(c.Over ? "brk-over" : "") @(c.State == PeriodState.Paused ? "paused" : "") @(c.Current ? "now" : "")" data-l="@(level > 0 && !c.Over && c.State != PeriodState.Paused ? level : null)"></i>
+                                        <i class="cell @(c.Over ? "brk-over" : "") @(c.State == PeriodState.Paused ? "paused" : "") @(c.Current ? "now" : "") @Ui.CellExtras(c)" data-l="@(level > 0 && !c.Over && c.State != PeriodState.Paused ? level : null)"></i>
                                     }
                                 </div>
                             }
@@ -121,7 +148,35 @@
                 <p class="field"><small>@T("A changed {0} applies from the current Period on; earlier Periods keep theirs.", form.Direction == Direction.Break ? T("Limit") : T("Goal"))</small></p>
             }
             <label class="field"><span>@T("Step")</span><input class="input" inputmode="decimal" @bind="form.Step"><small>@T("What one tap adds.")</small></label>
-            <label class="field"><span>@T("Habit Stack")</span><input class="input" @bind="form.Cue" placeholder="@T("After I …")"><small>@T("The habit you already do, which this one follows.")</small></label>
+            @if (form.Direction == Direction.Build)
+            {
+                <div class="pair">
+                    @if (form.Period == Period.Day)
+                    {
+                        <label class="field"><span>@T("Two-minute version")</span><input class="input" inputmode="decimal" @bind="form.Small" placeholder="@T("Optional")"><small>@T("What still counts on a bad day.")</small></label>
+                    }
+                    <label class="field"><span>@T("Stretch goal")</span><input class="input" inputmode="decimal" @bind="form.Stretch" placeholder="@T("Optional")"><small>@T("Reaching it turns the tile gold.")</small></label>
+                </div>
+            }
+            <div class="field">
+                <span>@T("A tap")</span>
+                <div class="seg">
+                    <label><input type="radio" name="tim" checked="@(!form.Timer)" @onchange="() => form.Timer = false"><span>@T("Adds a Step")</span></label>
+                    <label><input type="radio" name="tim" checked="@form.Timer" @onchange="UseTimer"><span>@T("Starts a timer")</span></label>
+                </div>
+                <small>@T("A timer logs the minutes when you tap again.")</small>
+            </div>
+            @* Ticket 49: the Implementation intention, "I will [habit] [when] [where]". *@
+            <div class="pair">
+                <label class="field"><span>@T("When")</span><input class="input" @bind="form.Cue" placeholder="@T("at 7:00, after coffee")"></label>
+                <label class="field"><span>@T("Where")</span><input class="input" @bind="form.Place" placeholder="@T("in the kitchen")"></label>
+            </div>
+            <p class="field"><small>@T("Your plan: I will {0} {1}.", string.IsNullOrWhiteSpace(form.Name) ? "…" : form.Name, FormPlan())</small></p>
+            <label class="field">
+                <span>@T("Challenge until")</span>
+                <input class="input" type="date" min="@Tracker.Today.ToString("yyyy-MM-dd")" @bind="form.Ends">
+                <small>@T("Optional. After this day the habit leaves Today and shows its result.") <button type="button" class="link" @onclick="() => form.Ends = Tracker.Today.AddDays(29)">@T("30 days")</button></small>
+            </label>
             <div class="field" id="e-glaze">
                 <span>@T("Glaze")</span>
                 <div class="swatches" role="radiogroup" aria-label="@T("Glaze")">
@@ -198,11 +253,14 @@
         <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Today")</button>
         <div class="dhead">
             <div class="@Ui.TileClass(d)" style="--c:@Ui.Glaze(d.Habit);--p:@Ui.Pct(d)"><TileInner H="d" Notches="false" /></div>
-            <div><h2>@d.Name</h2><div class="dmeta">@Ui.Name(d.Habit.Direction), @Ui.Adjective(d.Habit.Period).ToLower(Ui.Culture)<br>@(d.IsBreak ? T("Limit") : T("Goal")) @Ui.Num(d.Amount) @Ui.Unit(d.Unit), @T("Step") @Ui.Num(d.Habit.Step) @Ui.Unit(d.Unit)</div></div>
+            <div><h2>@d.Name</h2><div class="dmeta">@Ui.Name(d.Habit.Direction), @Ui.Adjective(d.Habit.Period).ToLower(Ui.Culture)<br>@(d.IsBreak ? T("Limit") : T("Goal")) @Ui.Num(d.Amount) @Ui.Unit(d.Unit), @T("Step") @Ui.Num(d.Habit.Step) @Ui.Unit(d.Unit)@if (d.Stretch is { } st)
+                {<br>@T("Stretch goal {0} {1}", Ui.Num(st), Ui.Unit(d.Unit))}@if (d.Habit is { Small: { } sm, Period: Period.Day })
+                {<br>@T("Two-minute version {0} {1}", Ui.Num(sm), Ui.Unit(d.Unit))}@if (d.Habit.Ends is { } end)
+                {<br>@T("Challenge until {0}", end.ToString(T("d MMMM"), Ui.Culture))}</div></div>
         </div>
-        @if (d.Habit.Cue != null)
+        @if (Ui.Plan(d.Habit) is { } plan)
         {
-            <div class="cue">@T("{0}, I will {1}.", d.Habit.Cue, Ui.Lang == Language.English ? d.Name.ToLower(Ui.Culture) : d.Name)</div>
+            <div class="cue">@T("I will {0} {1}.", Ui.Lang == Language.English ? d.Name.ToLower(Ui.Culture) : d.Name, plan)</div>
         }
         <p class="momentum"><b>@stats.Streak</b>@T("{0} in a row", Ui.StreakUnit(d.Habit.Period, stats.Streak))</p>
         @* Ticket 42 *@
@@ -211,6 +269,15 @@
             <div><span class="rk">@T("All time")</span><b>@Ui.Num(stats.Total) @Ui.Unit(d.Unit)</b><span class="rs">@T("{0} Check-ins", stats.CheckIns)</span></div>
             <div><span class="rk">@T("This month")</span><b>@Ui.Num(stats.ThisMonth) @Ui.Unit(d.Unit)</b><span class="rs">@T("last month {0}", Ui.Num(stats.LastMonth))</span></div>
         </div>
+        @if (Tracker.CanGraduate(d.Id))
+        {
+            @* Ticket 56 *@
+            <div class="challenge graduate">
+                <div class="t">@T("This habit runs on its own")</div>
+                <div class="s">@T("{0} days and Met at least 9 times in 10. Move it to the Hall of Fame, with its history.", Tracker.GraduationDays)</div>
+                <div class="btnrow"><button class="ghost" @onclick="() => Graduate(d.Habit)">@T("Graduate")</button></div>
+            </div>
+        }
         <div class="section">
             <HeatWall Cells="Tracker.HeatMap(d.Id)" Period="d.Habit.Period" Today="today" Glaze="@Ui.Glaze(d.Habit)" IsBreak="d.IsBreak" />
         </div>
@@ -255,7 +322,7 @@
             <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg>@T("Edit")</button>
             <button class="ghost" aria-label="@T("Move {0} up", d.Name)" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ @T("Move up")</button>
             <button class="ghost" aria-label="@T("Move {0} down", d.Name)" disabled="@(index == siblings.Count - 1)" @onclick="() => Move(d.Id, index + 1)">↓ @T("Move down")</button>
-            <button class="ghost" @onclick="() => Archive(d)"><svg class="i" aria-hidden="true"><use href="#i-archive" /></svg>@T("Archive")</button>
+            <button class="ghost" @onclick="() => ArchiveHabit(d.Habit)"><svg class="i" aria-hidden="true"><use href="#i-archive" /></svg>@T("Archive")</button>
         </div>
     }
 </aside>
@@ -279,9 +346,11 @@
     }
 </div>
 
+<KilnFiring />
+
 <div class="toast @(toast != null ? "on" : "")" role="status">
     <span>@toast</span>
-    <button @onclick="UndoLast"><svg class="i" aria-hidden="true" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button>
+    @if (undoable) { <button @onclick="UndoLast"><svg class="i" aria-hidden="true" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button> }
 </div>
 
 @code {
@@ -302,6 +371,7 @@
         list = new TodayList(Tracker);
         (pauseFrom, pauseTo) = (Tracker.Today, Tracker.Today.AddDays(6));
         base.OnInitialized();
+        _ = Tick(); // a timer started before the app was closed keeps counting
         if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
         else if (Groups) OpenGroups();
     }
@@ -315,6 +385,12 @@
     }
 
     void Refresh() => list.Refresh();
+
+    void SetBadDay(bool bad)
+    {
+        Tracker.SetBadDay(Day, bad);
+        Refresh();
+    }
 
     // ---- logging: tap pours one Step, hold opens the amount sheet ----
     CancellationTokenSource? hold;
@@ -339,7 +415,40 @@
     void Tap(HabitProgress h)
     {
         if (held) { held = false; return; }
+        if (h.Habit.Timer && Day == today) { ToggleTimer(h); return; }
         if (list.Tap(h)) Logged(h, null);
+    }
+
+    // ---- timers (ticket 54): a tap starts, the next stops and logs the minutes for today ----
+    void ToggleTimer(HabitProgress h)
+    {
+        if (Ui.TimerStart(h.Id) == null)
+        {
+            Ui.StartTimer(h.Id);
+            _ = Ui.Feedback(JS, false);
+            _ = Tick();
+            return;
+        }
+        var minutes = Ui.StopTimer(h.Id);
+        list.Log(h, minutes, null);
+        Logged(h, minutes);
+    }
+
+    CancellationTokenSource? ticking;
+
+    /// <summary>Redraws every second while a timer runs, so its tile counts up; stops when none does.</summary>
+    async Task Tick()
+    {
+        if (ticking != null) return;
+        ticking = new CancellationTokenSource();
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (rows.Any(r => r.Habit.Timer && Ui.TimerStart(r.Id) != null) && await timer.WaitForNextTickAsync(ticking.Token))
+                await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException) { }
+        finally { ticking = null; }
     }
 
     void Key(KeyboardEventArgs e, HabitProgress h)
@@ -350,9 +459,10 @@
 
     void Logged(HabitProgress h, decimal? amount)
     {
+        _ = Ui.Feedback(JS, list.IsFiring(h.Id) || list.Milestone != null); // ticket 52
         var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), Ui.Unit(h.Unit));
         ShowToast(list.Milestone is { } m ? T("{2}: {0} {1} in a row", m, Ui.StreakUnit(h.Habit.Period, m), h.Name) // ticket 44
-            : h.IsBreak ? T("{2}: logged {0} {1}", n, unit, h.Name) : T("{2}: added {0} {1}", n, unit, h.Name));
+            : h.IsBreak ? T("{2}: logged {0} {1}", n, unit, h.Name) : T("{2}: added {0} {1}", n, unit, h.Name), undoable: true);
     }
 
     void UndoLast()
@@ -361,18 +471,21 @@
         toast = null;
     }
 
-    string TapLabel(HabitProgress h) => h.IsCheckbox
+    string TapLabel(HabitProgress h) => h.Habit.Timer && Day == today
+        ? (Ui.TimerStart(h.Id) == null ? T("{0}: start the timer. Hold to enter an amount", h.Name) : T("{0}: stop the timer and log the minutes", h.Name))
+        : h.IsCheckbox
         ? (h.State == PeriodState.Met ? T("{0}: mark not done. Hold to enter an amount", h.Name) : T("{0}: mark done. Hold to enter an amount", h.Name))
         : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit))
         : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit));
 
     // ---- toast ----
     string? toast;
+    bool undoable; // only a log can be undone; an archive or graduation is undone by Restore in the archive
     CancellationTokenSource? toastTimer;
 
-    async void ShowToast(string message)
+    async void ShowToast(string message, bool undoable = false)
     {
-        toast = message;
+        (toast, this.undoable) = (message, undoable);
         toastTimer?.Cancel();
         toastTimer = new CancellationTokenSource();
         try
@@ -444,6 +557,8 @@
         {
             Name = h.Name, Direction = h.Habit.Direction, Period = h.Habit.Period, Amount = Ui.Num(h.Amount), Unit = Ui.Unit(h.Unit),
             Step = Ui.Num(h.Habit.Step), Cue = h.Habit.Cue, Icon = h.Habit.Icon, Style = h.Habit.Style,
+            Place = h.Habit.Place, Small = h.Habit.Small is { } sm ? Ui.Num(sm) : "", Stretch = h.Stretch is { } st ? Ui.Num(st) : "",
+            Timer = h.Habit.Timer, Ends = h.Habit.Ends,
             Glaze = h.IsBreak ? Glazes.Kiln[0] : h.Habit.Glaze, Group = h.Habit.GroupId?.ToString() ?? "",
         };
     }
@@ -455,13 +570,29 @@
         (form.Name, form.Direction, form.Amount, form.Unit) = (n.Name, n.Direction, Ui.Num(n.Amount), Ui.Unit(n.Unit));
     }
 
-    void Archive(HabitProgress h)
+    void ArchiveHabit(Habit h)
     {
         Tracker.Archive(h.Id);
         Refresh();
         CloseSide();
         ShowToast(T("Archived {0}. Its history is kept in Settings.", h.Name));
     }
+
+    void Graduate(Habit h)
+    {
+        Tracker.Graduate(h.Id);
+        Refresh();
+        CloseSide();
+        _ = Ui.Feedback(JS, true);
+        ShowToast(T("{0} graduated to the Hall of Fame.", h.Name));
+    }
+
+    /// <summary>An optional amount: null when blank, -1 when it isn't a number.</summary>
+    static decimal? Optional(string s) => string.IsNullOrWhiteSpace(s) ? null : Ui.ParseAmount(s) is { } v and >= 0 ? v : -1;
+
+    string FormPlan() => string.Join(' ', new[] { form.Cue, form.Place }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } plan ? plan : "…";
+
+    void UseTimer() => (form.Timer, form.Unit) = (true, "min");
 
     void OpenGroups() => (mode, sideOpen, error, confirmDelete) = (Side.Groups, true, null, null);
 
@@ -472,8 +603,12 @@
         var amount = Ui.ParseAmount(form.Amount);
         var step = Ui.ParseAmount(form.Step);
         if (amount == null || step == null) { error = T("Goal, Limit and Step must be numbers."); return; }
+        var build = form.Direction == Direction.Build;
+        var (small, stretch) = (build && form.Period == Period.Day ? Optional(form.Small) : null, build ? Optional(form.Stretch) : null);
+        if (small < 0 || stretch < 0) { error = T("The two-minute version and stretch goal must be numbers."); return; }
         var h = new NewHabit(form.Name, amount.Value, form.Unit, step.Value, form.Direction, form.Period,
-            form.Cue, form.Icon, form.Glaze, form.Style, Guid.TryParse(form.Group, out var g) ? g : null);
+            form.Cue, form.Icon, form.Glaze, form.Style, Guid.TryParse(form.Group, out var g) ? g : null,
+            form.Place, small, stretch, form.Timer, form.Ends);
         try
         {
             if (editingId is { } id) Tracker.EditHabit(id, h);
@@ -517,6 +652,7 @@
     public override void Dispose()
     {
         base.Dispose();
+        ticking?.Cancel();
         self?.Dispose();
     }
 
@@ -567,6 +703,11 @@
         public string Unit { get; set; } = Ui.Unit("time"); // German by default: a new Habit gets "Mal"
         public string Step { get; set; } = "1";
         public string? Cue { get; set; }
+        public string? Place { get; set; }
+        public string Small { get; set; } = "";
+        public string Stretch { get; set; } = "";
+        public bool Timer { get; set; }
+        public DateOnly? Ends { get; set; }
         public string Icon { get; set; } = "flame";
         public string Glaze { get; set; } = Glazes.Kiln[0];
         public DisplayStyle Style { get; set; }
