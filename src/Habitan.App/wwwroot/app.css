@@ -394,11 +394,11 @@ form.inline {
 
 /* Dark mode (ticket 32): the same Glaze & Grout tokens on a dark wall. Accents are lifted for contrast, so accent fills take dark ink. */
 :root[data-theme="dark"] {
-  --grout: #161C1F;
-  --grout-line: #212A2E;
-  --bisque: #222B2F;
-  --bisque-sunk: #2F393E;
-  --edge: #46535A;
+  --grout: #0B0D0E;
+  --grout-line: #16191B;
+  --bisque: #15181A;
+  --bisque-sunk: #22272A;
+  --edge: #3A4247;
   --ink: #E4EAE8;
   --ink-2: #A9B5B9;
   --ink-3: #96A3A8;
@@ -407,7 +407,7 @@ form.inline {
   --acc-soft: #28345A;
   --brk: #D0675F;
   --g-oxblood: #B84A42;
-  --toast-bg: #38464D;
+  --toast-bg: #2A3034;
   color-scheme: dark;
 }
 
@@ -582,7 +582,8 @@ form.inline {
   max-width: 70ch
 }
 /* Polish (Hallmark audit): a pressed state for every button, long heads wrap instead of overflowing */
-:is(.iconbtn:not([disabled]), .ghost, .primary, .link, .face, .open):active {
+/* button.open only: the side panel is .side.open too, and moving it on every click inside made it jump */
+:is(.iconbtn:not([disabled]), .ghost, .primary, .link, .face, button.open):active {
   transform: translateY(1px)
 }
 
