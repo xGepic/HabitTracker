@@ -39,7 +39,7 @@
         foreach (var h in Tracker.MainList().Select(p => p.Habit).Where(h => h.Period != Period.Month))
         {
             var byStart = Tracker.HeatMap(h.Id).ToDictionary(c => c.PeriodStart);
-            IEnumerable<DateOnly> starts = h.Period == Period.Week ? [last] : Enumerable.Range(0, 7).Select(last.AddDays);
+            DateOnly[] starts = h.Period == Period.Week ? [last] : [.. Enumerable.Range(0, 7).Select(last.AddDays)];
             var cells = starts.Select(d => byStart.GetValueOrDefault(d)).ToArray();
             if (cells.All(c => c == null)) continue; // began after that week
             rows.Add((h, cells, n));
