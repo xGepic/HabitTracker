@@ -32,8 +32,8 @@
                 {
                     var cell = d;
                     var mood = Tracker.MoodOn(cell);
-                    <button type="button" class="mday @(cell == Tracker.Today ? "today" : "") @(cell == draft.Day ? "sel" : "")" disabled="@(cell > Tracker.Today)"
-                            aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => Show(cell)">
+                    <button type="button" class="mday @(cell == Tracker.Today ? "today" : "") @(cell == draft.Day ? "sel" : "") @(written.Contains(cell) ? "has" : "")" disabled="@(cell > Tracker.Today)"
+                            aria-label="@DayLabel(cell, mood)" @onclick="() => Show(cell)">
                         @if (mood is { } f) { @Face(f) } else { @cell.Day }
                     </button>
                 }
@@ -100,6 +100,7 @@
 
 @code {
     IReadOnlyList<JournalEntry> entries = [];
+    HashSet<DateOnly> written = []; // days with an entry, whatever the search: the calendar's dots
     JournalDraft draft = null!;
     Guid? editing, confirm;
     string? editText, error;
@@ -115,6 +116,7 @@
     protected override void Reload()
     {
         entries = Tracker.Journal(search);
+        written = Tracker.Journal().Select(e => e.Date).ToHashSet();
         draft.Refresh();
     }
 
@@ -135,6 +137,9 @@
     int Count(Mood m) => Tracker.Moods().Count(x => x.Value == m && x.Key >= CalStart);
 
     void Write() => Do(draft.Save);
+
+    string DayLabel(DateOnly day, Mood? mood) => $"{day.ToString(T("dddd d MMMM"), Ui.Culture)}: {(mood is { } m ? MoodName(m) : T("no Mood"))}"
+        + (written.Contains(day) ? T(", with a Journal entry") : "");
 
     // ---- a calendar tap also shows that day's entries: marked, and scrolled to ----
     DateOnly? shown;

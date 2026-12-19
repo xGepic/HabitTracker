@@ -198,6 +198,7 @@ form.inline {
 }
 
 .mday {
+  position: relative;
   aspect-ratio: 1;
   border-radius: var(--r-tile);
   background: var(--grout);
@@ -220,6 +221,19 @@ form.inline {
 .mday.sel {
   outline: 2px solid var(--acc);
   outline-offset: 1px
+}
+
+/* a day with a Journal entry */
+.mday.has::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--acc)
 }
 
 .mcount {
