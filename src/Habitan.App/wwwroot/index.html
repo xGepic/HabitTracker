@@ -103,6 +103,8 @@
     <script>
         // Ticket 52: a glazed tile's clink, synthesised so there is no sound file. A ceramic ring is a tone plus an
         // out-of-tune partial (x2.76); bright adds a second, higher strike for a reached Goal or milestone.
+        window.habitanScrollTo = id => document.getElementById(id)?.scrollIntoView({
+            block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         window.habitanClink = bright => {
             try {
                 const a = window.habitanAudio ??= new AudioContext();

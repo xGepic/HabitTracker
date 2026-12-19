@@ -1,6 +1,7 @@
 @page "/journal"
 @inherits SyncedPage
 @inject Tracker Tracker
+@inject IJSRuntime JS
 
 <main class="main">
     <section class="screen on" aria-labelledby="jr-h">
@@ -32,7 +33,7 @@
                     var cell = d;
                     var mood = Tracker.MoodOn(cell);
                     <button type="button" class="mday @(cell == Tracker.Today ? "today" : "") @(cell == draft.Day ? "sel" : "")" disabled="@(cell > Tracker.Today)"
-                            aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => draft.Pick(cell)">
+                            aria-label="@(cell.ToString(T("dddd d MMMM"), Ui.Culture)): @(mood is { } m ? MoodName(m) : T("no Mood"))" @onclick="() => Show(cell)">
                         @if (mood is { } f) { @Face(f) } else { @cell.Day }
                     </button>
                 }
@@ -52,8 +53,9 @@
         </div>
         @foreach (var date in entries.GroupBy(e => e.Date))
         {
-            <h2 class="cap jdate">@DayTitle(date.Key)@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true">@Face(dm)</span><span class="sr">@MoodName(dm)</span></span> }</h2>
-            <div class="list">
+            var on = Shown == date.Key;
+            <h2 class="cap jdate @(on ? "jsel" : "")" id="jd-@date.Key.ToString("yyyy-MM-dd")">@DayTitle(date.Key)@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true">@Face(dm)</span><span class="sr">@MoodName(dm)</span></span> }</h2>
+            <div class="list @(on ? "jsel" : "")">
                 @foreach (var e in date)
                 {
                     <div class="li wrap" @key="e.Id">
@@ -133,6 +135,27 @@
     int Count(Mood m) => Tracker.Moods().Count(x => x.Value == m && x.Key >= CalStart);
 
     void Write() => Do(draft.Save);
+
+    // ---- a calendar tap also shows that day's entries: marked, and scrolled to ----
+    DateOnly? shown;
+    bool scroll;
+
+    /// <summary>The day picked in the calendar, while the draft is still on it (the date field may have moved on).</summary>
+    DateOnly? Shown => shown == draft.Day ? shown : null;
+
+    void Show(DateOnly day)
+    {
+        draft.Pick(day);
+        shown = day;
+        scroll = entries.Any(e => e.Date == day);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!scroll) return;
+        scroll = false;
+        try { await JS.InvokeVoidAsync("habitanScrollTo", $"jd-{shown:yyyy-MM-dd}"); } catch (JSException) { } // stale index.html: the mark still shows
+    }
 
     void Save(JournalEntry e) => Do(() => Tracker.EditJournal(e.Id, editText ?? ""));
 }
