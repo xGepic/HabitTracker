@@ -562,6 +562,27 @@ form.inline {
   box-shadow: 0 3px 0 var(--acc)
 }
 
+.dropgroup {
+  display: none
+}
+
+.sorting .dropgroup {
+  display: block
+}
+
+.dropgroup .drop {
+  padding: 14px;
+  border: 1.5px dashed var(--edge);
+  border-radius: 14px;
+  color: var(--ink-3);
+  text-align: center
+}
+
+.dropgroup.sort-before .drop {
+  border-color: var(--acc);
+  color: var(--acc)
+}
+
 .pauseform .jday {
   margin-right: 0
 }

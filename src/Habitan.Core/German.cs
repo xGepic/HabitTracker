@@ -54,6 +54,7 @@ public static class German
         ["Back to today"] = "Zurück zu heute",
         ["No habits yet. Add one with the + button."] = "Noch keine Gewohnheiten. Füge eine mit der +-Taste hinzu.",
         ["Edit groups"] = "Gruppen bearbeiten",
+        ["Drop here"] = "Hierher ziehen",
         ["None {0}"] = "{0} keine",
         ["{0} {1}, limit is none"] = "{0} {1}, Limit ist 0",
         ["{0} {1}, over the limit of {2}"] = "{0} {1}, über dem Limit von {2}",
