@@ -69,6 +69,13 @@
             };
             addEventListener('pointerup', end);
             addEventListener('pointercancel', () => { drag = null; clear(); });
+            // Ctrl+Z takes back the last move; inside a text field it stays the field's own undo.
+            addEventListener('keydown', e => {
+                if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+                if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+                e.preventDefault();
+                window.habitanSortApp.invokeMethodAsync('UndoMove').catch(() => { }); // Today was left: nothing to take back
+            });
         };
 
         window.habitanPull = app => {

@@ -639,12 +639,39 @@
     public Task Reorder(string list, Guid id, Guid targetId, bool after) => InvokeAsync(() =>
     {
         var plus = after ? 1 : 0;
-        if (list == "groups" && groups.Where(g => g.Id != id).ToList().FindIndex(g => g.Id == targetId) is var gi and >= 0) Tracker.MoveGroup(id, gi + plus);
+        if (list == "groups" && groups.Where(g => g.Id != id).ToList().FindIndex(g => g.Id == targetId) is var gi and >= 0)
+        {
+            var was = groups.ToList().FindIndex(g => g.Id == id);
+            undo.Push(() => Tracker.MoveGroup(id, was));
+            Tracker.MoveGroup(id, gi + plus);
+        }
         if (list == "habits" && rows.FirstOrDefault(r => r.Id == targetId) is { } target)
         {
+            RememberPlace(id);
             var others = rows.Where(r => r.Habit.GroupId == target.Habit.GroupId && r.Id != id).ToList();
             Tracker.MoveHabit(id, target.Habit.GroupId, others.FindIndex(r => r.Id == targetId) + plus);
         }
+        Refresh();
+        StateHasChanged();
+    });
+
+    // ---- Ctrl+Z on desktop: takes back moves, newest first, while this screen is open ----
+    readonly Stack<Action> undo = new();
+
+    /// <summary>Notes a Habit's Group and place, so a move can be taken back even out of a Group that is now empty.</summary>
+    void RememberPlace(Guid id)
+    {
+        var h = rows.First(r => r.Id == id);
+        var was = rows.Where(r => r.Habit.GroupId == h.Habit.GroupId).ToList().FindIndex(r => r.Id == id);
+        undo.Push(() => Tracker.MoveHabit(id, h.Habit.GroupId, was));
+    }
+
+    [JSInvokable]
+    public Task UndoMove() => InvokeAsync(() =>
+    {
+        if (!undo.TryPop(out var back)) return;
+        try { back(); }
+        catch (Exception e) when (e is ArgumentException or KeyNotFoundException) { } // the Habit or Group is gone by now
         Refresh();
         StateHasChanged();
     });
@@ -676,6 +703,7 @@
 
     void Move(Guid id, int index)
     {
+        RememberPlace(id);
         Tracker.MoveHabit(id, index);
         Refresh();
     }

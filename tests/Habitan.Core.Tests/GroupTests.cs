@@ -13,6 +13,24 @@ public class GroupTests
     IEnumerable<string> GroupNames() => tracker.Groups().Select(g => g.Name);
 
     [Fact]
+    public void A_Habit_moved_out_of_its_only_Group_can_go_back_into_it()
+    {
+        var morning = tracker.CreateGroup("Morning");
+        var evening = tracker.CreateGroup("Evening");
+        Habit("Water", morning);
+        var read = Habit("Read", evening);
+        clock.Now = clock.Now.AddMinutes(1);
+
+        tracker.MoveHabit(read, morning, 0); // Evening is empty now, and hidden on Today
+        Assert.Contains("Evening", GroupNames());
+        clock.Now = clock.Now.AddMinutes(1);
+        tracker.MoveHabit(read, evening, 0); // what Ctrl+Z does
+
+        Assert.Equal(["Water", "Read"], ListOrder());
+        Assert.Equal(evening, tracker.MainList().Single(h => h.Name == "Read").Habit.GroupId);
+    }
+
+    [Fact]
     public void Groups_can_be_created_renamed_and_reordered()
     {
         var morning = tracker.CreateGroup("Morning");
