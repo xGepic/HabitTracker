@@ -1204,7 +1204,7 @@ textarea.input {
 }
 
 .wall.weeks {
-  grid-template-rows: repeat(2, auto)
+  grid-template-rows: auto
 }
 
 .wall.months {
@@ -1280,7 +1280,7 @@ textarea.input {
 .months-l {
   max-width: 560px;
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   font-size: 11px;
   color: var(--ink-2);
   margin-top: 5px;
@@ -1498,5 +1498,5 @@ textarea.input {
 
 .wall.months,
 .months-l {
-  grid-template-columns: repeat(12, minmax(0, 56px))
+  grid-template-columns: repeat(3, minmax(0, 56px))
 }

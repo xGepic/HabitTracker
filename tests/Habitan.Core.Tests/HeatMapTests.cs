@@ -71,4 +71,14 @@ public class HeatMapTests
         Assert.Equal(12, mini.Count);
         Assert.Equal((Dec(9), Dec(20)), (mini[0].PeriodStart, mini[^1].PeriodStart));
     }
+
+    [Fact]
+    public void A_monthly_mini_heat_map_stays_within_12_weeks()
+    {
+        clock.Now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var save = tracker.CreateHabit(new NewHabit("Save", 100, "€", Period: Period.Month));
+        clock.Now = new DateTime(2026, 12, 20, 9, 0, 0);
+
+        Assert.Equal([10, 11, 12], tracker.MiniHeatMap(save).Select(c => c.PeriodStart.Month));
+    }
 }

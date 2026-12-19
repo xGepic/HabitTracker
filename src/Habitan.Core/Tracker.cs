@@ -376,8 +376,10 @@ public sealed class Tracker
     /// <summary>One cell per Period from the Habit's Start to the current Period.</summary>
     public IReadOnlyList<HeatCell> HeatMap(Guid habitId) => HistoryOf(habits[habitId]).HeatMap();
 
-    /// <summary>The heat map's 12 most recent Periods.</summary>
-    public IReadOnlyList<HeatCell> MiniHeatMap(Guid habitId) => HeatMap(habitId).TakeLast(12).ToList();
+    /// <summary>The heat map's most recent Periods within 12 weeks: 12 days or weeks, or 3 months.</summary>
+    public IReadOnlyList<HeatCell> MiniHeatMap(Guid habitId) => HeatMap(habitId).TakeLast(MiniSize(habits[habitId].Period)).ToList();
+
+    public static int MiniSize(Period p) => p == Period.Month ? 3 : 12;
 
     /// <summary>
     /// One cell per Period of <paramref name="period"/> from the one containing <paramref name="from"/> to the current one:

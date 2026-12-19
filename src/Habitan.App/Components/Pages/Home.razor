@@ -83,7 +83,7 @@
                             {
                                 var mini = Tracker.MiniHeatMap(h.Id);
                                 <div class="chips mini" aria-hidden="true">
-                                    @for (var i = mini.Count; i < 12; i++) { <i class="none"></i> }
+                                    @for (var i = mini.Count; i < Tracker.MiniSize(h.Habit.Period); i++) { <i class="none"></i> }
                                     @foreach (var c in mini)
                                     {
                                         var level = Ui.Level(c.Intensity);

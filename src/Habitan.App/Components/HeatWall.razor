@@ -1,4 +1,4 @@
-@* A Habit's own heat map wall. Daily: 26 weeks, a column per week. Weekly: 52 weeks in two rows. Monthly: the calendar year. *@
+@* A heat map wall, at most the last 12 weeks. Daily: a column per week. Weekly: one row. Monthly: the last 3 months. *@
 @{
     var byStart = Cells.ToDictionary(c => c.PeriodStart);
 }
@@ -27,7 +27,7 @@
 </div>
 @if (Period == Period.Month)
 {
-    <div class="months-l">@foreach (var m in "JFMAMJJASOND") { <span>@m</span> }</div>
+    <div class="months-l">@foreach (var m in Window()) { <span>@m.ToString("MMM", Ui.Culture)</span> }</div>
 }
 @if (!IsBreak)
 {
@@ -43,16 +43,16 @@
     [Parameter] public string? LegendEnd { get; set; }
 
     // shortcut: shows a fixed recent window, so history older than it is not drawn; add paging if long histories need it.
-    string Title => Period switch { Period.Day => T("Last 26 weeks"), Period.Week => T("Last 52 weeks"), _ => Today.Year.ToString() };
-    int Cols => Period switch { Period.Day => 26, Period.Week => 26, _ => 12 };
+    string Title => Period == Period.Month ? T("Last 3 months") : T("Last 12 weeks");
+    int Cols => Period == Period.Month ? 3 : 12;
 
     IEnumerable<DateOnly> Window()
     {
         var (first, count) = Period switch
         {
-            Period.Day => (Periods.WeeksBack(Today, 25), 26 * 7),
-            Period.Week => (Periods.WeeksBack(Today, 51), 52),
-            _ => (new DateOnly(Today.Year, 1, 1), 12),
+            Period.Day => (Periods.WeeksBack(Today, 11), 12 * 7),
+            Period.Week => (Periods.WeeksBack(Today, 11), 12),
+            _ => (Periods.Start(Period.Month, Today).AddMonths(-2), 3),
         };
         for (var (p, i) = (first, 0); i < count; p = Periods.Next(Period, p), i++) yield return p;
     }

@@ -31,9 +31,9 @@
         @* Mood (ticket 22): Awful is the palest set cell, Great the deepest; a day without a Mood stays empty. *@
         <div class="map">
             <h2>@T("Mood")</h2>
-            <h3>@T("Last 26 weeks")</h3>
-            <div class="wall" style="--c:var(--acc);--cols:26" role="img" aria-label="@T("Mood on {0} days", moods.Count(m => m.Key >= MoodStart))">
-                @for (var d = MoodStart; d < MoodStart.AddDays(26 * 7); d = d.AddDays(1))
+            <h3>@T("Last 12 weeks")</h3>
+            <div class="wall" style="--c:var(--acc);--cols:12" role="img" aria-label="@T("Mood on {0} days", moods.Count(m => m.Key >= MoodStart))">
+                @for (var d = MoodStart; d < MoodStart.AddDays(12 * 7); d = d.AddDays(1))
                 {
                     if (d > Tracker.Today || !moods.TryGetValue(d, out var m))
                     {
@@ -120,15 +120,15 @@
 
     static string Score(HabitScore? s) => s == null ? "" : T("{0} of {1}", s.Met, s.Judged);
 
-    /// <summary>Monday 25 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
-    DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 25);
+    /// <summary>Monday 11 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
+    DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 11);
 
     static string Avg(double average) => $"{Face(NearestMood(average))} {MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
 
     static (Period, string)[] Maps => [(Period.Day, T("Daily habits")), (Period.Week, T("Weekly habits")), (Period.Month, T("Monthly habits"))];
 
     // HeatWall draws a Period with no eligible Habits (Share null) as an empty cell, not as 0%.
-    IReadOnlyList<HeatCell> Cells(Period period) => Tracker.OverallHeatMap(period, Tracker.Today.AddYears(-1))
+    IReadOnlyList<HeatCell> Cells(Period period) => Tracker.OverallHeatMap(period, Tracker.Today.AddMonths(-3)) // HeatWall shows the last 12 weeks of it
         .Where(c => c.Share != null)
         .Select(c => new HeatCell(c.PeriodStart, c.Share!.Value, false, c.Current, c.Share == 1 ? PeriodState.Met : PeriodState.InProgress))
         .ToList();
