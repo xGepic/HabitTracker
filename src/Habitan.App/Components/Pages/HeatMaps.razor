@@ -45,6 +45,8 @@
                     }
                 }
             </div>
+            <div class="wrange"><span>@MoodStart.ToString(T("d MMM"), Ui.Culture)</span><span>@T("Today")</span></div>
+            <p class="wnote">@T("Each column is a week, Monday at the top. An empty square: no Mood that day.")</p>
             <div class="legend" style="--c:var(--acc)">@T("Awful")<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@T("Great")</div>
             @* Ticket 39 *@
             <h3 class="wkh">@T("By weekday")</h3>

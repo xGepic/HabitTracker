@@ -29,9 +29,31 @@
 {
     <div class="months-l">@foreach (var m in Window()) { <span>@m.ToString("MMM", Ui.Culture)</span> }</div>
 }
-@if (!IsBreak)
+else
+{
+    <div class="wrange"><span>@Window().First().ToString(T("d MMM"), Ui.Culture)</span><span>@(Period == Period.Day ? T("Today") : T("This week"))</span></div>
+    <p class="wnote">@(Period == Period.Day ? T("Each column is a week, Monday at the top.") : T("Each square is a week."))</p>
+}
+@if (IsBreak)
+{
+    <div class="legend" style="--c:@Glaze"><span class="cell" data-l="4"></span>@T("Within the Limit")<span class="gap"></span><span class="cell brk-over"></span>@T("Over the Limit")</div>
+}
+else
 {
     <div class="legend" style="--c:@Glaze">0%<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@(LegendEnd ?? T("Goal"))</div>
+}
+@* The special marks, only those this wall shows. *@
+@{
+    var shown = Window().Where(p => p <= Today && byStart.ContainsKey(p)).Select(p => byStart[p]).ToList();
+}
+@if (shown.Any(c => c.State == PeriodState.Paused || c.Mended || c.Stretched || c.Eased))
+{
+    <div class="legend" style="--c:@Glaze">
+        @if (shown.Any(c => c.State == PeriodState.Paused)) { <span class="cell paused"></span>@T("Paused")<span class="gap"></span> }
+        @if (shown.Any(c => c.Mended)) { <span class="cell mended" data-l="4"></span>@T("Met again after a miss")<span class="gap"></span> }
+        @if (shown.Any(c => c.Stretched)) { <span class="cell gold" data-l="4"></span>@T("Stretch goal")<span class="gap"></span> }
+        @if (shown.Any(c => c.Eased)) { <span class="cell eased" data-l="4"></span>@T("Bad day") }
+    </div>
 }
 
 @code {

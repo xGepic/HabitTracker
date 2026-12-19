@@ -82,7 +82,7 @@
                             @if (h.Habit.Style == DisplayStyle.MiniMap)
                             {
                                 var mini = Tracker.MiniHeatMap(h.Id);
-                                <div class="chips mini" aria-hidden="true">
+                                <div class="chips mini" aria-hidden="true" title="@(h.Habit.Period switch { Period.Day => T("Last 12 days"), Period.Week => T("Last 12 weeks"), _ => T("Last 3 months") })">
                                     @for (var i = mini.Count; i < Tracker.MiniSize(h.Habit.Period); i++) { <i class="none"></i> }
                                     @foreach (var c in mini)
                                     {
@@ -111,6 +111,8 @@
 </main>
 
 <aside class="side @(sideOpen ? "open" : "")" aria-label="@T("Habit")">
+    @* Wide screens: the back button is hidden there, so this closes the panel. *@
+    <button class="iconbtn sideclose" type="button" aria-label="@T("Close")" title="@T("Close")" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button>
     @if (mode == Side.Editor)
     {
         <form id="editor" class="@(form.Direction == Direction.Break ? "brk" : "")" @onsubmit="Save">
