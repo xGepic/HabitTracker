@@ -16,12 +16,15 @@ public static class MauiProgram
 			});
 
 		builder.Services.AddMauiBlazorWebView();
-		var (clock, log, device) = (new SystemClock(), new SqliteOpLog(Path.Combine(FileSystem.AppDataDirectory, "habitan.db")), DeviceId());
+		// HABITAN_DEMO=1: sample data in its own database, never synced, so real data and OneDrive stay untouched.
+		var demo = Environment.GetEnvironmentVariable("HABITAN_DEMO") == "1";
+		var (clock, log, device) = (new SystemClock(), new SqliteOpLog(Path.Combine(FileSystem.AppDataDirectory, demo ? "habitan-demo.db" : "habitan.db")), DeviceId());
+		if (demo && !log.Load().Any()) DemoData.Seed(log, device, clock.Now);
 		var tracker = new Tracker(clock, log, device);
 		var account = new OneDriveAccount();
 		builder.Services.AddSingleton(tracker);
 		builder.Services.AddSingleton(account);
-		builder.Services.AddSingleton(new SyncService(tracker, log, device, clock, () => account.Store));
+		builder.Services.AddSingleton(new SyncService(tracker, log, device, clock, () => demo ? null : account.Store));
 
 #if DEBUG
 		builder.Services.AddBlazorWebViewDeveloperTools();
