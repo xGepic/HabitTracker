@@ -59,26 +59,4 @@ public class HeatMapTests
         Assert.Equal([new DateOnly(2026, 11, 30), Dec(7)], cells.Select(c => c.PeriodStart));
         Assert.Equal([0.5m, 0m], cells.Select(c => c.Intensity));
     }
-
-    [Fact]
-    public void The_mini_heat_map_is_the_12_most_recent_periods()
-    {
-        var water = tracker.CreateHabit(new NewHabit("Water", 1, "L"));
-        Today(20);
-
-        var mini = tracker.MiniHeatMap(water);
-
-        Assert.Equal(12, mini.Count);
-        Assert.Equal((Dec(9), Dec(20)), (mini[0].PeriodStart, mini[^1].PeriodStart));
-    }
-
-    [Fact]
-    public void A_monthly_mini_heat_map_stays_within_12_weeks()
-    {
-        clock.Now = new DateTime(2026, 1, 5, 9, 0, 0);
-        var save = tracker.CreateHabit(new NewHabit("Save", 100, "€", Period: Period.Month));
-        clock.Now = new DateTime(2026, 12, 20, 9, 0, 0);
-
-        Assert.Equal([10, 11, 12], tracker.MiniHeatMap(save).Select(c => c.PeriodStart.Month));
-    }
 }

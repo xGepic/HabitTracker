@@ -66,43 +66,38 @@
             <label class="sr" for="jr-search">@T("Search the Journal")</label>
             <input class="input" id="jr-search" type="search" placeholder="@T("Search the Journal")" @bind="search" @bind:event="oninput" @bind:after="Reload">
         </div>
+        @* One card per entry: its day and time above it, the text, then its actions. *@
         @foreach (var date in entries.GroupBy(e => e.Date))
         {
             var on = Shown == date.Key;
-            <h2 class="cap jdate @(on ? "jsel" : "")" id="jd-@date.Key.ToString("yyyy-MM-dd")">@DayTitle(date.Key)@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true">@Face(dm)</span><span class="sr">@MoodName(dm)</span></span> }</h2>
-            <div class="list @(on ? "jsel" : "")">
-                @foreach (var e in date)
-                {
-                    <div class="li wrap" @key="e.Id">
-                        @* The time is when it was written, so it is only shown for an entry written on its own day. *@
-                        <span class="when">@(DateOnly.FromDateTime(e.Written) == e.Date ? e.Written.ToString("HH:mm") : "")</span>
-                        <div class="grow">
-                            @if (editing == e.Id)
-                            {
-                                <form @onsubmit="() => Save(e)">
-                                    <label class="sr" for="jr-@e.Id">@T("Journal entry")</label>
-                                    <textarea class="input" id="jr-@e.Id" rows="4" @bind="editText"></textarea>
-                                    <div class="jbar"><button class="ghost">@T("Save")</button><button class="link" type="button" @onclick="() => editing = null">@T("Cancel")</button></div>
-                                </form>
-                            }
-                            else
-                            {
-                                <div class="jtext">@e.Text</div>
-                            }
-                        </div>
-                        @if (editing != e.Id)
-                        {
+            @foreach (var (e, n) in date.Select((e, n) => (e, n)))
+            {
+                @* The time is when it was written, so it is only shown for an entry written on its own day. The calendar scrolls to the day's first entry. *@
+                <h2 class="cap jdate @(on ? "jsel" : "")" id="@(n == 0 ? $"jd-{date.Key:yyyy-MM-dd}" : null)" @key="(e.Id, 0)">@DayTitle(date.Key)@if (DateOnly.FromDateTime(e.Written) == e.Date) { <span class="jtime">@e.Written.ToString("HH:mm")</span> }@if (Tracker.MoodOn(date.Key) is { } dm) { <span class="jface" title="@MoodName(dm)"><span aria-hidden="true">@Face(dm)</span><span class="sr">@MoodName(dm)</span></span> }</h2>
+                <div class="list jentry @(on ? "jsel" : "")" @key="e.Id">
+                    @if (editing == e.Id)
+                    {
+                        <form @onsubmit="() => Save(e)">
+                            <label class="sr" for="jr-@e.Id">@T("Journal entry")</label>
+                            <textarea class="input" id="jr-@e.Id" rows="4" @bind="editText"></textarea>
+                            <div class="jbar"><button class="ghost">@T("Save")</button><button class="link" type="button" @onclick="() => editing = null">@T("Cancel")</button></div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="jtext">@e.Text</div>
+                        <div class="jbar">
                             <button class="link" @onclick="() => (editing, editText, confirm) = (e.Id, e.Text, null)">@T("Edit")</button>
                             <button class="link danger" @onclick="() => confirm = e.Id">@T("Delete")</button>
-                        }
-                        <div class="confirm full @(confirm == e.Id ? "on" : "")">
-                            <span>@T("Delete this Journal entry? This can't be undone.")</span>
-                            <button class="ghost danger" @onclick="() => Do(() => Tracker.DeleteJournal(e.Id))">@T("Delete entry")</button>
-                            <button class="link" @onclick="() => confirm = null">@T("Keep it")</button>
                         </div>
+                    }
+                    <div class="confirm @(confirm == e.Id ? "on" : "")">
+                        <span>@T("Delete this Journal entry? This can't be undone.")</span>
+                        <button class="ghost danger" @onclick="() => Do(() => Tracker.DeleteJournal(e.Id))">@T("Delete entry")</button>
+                        <button class="link" @onclick="() => confirm = null">@T("Keep it")</button>
                     </div>
-                }
-            </div>
+                </div>
+            }
         }
         @if (entries.Count == 0)
         {

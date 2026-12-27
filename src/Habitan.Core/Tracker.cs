@@ -74,12 +74,18 @@ public sealed class Tracker
         return habit.Id;
     }
 
-    /// <summary>Edits everything but Period and Direction. A changed Goal or Limit applies from the current Period on.</summary>
-    public void EditHabit(Guid id, NewHabit h)
+    /// <summary>
+    /// Edits everything but Period and Direction. A changed Goal or Limit applies from the current Period on.
+    /// <paramref name="rescale"/> (ticket 57): the Unit changed and one old unit is this many new ones, so the Check-ins and
+    /// Goals so far are converted and the history reads the same. <paramref name="h"/> is in the new Unit already.
+    /// </summary>
+    public void EditHabit(Guid id, NewHabit h, decimal? rescale = null)
     {
         var old = habits[id];
         if (h.Period != old.Period || h.Direction != old.Direction) throw new ArgumentException("A Habit's Period and Direction can't be changed.");
+        if (rescale <= 0) throw new ArgumentException("A conversion must be greater than 0.");
         var habit = Validated(h, id, old.Created, h.GroupId == GroupOf(old) ? old.Order : NextOrder(h.GroupId)) with { Archived = old.Archived, Graduated = old.Graduated };
+        if (rescale is { } factor && factor != 1) Record(new HabitRescaled(clock.Now, id, factor));
         var version = HistoryOf(old).VersionAt(Periods.Start(old.Period, Today)); // not Progress: a Bad day eases its Amount
         if (habit != old) Record(new HabitUpserted(clock.Now, habit));
         if (h.Amount != version.Amount || Stretch(h) != version.Stretch)
@@ -376,11 +382,6 @@ public sealed class Tracker
     /// <summary>One cell per Period from the Habit's Start to the current Period.</summary>
     public IReadOnlyList<HeatCell> HeatMap(Guid habitId) => HistoryOf(habits[habitId]).HeatMap();
 
-    /// <summary>The heat map's most recent Periods within 12 weeks: 12 days or weeks, or 3 months.</summary>
-    public IReadOnlyList<HeatCell> MiniHeatMap(Guid habitId) => HeatMap(habitId).TakeLast(MiniSize(habits[habitId].Period)).ToList();
-
-    public static int MiniSize(Period p) => p == Period.Month ? 3 : 12;
-
     /// <summary>
     /// One cell per Period of <paramref name="period"/> from the one containing <paramref name="from"/> to the current one:
     /// the share of eligible Habits with that Period that were Met. Eligible: Start on or before the Period's end, and not
@@ -521,6 +522,15 @@ public sealed class Tracker
             case PauseDeleted p: pauses.Remove(p.PauseId); break;
             case BadDaySet { Bad: true } b: badDays.Add(b.Date); break;
             case BadDaySet b: badDays.Remove(b.Date); break;
+            // Replay is in time order, so this converts what the Habit holds so far; whatever follows is in the new Unit.
+            // Only multiplied, never rounded: sums stay exact, so a Period that was Met stays Met.
+            // shortcut: a Check-in logged in the old Unit on a device that hadn't synced the conversion yet is read in the new Unit; correct it by hand.
+            case HabitRescaled r:
+                for (var i = 0; i < goals.Count; i++)
+                    if (goals[i] is var g && g.HabitId == r.HabitId) goals[i] = g with { Amount = g.Amount * r.Factor, Stretch = g.Stretch * r.Factor };
+                for (var i = 0; i < checkIns.Count; i++)
+                    if (checkIns[i] is var c && c.HabitId == r.HabitId) checkIns[i] = c with { Amount = c.Amount * r.Factor };
+                break;
             case GoalVersionAdded g when !IsArchived(g.Version.HabitId): goals.Add(g.Version); break;
             case CheckInAdded c when live.Add(c.CheckIn.Id): checkIns.Add(c.CheckIn); break;
             case CheckInDeleted d when live.Remove(d.CheckInId): checkIns.RemoveAll(c => c.Id == d.CheckInId); break;

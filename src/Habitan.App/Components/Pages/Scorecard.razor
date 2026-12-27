@@ -15,7 +15,7 @@
         <div class="list">
             @foreach (var (e, i) in entries.Select((e, i) => (e, i)))
             {
-                <div class="li" @key="e.Id">
+                <div class="li score" @key="e.Id">
                     <div class="grow">
                         @if (editing == e.Id)
                         {

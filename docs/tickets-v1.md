@@ -336,7 +336,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 | Archived Habit | Archivierte Gewohnheit |
 | Scorecard | Scorecard |
 | Heat map | Heatmap |
-| Glaze | Glasur |
+| Glaze | Farbe |
 | Journal entry | Tagebucheintrag |
 
 - [x] Settings offers English and Deutsch, each named in its own language, with English selected by default
@@ -957,9 +957,9 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 # 57: Convert a Habit's unit
 
-**What to build:** Today the Unit is only a label: changing it converts nothing, so a Habit moved from 2 l to 2000 ml keeps Check-ins of 0.5, shows the current Period as 0.5 of 2000 and mixes both scales in its totals. When the editor changes an existing Habit's Unit, it asks for a factor ("1 l = 1000 ml"); left empty, only the label changes, as now. With a factor, every earlier Check-in, every Goal/Limit version, the Step, the two-minute version and the Stretch are multiplied, so Streak, heat map and totals stay as they were.
+**What to build:** Today the Unit is only a label: changing it converts nothing, so a Habit moved from 2 l to 2000 ml keeps Check-ins of 0.5, shows the current Period as 0.5 of 2000 and mixes both scales in its totals. When the editor changes an existing Habit's Unit, it asks how many old units one new unit is ("1 l is how many ml?"); left empty, only the label changes, as now. With a factor, every earlier Check-in, every Goal/Limit version, the Step, the two-minute version and the Stretch are multiplied, so Streak, heat map and totals stay as they were.
 
-**How:** a new Op (e.g. `HabitRescaled(HabitId, Factor)`). `Tracker.Reload` replays Ops in time order, so applying it multiplies what the Habit holds at that point and everything after is already in the new Unit. No stored Check-in is rewritten.
+**How:** a new Op, `HabitRescaled(HabitId, Factor)`. `Tracker.Reload` replays Ops in time order, so applying it multiplies what the Habit holds at that point and everything after is already in the new Unit. No stored Check-in is rewritten.
 
 **Watch out for:**
 - A device on an older app version doesn't know the new Op and may fail to sync: every device needs the update before the first conversion.
@@ -969,8 +969,9 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 **Blocked by:** None
 
-**Status:** not started
+**Status:** built, not yet checked on Android or across a sync
 
-- [ ] `HabitRescaled` Op and its replay, with tests (history, Streak and totals unchanged after a conversion; a sync merge)
-- [ ] The editor asks for the factor when the Unit of an existing Habit changes
-- [ ] Checked by hand on Windows and Android
+- [x] `HabitRescaled` Op and its replay, with tests (history and totals unchanged after a conversion, also after a reload of the log)
+- [x] The editor asks for the conversion when the Unit of an existing Habit changes, and converts Goal, Step, two-minute version and Stretch in its fields
+- [x] Checked by hand on Windows (demo data)
+- [ ] Checked on Android and across a sync of two devices

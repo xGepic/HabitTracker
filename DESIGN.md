@@ -25,6 +25,19 @@ colors:
   glaze-teal: "#2E7C8C"
   glaze-plum: "#6E4A7E"
   glaze-graphite: "#4A5559"
+  glaze-indigo: "#4F55A8"
+  glaze-rose: "#B24C7C"
+  glaze-red: "#C4473A"
+  glaze-sky: "#8FBDE8"
+  glaze-periwinkle: "#A9AEEF"
+  glaze-lavender: "#C9A6E4"
+  glaze-pink: "#F2A3C4"
+  glaze-coral: "#F4A08F"
+  glaze-yellow: "#F0D264"
+  glaze-lime: "#BFD873"
+  glaze-mint: "#8FD9B4"
+  glaze-aqua: "#86D3D8"
+  glaze-sand: "#D4C3A5"
   oxblood: "#8E2B2B"
 typography:
   display:
@@ -162,7 +175,7 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 - **Jade Glaze** and **Amber Glaze** (accent-jade, accent-amber, each with a soft companion): the two alternative accents, applied with `:root[data-accent="jade"|"amber"]`. They replace `--acc` and `--acc-soft` only. Confirmed by the user.
 
 ### Secondary
-- **The Kiln Set** (glaze-slate, glaze-jade, glaze-moss, glaze-ochre, glaze-teal, glaze-plum, glaze-graphite): the per-Habit glazes a Build Habit picks in the editor. A Habit's glaze fills its tile, its Habit heat map and its dots. The CSS also carries `--g-oxblood` in the set, but the editor's Build picker leaves it out.
+- **The Kiln Set** (twenty glazes, five to a row in the editor: ten deep ones, slate, indigo, plum, rose, red, ochre, moss, jade, teal and graphite, then a pastel of each, sky, periwinkle, lavender, pink, coral, yellow, lime, mint, aqua and sand): the per-Habit glazes a Build Habit picks in the editor. The German UI calls a glaze "Farbe". Ink on a glaze follows its lightness: near-white on a deep glaze, dark on a pastel. On the light wall a pastel used as ink (the Streak numeral, the icon on an unfilled tile) is darkened until it reads. A Habit's glaze fills its tile, its Habit heat map and its dots. The CSS also carries `--g-oxblood` in the set, but the editor's Build picker leaves it out.
 
 ### Tertiary
 - **Oxblood** (oxblood, `--brk`): reserved for Break Habits (tile outline, notches, Limit-exceeded cells, Break dots) and for destructive text actions.
@@ -178,7 +191,7 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 ### Named Rules
 **The Accent Is the App's Voice Rule.** The accent marks only the app's own state: Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood graph. It never colours a Habit, and text links are ink.
 
-**The Thin Wash Rule.** A Build Habit's glaze shows at rest as a thin wash, `--wash` (18%, 30% in dark) mixed into bisque-sunk: on the empty tile, the Ring's unpoured track and unlit dots. A Met Build row carries half of it over bisque. The tile icon and the row's Streak numeral take the glaze mixed with ink (65% and 72%), which keeps them at 3:1 or better. Mini-map and heat-map cells are exempt, because their empty step belongs to the Five-Step Ramp. Break Habits take no wash, and a Break Streak stays ink.
+**The Thin Wash Rule.** A Build Habit's glaze shows at rest as a thin wash, `--wash` (18%, 30% in dark) mixed into bisque-sunk: on the empty tile, the Ring's unpoured track and unlit dots. A Met Build row carries half of it over bisque. The tile icon and the row's Streak numeral take the glaze mixed with ink (65% and 72%), which keeps them at 3:1 or better. Heat-map cells are exempt, because their empty step belongs to the Five-Step Ramp. Break Habits take no wash, and a Break Streak stays ink.
 
 **The Oxblood Is Break Rule.** Break Habits always use the oxblood outline with one notch per occurrence and are never filled. Build Habits use the kiln set, and the Build picker never offers oxblood.
 
@@ -275,7 +288,7 @@ Solid and tactile, never outlined in the accent.
 The primary action of every row: tap to pour one Step, long-press to enter an amount.
 - **Build:** a 56px tile in the thin wash of its glaze. The Habit's glaze rises from the bottom to the Progress level (`--p`) over 0.55s on the pour easing, with a meniscus and the gloss highlight. The icon is the glaze darkened with ink and turns white where the glaze covers it. When the tile becomes Met, the accent Met rim fires with a 0.6s white gloss sweep.
 - **Break:** a bisque tile with a 2px oxblood inset outline, an oxblood icon and one 5px by 12px oxblood notch per occurrence. Going over the Limit tints it to 16% oxblood. It is never filled with glaze. Within the Limit it takes the same accent Met rim.
-- **Variants:** Ring (the glazed dish), Dots (18px chips), Mini map (13px chips). Break dots are oxblood outlines that fill oxblood per occurrence.
+- **Variants:** Ring (the glazed dish), Dots (18px chips), Check (an empty tile that fills and takes a check mark; only for a Habit one tap finishes: a Goal of 1, no timer). Break dots are oxblood outlines that fill oxblood per occurrence.
 
 ### Week Strip
 Seven 52px days, each filled from the bottom with the accent by that day's share of daily Habits Met. The label is ink over bisque and white over the glaze. Today has a 2px ink outline; the selected past day has an accent outline; future days are transparent with an edge outline.

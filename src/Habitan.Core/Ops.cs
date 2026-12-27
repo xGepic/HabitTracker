@@ -8,6 +8,7 @@ namespace Habitan.Core;
 [JsonDerivedType(typeof(HabitDeleted), "habit-")]
 [JsonDerivedType(typeof(HabitArchived), "habit-archive")]
 [JsonDerivedType(typeof(HabitRestored), "habit-restore")]
+[JsonDerivedType(typeof(HabitRescaled), "habit-rescale")]
 [JsonDerivedType(typeof(GoalVersionAdded), "goal")]
 [JsonDerivedType(typeof(CheckInAdded), "checkin+")]
 [JsonDerivedType(typeof(CheckInDeleted), "checkin-")]
@@ -48,6 +49,11 @@ public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At) { public o
 public sealed record HabitArchived(DateTime At, Guid HabitId, DateOnly On, bool Graduated = false) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
 /// <summary>Brings an Archived Habit back. The only way out of the archive, so an edit made offline elsewhere can't.</summary>
 public sealed record HabitRestored(DateTime At, Guid HabitId) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
+/// <summary>
+/// The Habit's Unit changed (ticket 57): every Check-in and Goal it has so far is multiplied by <paramref name="Factor"/>.
+/// The Habit itself (Unit, Step, two-minute version) comes with the <see cref="HabitUpserted"/> recorded right after.
+/// </summary>
+public sealed record HabitRescaled(DateTime At, Guid HabitId, decimal Factor) : Op(At) { public override Guid[] DiesWith() => [HabitId]; }
 public sealed record GoalVersionAdded(DateTime At, GoalVersion Version) : Op(At) { public override Guid[] DiesWith() => [Version.HabitId]; }
 public sealed record CheckInAdded(DateTime At, CheckIn CheckIn) : Op(At) { public override Guid[] DiesWith() => [CheckIn.Id, CheckIn.HabitId]; }
 /// <summary>A tombstone: the Check-in stays deleted whatever order Ops arrive in.</summary>

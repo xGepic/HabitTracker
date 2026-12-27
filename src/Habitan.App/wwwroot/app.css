@@ -47,20 +47,49 @@ h1:focus {
 }
 
 /* fixed after creation */
-.chips i.none {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--edge)
+/* the Check style is offered only to a Habit one tap finishes */
+.styles input:disabled+span {
+  opacity: .45
 }
 
-/* mini map: before the Start */
-.chips.mini i.cell {
-  aspect-ratio: auto
+.styles+small {
+  display: block;
+  margin-top: 8px
 }
 
-/* mini map: the heat map's cells at chip size */
-.chips.mini i.now {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 1px
+/* The kiln set beyond the first seven: three more deep glazes, then a pastel of each of the ten (ids: Core's Glazes.Kiln) */
+:root {
+  --g-indigo: #4F55A8;
+  --g-rose: #B24C7C;
+  --g-red: #C4473A;
+  --g-sky: #8FBDE8;
+  --g-periwinkle: #A9AEEF;
+  --g-lavender: #C9A6E4;
+  --g-pink: #F2A3C4;
+  --g-coral: #F4A08F;
+  --g-yellow: #F0D264;
+  --g-lime: #BFD873;
+  --g-mint: #8FD9B4;
+  --g-aqua: #86D3D8;
+  --g-sand: #D4C3A5
+}
+
+/* five glazes to a row */
+#e-glaze .swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 36px)
+}
+
+/* A pastel glaze needs other inks than a deep one. On the glaze: dark ink once the glaze is light. On a light wall, where
+   a Habit's glaze is itself the ink (its Streak, the icon on an unfilled tile): the glaze darkened until it reads. */
+@supports (color: oklch(from red l c h)) {
+  .tile {
+    --on-glaze: oklch(from var(--c, #000) clamp(.25, (.72 - l) * 99, .98) .01 h)
+  }
+
+  :root:not([data-theme="dark"]) :is(.row:not(:has(.tile.brk)) .streak b, .tile:not(.brk, .full) svg.i:not(.on)) {
+    color: oklch(from var(--c, var(--ink-2)) min(l, .5) c h)
+  }
 }
 
 .li.wrap {
@@ -122,6 +151,24 @@ form.inline {
   .tab.sync {
     display: none
   }
+
+  /* Scorecard: the text takes the row and the rating and buttons the next, so neither covers the other */
+  .li.score {
+    flex-wrap: wrap
+  }
+
+  .li.score .grow {
+    flex-basis: 100%
+  }
+
+  .li.score .rate {
+    margin-right: auto
+  }
+
+  /* its two links may wrap: both then start at the left edge */
+  .li.score .link {
+    margin: 4px 14px 0 0
+  }
 }
 
 .tab.sync {
@@ -133,8 +180,19 @@ form.inline {
   cursor: default
 }
 
-.jwrite {
+.jwrite,
+.jentry {
   padding: 12px 14px
+}
+
+/* an entry's Edit and Delete sit under its text */
+.jentry .jbar {
+  justify-content: flex-start;
+  gap: 18px
+}
+
+.jtime::before {
+  content: " · "
 }
 
 .jbar {

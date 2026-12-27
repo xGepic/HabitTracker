@@ -79,18 +79,6 @@
                             {
                                 <div class="chips @(h.IsBreak ? "brk" : "")" aria-hidden="true">@for (var i = 0; i < dots.Count; i++) { <i class="@(i < dots.On ? "on" : "")"></i> }</div>
                             }
-                            @if (h.Habit.Style == DisplayStyle.MiniMap)
-                            {
-                                var mini = Tracker.MiniHeatMap(h.Id);
-                                <div class="chips mini" aria-hidden="true" title="@(h.Habit.Period switch { Period.Day => T("Last 12 days"), Period.Week => T("Last 12 weeks"), _ => T("Last 3 months") })">
-                                    @for (var i = mini.Count; i < Tracker.MiniSize(h.Habit.Period); i++) { <i class="none"></i> }
-                                    @foreach (var c in mini)
-                                    {
-                                        var level = Ui.Level(c.Intensity);
-                                        <i class="cell @(c.Over ? "brk-over" : "") @(c.State == PeriodState.Paused ? "paused" : "") @(c.Current ? "now" : "") @Ui.CellExtras(c)" data-l="@(level > 0 && !c.Over && c.State != PeriodState.Paused ? level : null)"></i>
-                                    }
-                                </div>
-                            }
                         </button>
                         <div class="streak"><b>@streak</b><span>@Ui.StreakUnit(h.Habit.Period, streak)</span></div>
                         <span class="grip" data-sort-grip aria-hidden="true" title="@T("Drag to reorder")">⠿</span>
@@ -151,8 +139,13 @@
             </div>
             <div class="pair">
                 <label class="field"><span>@(form.Direction == Direction.Break ? T("Limit per {0}", Ui.StreakUnit(form.Period, 1)) : T("Goal per {0}", Ui.StreakUnit(form.Period, 1)))</span><input class="input" inputmode="decimal" @bind="form.Amount"></label>
-                <label class="field"><span>@T("Unit")</span><input class="input" @bind="form.Unit"></label>
+                <label class="field"><span>@T("Unit")</span><input class="input" @bind:get="form.Unit" @bind:set="SetUnit"></label>
             </div>
+            @if (Converting)
+            {
+                @* Ticket 57: asked this way round, the usual answers are whole numbers (1 km is 1000 m, 1 h is 60 min). *@
+                <label class="field"><span>@T("1 {0} is how many {1}?", form.Unit.Trim(), unitWas)</span><input class="input" inputmode="decimal" @bind:get="per" @bind:set="Convert" placeholder="@T("Optional")"><small>@T("Optional. Converts the Check-ins so far, the Goal or Limit and the Step. Empty: only the name of the Unit changes.")</small></label>
+            }
             @if (editingId != null)
             {
                 <p class="field"><small>@T("A changed {0} applies from the current Period on; earlier Periods keep theirs.", form.Direction == Direction.Break ? T("Limit") : T("Goal"))</small></p>
@@ -212,8 +205,9 @@
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Tile)" @onchange="() => form.Style = DisplayStyle.Tile"><span><span class="tile" style="--p:60%"><span class="glaze"></span></span>@T("Tile")</span></label>
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Ring)" @onchange="() => form.Style = DisplayStyle.Ring"><span><span class="tile dish" style="--p:60%"></span>@T("Ring")</span></label>
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Dots)" @onchange="() => form.Style = DisplayStyle.Dots"><span><span class="chips" style="margin:9px 0"><i class="on"></i><i class="on"></i><i></i></span>@T("Dots")</span></label>
-                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.MiniMap)" @onchange="() => form.Style = DisplayStyle.MiniMap"><span><span class="chips mini" style="margin:11px 0"><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span>@T("Mini map")</span></label>
+                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Check)" disabled="@(!Checkable)" @onchange="() => form.Style = DisplayStyle.Check"><span><span class="tile full" style="--p:100%"><span class="glaze"></span><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span>@T("Check")</span></label>
                 </div>
+                <small>@T("A check is for habits done with one tap: a Goal of 1, without a timer.")</small>
             </div>
             <label class="field">
                 <span>@T("Group")</span>
@@ -563,6 +557,7 @@
     void OpenEditor(HabitProgress? h)
     {
         (editingId, error, mode, sideOpen) = (h?.Id, null, Side.Editor, true);
+        (unitWas, per, unconverted) = (h == null ? "" : Ui.Unit(h.Unit), "", null);
         form = h == null ? new HabitForm() : new HabitForm
         {
             Name = h.Name, Direction = h.Habit.Direction, Period = h.Habit.Period, Amount = Ui.Num(h.Amount), Unit = Ui.Unit(h.Unit),
@@ -604,6 +599,35 @@
 
     void UseTimer() => (form.Timer, form.Unit) = (true, "min");
 
+    /// <summary>What a tap can tick off: the same rule as <see cref="HabitProgress.IsCheckbox"/>, on the form.</summary>
+    bool Checkable => form.Direction == Direction.Build && !form.Timer && Ui.ParseAmount(form.Amount) == 1;
+
+    // ---- converting the Unit (ticket 57): the amount fields follow the conversion, so what is saved is what is shown ----
+    string unitWas = "", per = "";
+    (string Amount, string Step, string Small, string Stretch)? unconverted;
+
+    /// <summary>An existing Habit whose Unit was retyped. Not a timer's: that always logs minutes.</summary>
+    bool Converting => editingId != null && !form.Timer && !string.IsNullOrWhiteSpace(form.Unit) && form.Unit.Trim() != unitWas;
+
+    /// <summary>What one old unit is in new ones; null without a usable answer.</summary>
+    decimal? Factor => Converting && Ui.ParseAmount(per) is { } n and > 0 ? 1 / n : null;
+
+    void SetUnit(string? unit)
+    {
+        form.Unit = unit ?? "";
+        if (!Converting) Convert(""); // back to the old Unit: the amounts go back too
+    }
+
+    void Convert(string? answer)
+    {
+        per = answer ?? "";
+        var from = unconverted ??= (form.Amount, form.Step, form.Small, form.Stretch); // always from the amounts as they were, so retyping doesn't add up rounding
+        var factor = Factor ?? 1;
+        string To(string s) => Ui.ParseAmount(s) is { } v ? (v * factor).ToString("0.############################", Ui.Culture) : s;
+        (form.Amount, form.Step, form.Small, form.Stretch) = (To(from.Amount), To(from.Step), To(from.Small), To(from.Stretch));
+        if (Factor == null) unconverted = null;
+    }
+
     void OpenGroups() => (mode, sideOpen, error, confirmDelete) = (Side.Groups, true, null, null);
 
     void CloseSide() => (mode, sideOpen) = (Side.Detail, false);
@@ -616,12 +640,13 @@
         var build = form.Direction == Direction.Build;
         var (small, stretch) = (build && form.Period == Period.Day ? Optional(form.Small) : null, build ? Optional(form.Stretch) : null);
         if (small < 0 || stretch < 0) { error = T("The two-minute version and stretch goal must be numbers."); return; }
+        if (Converting && Factor == null && !string.IsNullOrWhiteSpace(per)) { error = T("A conversion must be greater than 0."); return; }
         var h = new NewHabit(form.Name, amount.Value, form.Unit, step.Value, form.Direction, form.Period,
             form.Cue, form.Icon, form.Glaze, form.Style, Guid.TryParse(form.Group, out var g) ? g : null,
             form.Place, small, stretch, form.Timer, form.Ends);
         try
         {
-            if (editingId is { } id) Tracker.EditHabit(id, h);
+            if (editingId is { } id) Tracker.EditHabit(id, h, Factor);
             else editingId = Tracker.CreateHabit(h);
             Refresh();
             OpenDetail(editingId.Value);

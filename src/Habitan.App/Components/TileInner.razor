@@ -7,6 +7,12 @@
         <span class="notches">@for (var i = 0; i < (int)Math.Min(Math.Ceiling(H.Progress), 6); i++) { <i></i> }</span>
     }
 }
+else if (H.Habit.Style == DisplayStyle.Check && H.IsCheckbox)
+{
+    @* An empty box; the check mark is clipped to the glaze, so it shows once the Habit is done. *@
+    <span class="glaze"></span>
+    <svg class="i on" aria-hidden="true"><use href="#i-check" /></svg>
+}
 else
 {
     @if (H.Habit.Style != DisplayStyle.Ring) { <span class="glaze"></span> }

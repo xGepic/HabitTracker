@@ -9,14 +9,25 @@ public enum Direction { Build, Break }
 
 public enum Period { Day, Week, Month }
 
-/// <summary>How a Habit shows its Progress on the main list.</summary>
-public enum DisplayStyle { Tile, Ring, Dots, MiniMap }
+/// <summary>
+/// How a Habit shows its Progress on the main list. Check is a box that takes a check mark, for a Habit done with one tap
+/// (<see cref="HabitProgress.IsCheckbox"/>); any other Habit set to it shows as a Tile. It is stored under the number of the
+/// mini heat map it replaced, so a Habit that had that style shows as a Check or a Tile.
+/// </summary>
+public enum DisplayStyle { Tile, Ring, Dots, Check }
 
 /// <summary>The kiln set: glazes a Build Habit may take. Break Habits are always oxblood.</summary>
 public static class Glazes
 {
     public const string Break = "oxblood";
-    public static readonly IReadOnlyList<string> Kiln = ["slate", "jade", "moss", "ochre", "teal", "plum", "graphite"];
+    /// <summary>In the editor's order, five to a row: two rows of deep glazes, then a pastel of each.</summary>
+    public static readonly IReadOnlyList<string> Kiln =
+    [
+        "slate", "indigo", "plum", "rose", "red",
+        "ochre", "moss", "jade", "teal", "graphite",
+        "sky", "periwinkle", "lavender", "pink", "coral",
+        "yellow", "lime", "mint", "aqua", "sand",
+    ];
 }
 
 /// <summary>

@@ -33,7 +33,10 @@ public static class Ui
     public static string GlazeName(string glaze) => glaze switch
     {
         "slate" => T("Slate"), "jade" => T("Jade"), "moss" => T("Moss"), "ochre" => T("Ochre"),
-        "teal" => T("Teal"), "plum" => T("Plum"), "graphite" => T("Graphite"), _ => glaze,
+        "teal" => T("Teal"), "plum" => T("Plum"), "graphite" => T("Graphite"),
+        "indigo" => T("Indigo"), "rose" => T("Rose"), "red" => T("Red"), "sky" => T("Sky"), "periwinkle" => T("Periwinkle"),
+        "lavender" => T("Lavender"), "pink" => T("Pink"), "coral" => T("Coral"), "yellow" => T("Yellow"), "lime" => T("Lime"),
+        "mint" => T("Mint"), "aqua" => T("Aqua"), "sand" => T("Sand"), _ => glaze,
     };
 
     public static string Name(Direction d) => d == Direction.Build ? T("Build") : T("Break");
