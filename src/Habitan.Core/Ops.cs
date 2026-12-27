@@ -80,8 +80,11 @@ public sealed record PauseDeleted(DateTime At, Guid PauseId) : Op(At) { public o
 
 public interface IOpLog
 {
+    /// <summary>Every Op, in the order it was appended (sync relies on that order to see whether the log changed).</summary>
     IEnumerable<Op> Load();
     void Append(Op op);
+    /// <summary>Appends many Ops in one go, e.g. everything a sync merged: one transaction, not one per Op.</summary>
+    void AppendAll(IReadOnlyCollection<Op> ops);
     /// <summary>Deletes Ops for good, e.g. the data behind a tombstone.</summary>
     void Remove(IReadOnlyCollection<Guid> ids);
 }

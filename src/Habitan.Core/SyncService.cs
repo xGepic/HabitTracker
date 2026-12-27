@@ -22,6 +22,7 @@ public sealed class SyncService
     readonly Func<IRemoteStore?> remote;
     readonly Func<CancellationToken, Task> wait;
     readonly SemaphoreSlim gate = new(1, 1);
+    readonly SyncMemory seen = new();
     CancellationTokenSource? debounce;
 
     /// <param name="remote">The signed-in remote store, or null while signed out.</param>
@@ -65,7 +66,7 @@ public sealed class SyncService
         {
             if (remote() is not { } store) { Set(SyncState.SignedOut, null); return; }
             Set(SyncState.Syncing, null);
-            var added = await SyncEngine.SyncAsync(log, store, device);
+            var added = await SyncEngine.SyncAsync(log, store, device, seen);
             LastSynced = clock.Now;
             if (added > 0)
             {

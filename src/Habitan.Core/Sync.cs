@@ -3,10 +3,19 @@ namespace Habitan.Core;
 /// <summary>A shared folder of per-device operation files (OneDrive's app folder in the app).</summary>
 public interface IRemoteStore
 {
-    Task<IReadOnlyList<string>> DevicesAsync();
+    /// <summary>Each device with a file, and that file's version: a value that changes whenever the file does.</summary>
+    Task<IReadOnlyDictionary<string, string>> DevicesAsync();
     Task<IReadOnlyList<Op>> ReadAsync(string device);
-    /// <summary>Replaces this device's file. Only ever called with the caller's own device id.</summary>
-    Task WriteAsync(string device, IReadOnlyList<Op> ops);
+    /// <summary>Replaces this device's file and returns its new version. Only ever called with the caller's own device id.</summary>
+    Task<string> WriteAsync(string device, IReadOnlyList<Op> ops);
+}
+
+/// <summary>What a device remembers between syncs, so a file that didn't change is not transferred again.</summary>
+// shortcut: kept in memory only, so the first sync after each app start transfers every file once; persist it if that gets slow.
+public sealed class SyncMemory
+{
+    internal (string Version, int Count, Guid Last)? Uploaded;
+    internal readonly Dictionary<string, string> Merged = [];
 }
 
 /// <summary>
@@ -17,16 +26,35 @@ public interface IRemoteStore
 public static class SyncEngine
 {
     /// <summary>Returns how many Ops from other devices were new. Call <see cref="Tracker.Reload"/> afterwards when it is not 0.</summary>
-    public static async Task<int> SyncAsync(IOpLog local, IRemoteStore remote, string device)
+    /// <param name="seen">Pass the same one each time to skip files that didn't change; without it every file is transferred.</param>
+    public static async Task<int> SyncAsync(IOpLog local, IRemoteStore remote, string device, SyncMemory? seen = null)
     {
+        seen ??= new();
         var ops = local.Load().ToList();
-        // shortcut: rewrites this device's whole file each sync; fine for years of Check-ins, append or chunk if uploads get slow.
-        await remote.WriteAsync(device, ops.Where(o => o.Device is null || o.Device == device).Select(o => o with { Device = device }).ToList());
+        var files = await remote.DevicesAsync();
+
+        var own = ops.Where(o => o.Device is null || o.Device == device).ToList();
+        // The log only appends at the end and removes, so the same count and the same last Op mean the same Ops.
+        var (count, last) = (own.Count, own.LastOrDefault()?.Id ?? Guid.Empty);
+        // The remote version is checked too: the file may be gone, or the user signed in to another account.
+        if (seen.Uploaded is not { } up || (up.Count, up.Last) != (count, last) || files.GetValueOrDefault(device) != up.Version)
+        {
+            // shortcut: rewrites this device's whole file when it has new Ops; fine for years of Check-ins, append or chunk if uploads get slow.
+            seen.Uploaded = (await remote.WriteAsync(device, own.Select(o => o with { Device = device }).ToList()), count, last);
+        }
+
         var known = ops.Select(o => o.Id).ToHashSet();
-        var added = 0;
-        foreach (var other in (await remote.DevicesAsync()).Where(d => d != device))
-            foreach (var op in await remote.ReadAsync(other))
-                if (known.Add(op.Id)) { local.Append(op); added++; }
-        return added;
+        var added = new List<Op>();
+        var read = new List<(string Device, string Version)>();
+        foreach (var (other, version) in files)
+        {
+            if (other == device || seen.Merged.GetValueOrDefault(other) == version) continue;
+            added.AddRange((await remote.ReadAsync(other)).Where(op => known.Add(op.Id)));
+            read.Add((other, version));
+        }
+        local.AppendAll(added);
+        // Remembered only once the Ops are stored, so a failed sync reads the files again.
+        foreach (var (other, version) in read) seen.Merged[other] = version;
+        return added.Count;
     }
 }

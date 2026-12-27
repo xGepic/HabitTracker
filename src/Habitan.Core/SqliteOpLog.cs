@@ -55,7 +55,24 @@ public sealed class SqliteOpLog : IOpLog
         return ops;
     }
 
-    public void Append(Op op) => Exec("INSERT INTO ops (json) VALUES ($json)", JsonSerializer.Serialize(op, OpJson.Default.Op));
+    public void Append(Op op) => AppendAll([op]);
+
+    // One transaction for all of them: a commit per Op costs about 5 ms, which froze a first sync of years of Ops for over a minute.
+    public void AppendAll(IReadOnlyCollection<Op> ops)
+    {
+        if (ops.Count == 0) return;
+        using var db = Open();
+        using var tx = db.BeginTransaction();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = "INSERT INTO ops (json) VALUES ($json)";
+        var json = cmd.Parameters.Add("$json", SqliteType.Text);
+        foreach (var op in ops)
+        {
+            json.Value = JsonSerializer.Serialize(op, OpJson.Default.Op);
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
 
     public void Remove(IReadOnlyCollection<Guid> ids)
     {
@@ -67,12 +84,11 @@ public sealed class SqliteOpLog : IOpLog
         cmd.ExecuteNonQuery();
     }
 
-    void Exec(string sql, string? json = null)
+    void Exec(string sql)
     {
         using var db = Open();
         using var cmd = db.CreateCommand();
         cmd.CommandText = sql;
-        if (json != null) cmd.Parameters.AddWithValue("$json", json);
         cmd.ExecuteNonQuery();
     }
 

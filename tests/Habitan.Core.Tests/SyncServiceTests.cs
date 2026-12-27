@@ -29,16 +29,17 @@ public class SyncServiceTests
         public TaskCompletionSource? Gate;
         public int Inside, MaxInside, Writes;
 
-        public async Task WriteAsync(string device, IReadOnlyList<Op> ops)
+        public async Task<string> WriteAsync(string device, IReadOnlyList<Op> ops)
         {
             if (Offline) throw new HttpRequestException("No connection");
             MaxInside = Math.Max(MaxInside, ++Inside);
             if (Gate != null) await Gate.Task;
             Writes++;
-            await inner.WriteAsync(device, ops);
+            var version = await inner.WriteAsync(device, ops);
             Inside--;
+            return version;
         }
-        public Task<IReadOnlyList<string>> DevicesAsync() => inner.DevicesAsync();
+        public Task<IReadOnlyDictionary<string, string>> DevicesAsync() => inner.DevicesAsync();
         public Task<IReadOnlyList<Op>> ReadAsync(string device) => inner.ReadAsync(device);
     }
 
@@ -57,6 +58,24 @@ public class SyncServiceTests
         Assert.Equal("Read", pc.MainList().Single().Name);
         Assert.Equal(1, merged);
         Assert.Equal((SyncState.Idle, clock.Now), (pcSync.State, pcSync.LastSynced));
+    }
+
+    [Fact]
+    public async Task A_sync_with_nothing_new_transfers_no_file()
+    {
+        var (phone, phoneSync) = Device("phone");
+        var (_, pcSync) = Device("pc");
+        phone.CreateHabit(new NewHabit("Read", 20, "pages"));
+        await phoneSync.SyncNowAsync();
+        await pcSync.SyncNowAsync();
+        await phoneSync.SyncNowAsync();
+        var before = (cloud.Reads, cloud.Writes);
+
+        await phoneSync.SyncNowAsync();
+        await pcSync.SyncNowAsync();
+
+        Assert.Equal(before, (cloud.Reads, cloud.Writes));
+        Assert.Equal(SyncState.Idle, pcSync.State);
     }
 
     [Fact]

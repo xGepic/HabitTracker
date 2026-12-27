@@ -15,9 +15,11 @@ public class SyncTests
         public Tracker T => tracker ??= new Tracker(clock, Log, Id);
         Tracker? tracker;
 
+        readonly SyncMemory seen = new(); // as in the app: files that didn't change are skipped
+
         public async Task Sync(IRemoteStore remote)
         {
-            await SyncEngine.SyncAsync(Log, remote, Id);
+            await SyncEngine.SyncAsync(Log, remote, Id, seen);
             T.Reload();
         }
     }
@@ -162,6 +164,51 @@ public class SyncTests
         await SyncBoth();
 
         Assert.Equal((countA, countB, snapshot), (a.Log.Load().Count(), b.Log.Load().Count(), Snapshot(b.T)));
+    }
+
+    [Fact]
+    public async Task Only_files_that_changed_are_transferred()
+    {
+        var water = await SharedHabit();
+        var before = (remote.Reads, remote.Writes);
+
+        await SyncBoth();
+        Assert.Equal(before, (remote.Reads, remote.Writes));
+
+        b.T.LogCheckIn(water); Later();
+        await SyncBoth(); // B uploads its file once, A downloads it once
+
+        Assert.Equal((before.Reads + 1, before.Writes + 1), (remote.Reads, remote.Writes));
+        Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+    }
+
+    [Fact]
+    public async Task Deleting_a_Check_in_rewrites_the_file_although_it_holds_as_many_Ops_as_before()
+    {
+        var water = await SharedHabit();
+        var checkIn = a.T.LogCheckIn(water); Later();
+        await a.Sync(remote);
+        var count = (await remote.ReadAsync("A")).Count;
+
+        a.T.DeleteCheckIn(checkIn); Later(); // one Op added (the tombstone), one purged (the Check-in)
+        await a.Sync(remote);
+
+        var file = await remote.ReadAsync("A");
+        Assert.Equal(count, file.Count);
+        Assert.DoesNotContain(file, o => o is CheckInAdded);
+    }
+
+    [Fact]
+    public async Task A_file_missing_from_the_remote_store_is_written_again()
+    {
+        await SharedHabit();
+        var otherAccount = new InMemoryRemoteStore();
+
+        await a.Sync(otherAccount);
+        await b.Sync(otherAccount);
+
+        Assert.Equal(a.Log.Load().Count(), (await otherAccount.ReadAsync("A")).Count);
+        Assert.Equal(["A", "B"], (await otherAccount.DevicesAsync()).Keys.Order());
     }
 
     [Fact]

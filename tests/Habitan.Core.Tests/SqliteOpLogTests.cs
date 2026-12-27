@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Habitan.Core.Tests;
 
-public class SqliteOpLogTests
+public class SqliteOpLogTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     [Fact]
     public void Ops_stored_before_sync_existed_keep_one_id_across_loads()
@@ -28,6 +28,32 @@ public class SqliteOpLogTests
             var again = new SqliteOpLog(path).Load().Single().Id;
 
             Assert.Equal(first, again);
+        }
+        finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
+    }
+
+    [Fact]
+    public async Task A_first_sync_merges_years_of_another_devices_ops_in_one_go()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"habitan-{Guid.NewGuid():N}.db");
+        try
+        {
+            var (remote, habit, at) = (new InMemoryRemoteStore(), Guid.NewGuid(), new DateTime(2024, 1, 1, 8, 0, 0));
+            var theirs = Enumerable.Range(0, 20_000).Select(Op (i) => new CheckInAdded(at.AddHours(i),
+                new CheckIn(Guid.NewGuid(), habit, DateOnly.FromDateTime(at.AddHours(i)), 0.5m, "after lunch", at.AddHours(i))) { Device = "phone" }).ToList();
+            await remote.WriteAsync("phone", theirs);
+            var log = new SqliteOpLog(path);
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var added = await SyncEngine.SyncAsync(log, remote, "pc");
+            watch.Stop();
+            output.WriteLine($"Merged {added} Ops into SQLite in {watch.ElapsedMilliseconds} ms");
+
+            Assert.Equal(20_000, added);
+            Assert.Equal(theirs.Select(o => o.Id), log.Load().Select(o => o.Id));
+            Assert.Equal(0, await SyncEngine.SyncAsync(log, remote, "pc"));
+            // A commit per Op took about 98 s for this many. The bound is loose so that a slow machine still passes.
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"Merging took {watch.Elapsed}");
         }
         finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
     }

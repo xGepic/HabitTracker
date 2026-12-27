@@ -9,6 +9,7 @@ sealed class FakeGraph : HttpMessageHandler
 {
     const string Root = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
     public readonly Dictionary<string, string> Files = [];
+    readonly Dictionary<string, int> versions = [];
     public int Requests;
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
@@ -18,7 +19,7 @@ sealed class FakeGraph : HttpMessageHandler
         var url = req.RequestUri!.GetLeftPart(UriPartial.Path);
         if (req.Method == HttpMethod.Get && url == Root + "/children")
         {
-            var items = string.Join(",", Files.Keys.Select(n => $$"""{"name":"{{n}}"}"""));
+            var items = string.Join(",", Files.Keys.Select(n => $$"""{"name":"{{n}}","eTag":"v{{versions.GetValueOrDefault(n)}}"}"""));
             return Json($$"""{"value":[{{items}}]}""");
         }
         var m = Regex.Match(url, "^" + Regex.Escape(Root) + ":/(.+):/content$");
@@ -27,7 +28,9 @@ sealed class FakeGraph : HttpMessageHandler
         if (req.Method == HttpMethod.Put)
         {
             Files[name] = await req.Content!.ReadAsStringAsync(ct);
-            return new HttpResponseMessage(HttpStatusCode.Created);
+            var created = Json($$"""{"name":"{{name}}","eTag":"v{{versions[name] = versions.GetValueOrDefault(name) + 1}}"}""");
+            created.StatusCode = HttpStatusCode.Created;
+            return created;
         }
         return Files.TryGetValue(name, out var body) ? Json(body) : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
@@ -47,7 +50,7 @@ public class GraphRemoteStoreTests
 
         await Store().WriteAsync("phone", ops);
 
-        Assert.Equal(["phone"], await Store().DevicesAsync());
+        Assert.Equal(["phone"], (await Store().DevicesAsync()).Keys);
         var read = Assert.Single(await Store().ReadAsync("phone"));
         Assert.Equal((ops[0].Id, "phone", Accent.Jade), (read.Id, read.Device, ((AccentSet)read).Accent));
     }
@@ -58,7 +61,7 @@ public class GraphRemoteStoreTests
         graph.Files["spike-Android-Pixel.txt"] = "hello";
         graph.Files["ops-pc.json"] = "[]";
 
-        Assert.Equal(["pc"], await Store().DevicesAsync());
+        Assert.Equal(["pc"], (await Store().DevicesAsync()).Keys);
     }
 
     [Fact]
@@ -89,5 +92,31 @@ public class GraphRemoteStoreTests
 
         Assert.Equal(0.5m, a.MainList().Single().Progress);
         Assert.Equal("Hello from A", b.Journal().Single().Text);
+    }
+
+    [Fact]
+    public async Task With_nothing_new_a_sync_only_asks_graph_for_the_listing()
+    {
+        var clock = new FakeClock(new DateTime(2026, 12, 12, 9, 0, 0));
+        var (logA, logB) = (new MemoryOpLog(), new MemoryOpLog());
+        var (seenA, seenB) = (new SyncMemory(), new SyncMemory());
+        var (a, b) = (new Tracker(clock, logA, "a"), new Tracker(clock, logB, "b"));
+        a.CreateHabit(new NewHabit("Water", 2, "L", 0.5m));
+        await SyncEngine.SyncAsync(logA, Store(), "a", seenA);
+        await SyncEngine.SyncAsync(logB, Store(), "b", seenB);
+        await SyncEngine.SyncAsync(logA, Store(), "a", seenA);
+        graph.Requests = 0;
+
+        await SyncEngine.SyncAsync(logA, Store(), "a", seenA);
+        Assert.Equal(1, graph.Requests);
+
+        b.Reload();
+        b.WriteJournal("Hello from B");
+        await SyncEngine.SyncAsync(logB, Store(), "b", seenB); // listing + upload
+        await SyncEngine.SyncAsync(logA, Store(), "a", seenA); // listing + download of b's file
+        a.Reload();
+
+        Assert.Equal(5, graph.Requests);
+        Assert.Equal("Hello from B", a.Journal().Single().Text);
     }
 }

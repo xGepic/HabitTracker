@@ -14,17 +14,17 @@ public sealed class GraphRemoteStore(HttpClient http, Func<Task<string>> accessT
     const string Root = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
     const string Prefix = "ops-", Suffix = ".json";
 
-    public async Task<IReadOnlyList<string>> DevicesAsync()
+    public async Task<IReadOnlyDictionary<string, string>> DevicesAsync()
     {
-        var devices = new List<string>();
+        var devices = new Dictionary<string, string>();
         // Graph pages the listing; follow nextLink until it runs out.
-        for (string? url = Root + "/children?$select=name"; url != null;)
+        for (string? url = Root + "/children?$select=name,eTag"; url != null;)
         {
             using var res = await SendAsync(HttpMethod.Get, url);
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
             foreach (var item in doc.RootElement.GetProperty("value").EnumerateArray())
                 if (item.GetProperty("name").GetString() is { } n && n.StartsWith(Prefix) && n.EndsWith(Suffix))
-                    devices.Add(n[Prefix.Length..^Suffix.Length]);
+                    devices[n[Prefix.Length..^Suffix.Length]] = Version(item);
             url = doc.RootElement.TryGetProperty("@odata.nextLink", out var next) ? next.GetString() : null;
         }
         return devices;
@@ -39,11 +39,17 @@ public sealed class GraphRemoteStore(HttpClient http, Func<Task<string>> accessT
     }
 
     // shortcut: a simple PUT, which Graph accepts up to 250 MB; years of one person's Ops stay far below that.
-    public async Task WriteAsync(string device, IReadOnlyList<Op> ops)
+    public async Task<string> WriteAsync(string device, IReadOnlyList<Op> ops)
     {
         var json = JsonSerializer.Serialize(ops.ToList(), OpJson.Default.ListOp);
         using var res = await SendAsync(HttpMethod.Put, FileUrl(device), content: new StringContent(json, Encoding.UTF8, "application/json"));
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        return Version(doc.RootElement);
     }
+
+    // The item's eTag. Should Graph ever leave it out, a value that never repeats makes sync transfer the file every time, as before.
+    static string Version(JsonElement item) =>
+        item.TryGetProperty("eTag", out var tag) && tag.GetString() is { } t ? t : Guid.NewGuid().ToString();
 
     static string FileUrl(string device) => $"{Root}:/{Uri.EscapeDataString(Prefix + device + Suffix)}:/content";
 
