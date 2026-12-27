@@ -1,6 +1,10 @@
 ﻿<ContentPage xmlns:local="clr-namespace:Habitan.App"
              xmlns:components="clr-namespace:Habitan.App.Components"
-             x:Class="Habitan.App.MainPage">
+             x:Class="Habitan.App.MainPage"
+             SafeAreaEdges="Container"
+             BackgroundColor="#15181A">
+    <!-- Container keeps the web view clear of Android's status and navigation bars; the page colour shows behind them
+         (dark until Ui.ApplyLook sets the chosen theme's). -->
 
     <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>

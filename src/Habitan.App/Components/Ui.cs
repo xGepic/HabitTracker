@@ -184,5 +184,12 @@ public static class Ui
     {
         try { await js.InvokeVoidAsync("setLook", t.Accent.ToString().ToLowerInvariant(), Lang == Language.German ? "de" : "en", t.Theme.ToString().ToLowerInvariant()); }
         catch (JSException) { } // the page is going away; the next start applies it again
+        // Behind Android's system bars the native page shows (MainPage.xaml): it takes the theme's panel colour, untinted.
+        if (Application.Current?.Windows.FirstOrDefault()?.Page is { } page)
+        {
+            var (light, dark) = (Color.FromArgb("#F7F9F8"), Color.FromArgb("#15181A"));
+            if (t.Theme == Theme.Automatic) page.SetAppThemeColor(VisualElement.BackgroundColorProperty, light, dark);
+            else page.BackgroundColor = t.Theme == Theme.Dark ? dark : light;
+        }
     }
 }
