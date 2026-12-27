@@ -3,19 +3,14 @@
 <svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
     <defs>
         <linearGradient id="glaze" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3559C9" />
+            <stop offset="0" stop-color="#3D63D6" />
             <stop offset="1" stop-color="#1F3889" />
         </linearGradient>
-        <clipPath id="above"><path d="M0 0H456V196C300 246 140 176 0 214Z" /></clipPath>
-        <clipPath id="below"><path d="M0 214C140 176 300 246 456 196V456H0Z" /></clipPath>
     </defs>
     <g transform="translate(128 128) scale(0.4386)">
-        <rect width="456" height="456" rx="72" fill="#DCE3F4" />
-        <path d="M0 214C140 176 300 246 456 196V384a72 72 0 0 1-72 72H72a72 72 0 0 1-72-72Z" fill="url(#glaze)" />
-        <path d="M0 222C140 184 300 254 456 204" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="10" />
-        <g fill="none" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M146 232l57 57L312 168" stroke="#1B2F6E" clip-path="url(#above)" />
-            <path d="M146 232l57 57L312 168" stroke="#FBFCFC" clip-path="url(#below)" />
-        </g>
+        <rect width="456" height="456" rx="72" fill="url(#glaze)" />
+        <circle cx="228" cy="228" r="96" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="30" />
+        <circle cx="228" cy="228" r="96" fill="none" stroke="#FBFCFC" stroke-width="30" stroke-linecap="round" stroke-dasharray="470 604" transform="rotate(-90 228 228)" />
+        <path d="M186 230l30 30 56-62" fill="none" stroke="#FBFCFC" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
     </g>
 </svg>

@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- The icon is one Habit tile: a thin wash of the cobalt glaze, with the glaze poured to a bit over half.
-     The corners stay inside the outer sixth that Android's adaptive icon crops, so they only show on Windows. -->
+<!-- The icon's ground: cobalt glaze. The corners stay inside the outer sixth that Android's adaptive icon crops, so they only show on Windows. -->
 <svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
     <defs>
         <linearGradient id="glaze" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3559C9" />
+            <stop offset="0" stop-color="#3D63D6" />
             <stop offset="1" stop-color="#1F3889" />
         </linearGradient>
     </defs>
-    <rect width="456" height="456" rx="72" fill="#DCE3F4" />
-    <path d="M0 214C140 176 300 246 456 196V384a72 72 0 0 1-72 72H72a72 72 0 0 1-72-72Z" fill="url(#glaze)" />
-    <!-- the gloss on the glaze's surface -->
-    <path d="M0 222C140 184 300 254 456 204" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="10" />
+    <rect width="456" height="456" rx="72" fill="url(#glaze)" />
 </svg>

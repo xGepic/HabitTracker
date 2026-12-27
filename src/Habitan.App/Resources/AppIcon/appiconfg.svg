@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- The check on the tile: inked above the glaze's surface (the wave in appicon.svg), white where the glaze covers it. -->
+<!-- A Ring-style Habit nearly poured full, over its faint unpoured track, with a check: a Habit about to be Met. -->
 <svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <clipPath id="above"><path d="M0 0H456V196C300 246 140 176 0 214Z" /></clipPath>
-        <clipPath id="below"><path d="M0 214C140 176 300 246 456 196V456H0Z" /></clipPath>
-    </defs>
-    <g fill="none" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M146 232l57 57L312 168" stroke="#1B2F6E" clip-path="url(#above)" />
-        <path d="M146 232l57 57L312 168" stroke="#FBFCFC" clip-path="url(#below)" />
-    </g>
+    <circle cx="228" cy="228" r="96" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="30" />
+    <circle cx="228" cy="228" r="96" fill="none" stroke="#FBFCFC" stroke-width="30" stroke-linecap="round" stroke-dasharray="470 604" transform="rotate(-90 228 228)" />
+    <path d="M186 230l30 30 56-62" fill="none" stroke="#FBFCFC" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
