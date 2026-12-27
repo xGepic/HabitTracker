@@ -8,7 +8,7 @@ namespace OneDriveSpike;
 public sealed class OneDrive
 {
     // Fill in from the Entra app registration (see docs/spike-01-onedrive.md). Must stay a const: the Android redirect scheme uses it.
-    public const string ClientId = "00000000-0000-0000-0000-000000000000";
+    public const string ClientId = "12b92c25-ad73-49e7-93ab-3f7475714346";
     static readonly string[] Scopes = ["Files.ReadWrite.AppFolder"];
     const string Graph = "https://graph.microsoft.com/v1.0/me/drive/special/approot";
 
