@@ -952,3 +952,25 @@ German vocabulary, used everywhere so the domain words stay consistent:
 - [x] `Tracker.CanGraduate`, `Graduate`; `HabitArchived.Graduated`, with tests
 - [x] The toast after Archive or Graduate no longer offers Undo, which deleted the last Check-in instead
 - [ ] Checked by hand on Windows and Android
+
+---
+
+# 57: Convert a Habit's unit
+
+**What to build:** Today the Unit is only a label: changing it converts nothing, so a Habit moved from 2 l to 2000 ml keeps Check-ins of 0.5, shows the current Period as 0.5 of 2000 and mixes both scales in its totals. When the editor changes an existing Habit's Unit, it asks for a factor ("1 l = 1000 ml"); left empty, only the label changes, as now. With a factor, every earlier Check-in, every Goal/Limit version, the Step, the two-minute version and the Stretch are multiplied, so Streak, heat map and totals stay as they were.
+
+**How:** a new Op (e.g. `HabitRescaled(HabitId, Factor)`). `Tracker.Reload` replays Ops in time order, so applying it multiplies what the Habit holds at that point and everything after is already in the new Unit. No stored Check-in is rewritten.
+
+**Watch out for:**
+- A device on an older app version doesn't know the new Op and may fail to sync: every device needs the update before the first conversion.
+- A Check-in logged in the old Unit on a device that hasn't yet synced the conversion is read in the new Unit, and has to be corrected by hand.
+
+**Source:** user request (27 Dec 2026).
+
+**Blocked by:** None
+
+**Status:** not started
+
+- [ ] `HabitRescaled` Op and its replay, with tests (history, Streak and totals unchanged after a conversion; a sync merge)
+- [ ] The editor asks for the factor when the Unit of an existing Habit changes
+- [ ] Checked by hand on Windows and Android
