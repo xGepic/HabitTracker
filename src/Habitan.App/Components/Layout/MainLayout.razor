@@ -15,7 +15,8 @@
         </button>
         @foreach (var (path, icon, label) in Tabs)
         {
-            <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@label</button>
+            @* On a phone Info opens from Settings and has no tab of its own (app.css), so Settings is lit there instead. *@
+            <button class="tab @(path == "settings" && Path == "info" ? "under" : null)" data-tab="@path" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@label</button>
         }
     </nav>
     @Body

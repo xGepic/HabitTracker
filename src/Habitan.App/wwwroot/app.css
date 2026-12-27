@@ -105,10 +105,11 @@ form.inline {
   margin-top: 14px
 }
 
-/* Six tabs since Info: each column is as wide as its label, so "Einstellungen" fits on a 360px phone and none wraps. */
+/* Five tabs on a phone: each column is as wide as its label, so "Einstellungen" fits at 360px and none wraps.
+   Info has no tab there: it opens from a row in Settings, which stays lit, and has a back button like the archive. */
 @media (max-width:859px) {
   .rail {
-    grid-template-columns: repeat(6, auto);
+    grid-template-columns: repeat(5, auto);
     justify-content: space-between;
     padding-inline: 6px
   }
@@ -116,6 +117,23 @@ form.inline {
   .tab {
     min-width: 44px;
     font-size: 11px
+  }
+
+  .tab[data-tab="info"] {
+    display: none
+  }
+
+  .tab.under {
+    color: var(--acc);
+    font-weight: 700
+  }
+}
+
+@media (min-width:860px) {
+
+  .li.phone,
+  .back.phone {
+    display: none
   }
 }
 

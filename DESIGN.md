@@ -268,7 +268,7 @@ Solid and tactile, never outlined in the accent.
 - **Amount input:** 28px at 700 weight, with the unit beside it in ink-2.
 
 ### Navigation
-- **Phone:** a bisque bottom bar of six tabs with an icon over an 11px label, each column as wide as its label so the longest ("Einstellungen") fits at 360px, and each tab at least 44px wide. Inactive is ink-2 at 500; the active tab is accent at 700.
+- **Phone:** a bisque bottom bar of five tabs (Info opens from Settings) with an icon over an 11px label, each column as wide as its label so the longest ("Einstellungen") fits at 360px, and each tab at least 44px wide. Inactive is ink-2 at 500; the active tab is accent at 700.
 - **Rail:** the same tabs, laid out as 15px rows with a 12px icon gap and 10px radius. Hover shows grout; active shows accent-soft behind accent text.
 
 ### Habit Tile (signature)

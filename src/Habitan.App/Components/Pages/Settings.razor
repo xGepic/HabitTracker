@@ -65,6 +65,7 @@
         <div class="list">
             <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>@T("Edit")</button></div>
             <div class="li"><div class="grow"><div class="t">@T("Archived habits")</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? T("1 habit, history kept") : T("{0} habits, history kept", n))</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>@T("Open")</button></div>
+            <div class="li phone"><div class="grow"><div class="t">@T("Info")</div><div class="s">@T("What each tab is for and how to use it")</div></div><button class="link" @onclick='() => Nav.NavigateTo("info")'>@T("Open")</button></div>
         </div>
     </section>
 </main>
