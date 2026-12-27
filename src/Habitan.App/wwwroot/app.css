@@ -105,13 +105,20 @@ form.inline {
   margin-top: 14px
 }
 
+/* Six tabs since Info: each column is as wide as its label, so "Einstellungen" fits on a 360px phone and none wraps. */
 @media (max-width:859px) {
   .rail {
-    grid-template-columns: repeat(5, 1fr)
+    grid-template-columns: repeat(6, auto);
+    justify-content: space-between;
+    padding-inline: 6px
+  }
+
+  .tab {
+    min-width: 44px;
+    font-size: 11px
   }
 }
 
-/* five tabs since the Journal */
 .jwrite {
   padding: 12px 14px
 }
@@ -416,11 +423,13 @@ form.inline {
   }
 }
 
-/* Dark mode (ticket 32): the same Glaze & Grout tokens on a dark wall. Accents are lifted for contrast, so accent fills take dark ink. */
+/* Dark mode (ticket 32): the same Glaze & Grout tokens on a dark wall. Accents are lifted for contrast, so accent fills take dark ink.
+   The wall and its panels take a little of the accent, and washes are stronger, since a thin glaze barely shows on dark bisque. */
 :root[data-theme="dark"] {
-  --grout: #0B0D0E;
-  --grout-line: #16191B;
-  --bisque: #15181A;
+  --grout: color-mix(in oklab, var(--acc-soft) 30%, #0B0D0E);
+  --grout-line: color-mix(in oklab, var(--acc-soft) 45%, #16191B);
+  --bisque: color-mix(in oklab, var(--acc-soft) 16%, #15181A);
+  --wash: 30%;
   --bisque-sunk: #22272A;
   --edge: #3A4247;
   --ink: #E4EAE8;

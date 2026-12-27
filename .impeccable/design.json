@@ -135,8 +135,8 @@
       "ink-3": {
         "role": "neutral",
         "displayName": "Ink 3",
-        "canonical": "#5F6D72",
-        "oklch": "oklch(52.5% 0.019 221.3)",
+        "canonical": "#566469",
+        "oklch": "oklch(49.3% 0.019 221.3)",
         "tonalRamp": [
           "#080C0D",
           "#1F2527",
@@ -515,16 +515,18 @@
     "heatCells": [
       {
         "period": "day",
-        "size": "square, fills the card width",
-        "span": "52 weeks at 860px+, 20 weeks on phone"
+        "size": "square, max 28px, 12 week-columns by 7 rows",
+        "span": "last 12 weeks"
       },
       {
         "period": "week",
-        "size": "square, max 28px"
+        "size": "square, max 28px, one row of the same 12 columns",
+        "span": "last 12 weeks"
       },
       {
         "period": "month",
-        "size": "max 56px wide by 30px, 5px radius"
+        "size": "bar spanning four of the 12 columns, 28px high",
+        "span": "last 3 months"
       }
     ],
     "accents": {
@@ -568,7 +570,7 @@
       "refersTo": "input",
       "description": "White field with edge border and accent focus halo.",
       "html": "<input class=\"ds-input\" placeholder=\"e.g. Drink water\">",
-      "css": ".ds-input{width:100%;padding:11px 13px;border:1.5px solid #C9D0CD;border-radius:10px;background:#fff;color:#1E2A2F;font:16px Figtree,system-ui,sans-serif}.ds-input::placeholder{color:#5F6D72}.ds-input:focus{outline:none;border-color:var(--acc,#2747A8);box-shadow:0 0 0 3px var(--acc-soft,#DCE3F4)}"
+      "css": ".ds-input{width:100%;padding:11px 13px;border:1.5px solid #C9D0CD;border-radius:10px;background:#fff;color:#1E2A2F;font:16px Figtree,system-ui,sans-serif}.ds-input::placeholder{color:#566469}.ds-input:focus{outline:none;border-color:var(--acc,#2747A8);box-shadow:0 0 0 3px var(--acc-soft,#DCE3F4)}"
     },
     {
       "name": "Rail Navigation",
@@ -591,7 +593,7 @@
       "refersTo": "habit-row",
       "description": "Bisque row: poured build tile, name and Progress, Streak.",
       "html": "<div class=\"ds-row\"><button class=\"ds-tile\" style=\"--c:#3D6E9E;--p:62%\" aria-label=\"Add a Step\"><span class=\"ds-glaze\"></span></button><div><div class=\"ds-name\">Drink water</div><div class=\"ds-meta\">1.25 of 2 L today</div><div class=\"ds-cue\">After I make coffee</div></div><div class=\"ds-streak\"><b>12</b><span>days</span></div></div>",
-      "css": ".ds-row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:12px;background:#F7F9F8;box-shadow:0 1px 2px rgba(30,42,47,.12);color:#1E2A2F;font-family:Figtree,system-ui,sans-serif}.ds-tile{position:relative;overflow:hidden;width:56px;height:56px;border:0;border-radius:8px;background:#DDE3E0;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(30,42,47,.08);cursor:pointer;transition:transform .12s}.ds-tile:active{transform:scale(.96)}.ds-tile:focus-visible{outline:2px solid var(--acc,#2747A8);outline-offset:2px}.ds-glaze{position:absolute;inset:auto 0 0 0;height:var(--p);background:var(--c)}.ds-tile::after{content:\"\";position:absolute;left:7px;top:6px;width:20px;height:6px;border-radius:4px;background:rgba(255,255,255,.5)}.ds-name{font-size:17px;font-weight:600}.ds-meta{font-size:14px;color:#4E5C62}.ds-cue{font-size:13px;font-style:italic;color:#5F6D72}.ds-streak{text-align:right}.ds-streak b{display:block;font-size:22px;line-height:1}.ds-streak span{font-size:12px;color:#4E5C62}"
+      "css": ".ds-row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:12px;background:#F7F9F8;box-shadow:0 1px 2px rgba(30,42,47,.12);color:#1E2A2F;font-family:Figtree,system-ui,sans-serif}.ds-tile{position:relative;overflow:hidden;width:56px;height:56px;border:0;border-radius:8px;background:#DDE3E0;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(30,42,47,.08);cursor:pointer;transition:transform .12s}.ds-tile:active{transform:scale(.96)}.ds-tile:focus-visible{outline:2px solid var(--acc,#2747A8);outline-offset:2px}.ds-glaze{position:absolute;inset:auto 0 0 0;height:var(--p);background:var(--c)}.ds-tile::after{content:\"\";position:absolute;left:7px;top:6px;width:20px;height:6px;border-radius:4px;background:rgba(255,255,255,.5)}.ds-name{font-size:17px;font-weight:600}.ds-meta{font-size:14px;color:#4E5C62}.ds-cue{font-size:13px;font-style:italic;color:#566469}.ds-streak{text-align:right}.ds-streak b{display:block;font-size:22px;line-height:1}.ds-streak span{font-size:12px;color:#4E5C62}"
     },
     {
       "name": "Break Tile",
@@ -627,6 +629,11 @@
         "section": "colors"
       },
       {
+        "name": "The Thin Wash Rule",
+        "body": "A Build Habit's glaze shows at rest as a thin wash, --wash (18%, 30% in dark) mixed into bisque-sunk: on the empty tile, the Ring's unpoured track and unlit dots. A Met Build row carries half of it over bisque. The tile icon and the row's Streak numeral take the glaze mixed with ink (65% and 72%). Mini-map and heat-map cells are exempt, because their empty step belongs to the Five-Step Ramp. Break Habits take no wash, and a Break Streak stays ink. The grout and its grid line are tinted by the accent (45% accent-soft, 9% accent; in dark 30% and 45% accent-soft, bisque 16%).",
+        "section": "colors"
+      },
+      {
         "name": "The Oxblood Is Break Rule",
         "body": "Break Habits always use the oxblood outline with one notch per occurrence and are never filled. Build Habits use the kiln set, and the Build picker never offers oxblood.",
         "section": "colors"
@@ -657,8 +664,8 @@
         "section": "elevation"
       },
       {
-        "name": "The Period Steps Rule",
-        "body": "Cell size grows with the Period (daily fills, weekly 28px max, monthly 56px max), so a monthly cell always reads larger than a weekly one, and a weekly larger than a daily.",
+        "name": "The Shared Grid Rule",
+        "body": "Daily, weekly, monthly and Mood walls share one width (369px at most) and one 12-column grid, so a week is the same column on every wall and a month sits over its four weeks. No wall grows with the card.",
         "section": "components"
       }
     ],

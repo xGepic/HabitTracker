@@ -10,7 +10,7 @@ colors:
   white: "#FFFFFF"
   ink: "#1E2A2F"
   ink-2: "#4E5C62"
-  ink-3: "#5F6D72"
+  ink-3: "#566469"
   accent-cobalt: "#2747A8"
   accent-cobalt-soft: "#DCE3F4"
   accent-jade: "#1F7A64"
@@ -140,7 +140,7 @@ components:
 
 **Creative North Star: "Glaze & Grout"**
 
-Habitan is a wall of glazed ceramic tiles. Every Period is one tile; Check-ins pour glaze into it from the bottom until it is Met, and history is the wall those tiles make. The ground is pale grout with a faint 26px grout grid; Habits sit on bisque panels; ink is deep slate. Colour arrives only as glaze: a fixed kiln set for Habits, one accent glaze for the app's own voice, and oxblood for everything a Break Habit touches.
+Habitan is a wall of glazed ceramic tiles. Every Period is one tile; Check-ins pour glaze into it from the bottom until it is Met, and history is the wall those tiles make. The ground is pale grout with a faint 26px grout grid; Habits sit on bisque panels; ink is deep slate. Colour arrives only as glaze: a fixed kiln set for Habits, one accent glaze for the app's own voice, and oxblood for everything a Break Habit touches. Glaze is never wholly absent, though: the wall takes a little of the accent, and an empty tile already carries a thin wash of its Habit's glaze, so the app has colour before anything is logged.
 
 Density is calm and single-handed: one row per Habit, the tile as the row's primary action on the left, the Streak numeral on the right. Nothing decorates; the gloss highlight and the pour are the only ornament, and both carry meaning (material and Progress). The system is deliberately the opposite of the category default of white rounded cards, green checkmarks and progress rings.
 
@@ -168,7 +168,7 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 - **Oxblood** (oxblood, `--brk`): reserved for Break Habits (tile outline, notches, Limit-exceeded cells, Break dots) and for destructive text actions.
 
 ### Neutral
-- **Grout** (grout): the app ground, with **Grout Line** (grout-line) drawn over it as the 26px grid and used for panel dividers and the rail border.
+- **Grout** (grout): the app ground, with **Grout Line** (grout-line) drawn over it as the 26px grid and used for panel dividers and the rail border. Both are tinted by the accent: the grout is the base value mixed with 45% accent-soft, the line with 9% accent, so choosing Jade or Amber recolours the whole wall. The hex values above are the untinted bases.
 - **Bisque** (bisque): rows, lists, map panels, the rail, the side pane and sheets.
 - **Sunk Bisque** (bisque-sunk): the empty tile, the empty heat-map cell and the base the heat ramp mixes into.
 - **Edge** (edge): control borders, future-day outlines, "no Period" cells and the resting link underline.
@@ -177,6 +177,8 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 
 ### Named Rules
 **The Accent Is the App's Voice Rule.** The accent marks only the app's own state: Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood heat map. It never colours a Habit, and text links are ink.
+
+**The Thin Wash Rule.** A Build Habit's glaze shows at rest as a thin wash, `--wash` (18%, 30% in dark) mixed into bisque-sunk: on the empty tile, the Ring's unpoured track and unlit dots. A Met Build row carries half of it over bisque. The tile icon and the row's Streak numeral take the glaze mixed with ink (65% and 72%), which keeps them at 3:1 or better. Mini-map and heat-map cells are exempt, because their empty step belongs to the Five-Step Ramp. Break Habits take no wash, and a Break Streak stays ink.
 
 **The Oxblood Is Break Rule.** Break Habits always use the oxblood outline with one notch per occurrence and are never filled. Build Habits use the kiln set, and the Build picker never offers oxblood.
 
@@ -197,7 +199,7 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 - **Body** (400, 16px, 1.4): default text and inputs. Lede text runs 15px with a 60ch limit.
 - **Meta** (400, 14px): Progress lines, sub-heads, list secondary text, in ink-2.
 - **Label** (700, 13px, 0.08em, uppercase): Group names and section labels inside Habit detail, in ink-2.
-- **Numeral** (800, 40px, -0.02em): the momentum figure in Habit detail. The row Streak numeral is 22px/700 with a 12px unit beneath.
+- **Numeral** (800, 40px, -0.02em): the momentum figure in Habit detail. The row Streak numeral is 22px/700 with a 12px unit beneath, in the Habit's glaze for Build Habits (see the Thin Wash Rule).
 - **Wordmark:** "Habitan" at 800 weight in the accent, 20px in the rail, 17px in the phone app bar.
 
 ### Named Rules
@@ -227,7 +229,7 @@ The system is set tile, not floating card. At rest there are two layers: the gro
 - **Sheet** (`box-shadow: 0 -8px 30px rgba(30,42,47,.18)`): the amount sheet only, over a scrim of `rgba(30,42,47,.32)`.
 
 ### Named Rules
-**The Dark Wall Rule.** Dark mode (Settings → Appearance) keeps the same tokens on a dark wall: grout and bisque go dark, ink goes light, and the accents are lifted so accent text stays readable, with dark ink on accent fills. Habit glazes stay as they are. The overrides live in app.css under `[data-theme="dark"]`.
+**The Dark Wall Rule.** Dark mode (Settings → Appearance) keeps the same tokens on a dark wall: grout and bisque go dark, ink goes light, and the accents are lifted so accent text stays readable, with dark ink on accent fills. Habit glazes stay as they are. The dark grout, grout line and bisque take 30%, 45% and 16% of accent-soft, so the wall is a deep tint of the accent and not neutral black, and `--wash` rises to 30% because a thin glaze barely shows on dark bisque. The overrides live in app.css under `[data-theme="dark"]`.
 
 **The Two Layers Rule.** Nothing rests above the tile layer. Overlay shadows exist only while a sheet, toast or the Still-to-do panel is open.
 
@@ -266,12 +268,12 @@ Solid and tactile, never outlined in the accent.
 - **Amount input:** 28px at 700 weight, with the unit beside it in ink-2.
 
 ### Navigation
-- **Phone:** a bisque bottom bar of four tabs with an icon over a 12px label. Inactive is ink-2 at 500; the active tab is accent at 700.
+- **Phone:** a bisque bottom bar of six tabs with an icon over an 11px label, each column as wide as its label so the longest ("Einstellungen") fits at 360px, and each tab at least 44px wide. Inactive is ink-2 at 500; the active tab is accent at 700.
 - **Rail:** the same tabs, laid out as 15px rows with a 12px icon gap and 10px radius. Hover shows grout; active shows accent-soft behind accent text.
 
 ### Habit Tile (signature)
 The primary action of every row: tap to pour one Step, long-press to enter an amount.
-- **Build:** a 56px sunk-bisque tile. The Habit's glaze rises from the bottom to the Progress level (`--p`) over 0.55s on the pour easing, with a meniscus and the gloss highlight. The icon is ink-2 and turns white where the glaze covers it. When the tile becomes Met, the accent Met rim fires with a 0.6s white gloss sweep.
+- **Build:** a 56px tile in the thin wash of its glaze. The Habit's glaze rises from the bottom to the Progress level (`--p`) over 0.55s on the pour easing, with a meniscus and the gloss highlight. The icon is the glaze darkened with ink and turns white where the glaze covers it. When the tile becomes Met, the accent Met rim fires with a 0.6s white gloss sweep.
 - **Break:** a bisque tile with a 2px oxblood inset outline, an oxblood icon and one 5px by 12px oxblood notch per occurrence. Going over the Limit tints it to 16% oxblood. It is never filled with glaze. Within the Limit it takes the same accent Met rim.
 - **Variants:** Ring (the glazed dish), Dots (18px chips), Mini map (13px chips). Break dots are oxblood outlines that fill oxblood per occurrence.
 
@@ -280,10 +282,10 @@ Seven 52px days, each filled from the bottom with the accent by that day's share
 
 ### Heat Map Wall
 A column-flow grid of 3px-radius cells on the five-step ramp. The current Period has a 2px ink outline. A legend runs from "0%" through the five steps to "100%", or to "Goal" on a Habit's own wall. Maps sit in bisque panels.
-- **Cell steps by Period, deliberately:** daily cells are square and divide the card width between them (7 rows, one column per week). Weekly cells are square and capped at 28px (2 rows). Monthly cells are bars of at most 56px by 30px with 5px corners, in a 12-column grid with a month initial under each.
-- **Span:** the overall daily wall shows 52 weeks at 860px and wider, and 20 weeks on phone, and the span line names the range ("Last 52 weeks").
+- **One grid for every Period:** every wall is 12 week-columns, each at most 28px wide (369px in all) and narrower only when the card is. Daily cells are square, in 7 rows with one column per week. Weekly cells are one row of the same squares. Monthly cells are 28px-high bars that each span four columns, with the month's short name under each.
+- **Span:** every wall shows the last 12 weeks, the monthly one the last 3 months, and the span line names the range ("Last 12 weeks").
 
-**The Period Steps Rule.** Cell size grows with the Period (daily fills, weekly 28px max, monthly 56px max), so a monthly cell always reads larger than a weekly one, and a weekly larger than a daily.
+**The Shared Grid Rule.** Daily, weekly, monthly and Mood walls share one width and one column grid, so a week is the same column on every wall and a month sits over its four weeks. No wall grows with the card.
 
 ### Motion
 The single easing curve is the pour, `cubic-bezier(.16,1,.3,1)`. Glaze pours in 0.5–0.55s, the sheet slides in 0.32s, and the toast rises in 0.3s. Under `prefers-reduced-motion: reduce`, all transitions and animations are removed.

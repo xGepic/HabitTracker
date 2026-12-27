@@ -50,15 +50,17 @@
 }
 
 :root {
-  /* wall */
-  --grout: #E6EAE8;
-  --grout-line: #D5DBD8;
+  /* wall: the grout takes a little of the accent glaze, so the chosen accent colours the whole wall */
+  --grout: color-mix(in oklab, var(--acc-soft) 45%, #E6EAE8);
+  --grout-line: color-mix(in oklab, var(--acc) 9%, #D5DBD8);
   --bisque: #F7F9F8;
   --bisque-sunk: #DDE3E0;
   --edge: #C9D0CD;
   --ink: #1E2A2F;
   --ink-2: #4E5C62;
-  --ink-3: #5F6D72;
+  --ink-3: #566469; /* 4.5:1 on the tinted grout and on a Met row's wash */
+  /* how much of its own glaze an empty tile, an unlit dot and (at half) a Met row carry */
+  --wash: 18%;
   /* accent glaze (default Cobalt) */
   --acc: #2747A8;
   --acc-ink: #FBFCFC;
@@ -537,6 +539,11 @@ h3,
   box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent)
 }
 
+/* a Met Build row keeps a thin wash of its glaze, so the list colours in over the day */
+.row:has(.tile.met:not(.brk)) {
+  background: color-mix(in oklab, var(--c) calc(var(--wash) / 2), var(--bisque))
+}
+
 .row.sel {
   box-shadow: 0 0 0 2px var(--acc)
 }
@@ -581,6 +588,11 @@ h3,
   line-height: 1
 }
 
+/* a Build Streak is in its Habit's glaze; a Break Streak stays ink, since oxblood there would read as a warning */
+.row:not(:has(.tile.brk)) .streak b {
+  color: color-mix(in oklab, var(--c, var(--ink)) 72%, var(--ink))
+}
+
 .streak span {
   font-size: 12px;
   color: var(--ink-2)
@@ -595,7 +607,7 @@ h3,
   position: relative;
   overflow: hidden;
   flex: none;
-  background: var(--bisque-sunk);
+  background: color-mix(in oklab, var(--c, var(--bisque-sunk)) var(--wash), var(--bisque-sunk));
   box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 60%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--shade) 8%, transparent);
   transition: box-shadow .35s var(--ease-pour), transform .12s
 }
@@ -642,7 +654,7 @@ h3,
   margin: auto;
   width: 24px;
   height: 24px;
-  color: var(--ink-2)
+  color: color-mix(in oklab, var(--c, var(--ink-2)) 65%, var(--ink))
 }
 
 .tile.full svg.i {
@@ -694,7 +706,7 @@ h3,
 /* ring style: a glazed dish */
 .tile.dish {
   border-radius: 50%;
-  background: conic-gradient(var(--c) var(--p), var(--bisque-sunk) 0);
+  background: conic-gradient(var(--c) var(--p), color-mix(in oklab, var(--c) var(--wash), var(--bisque-sunk)) 0);
   transition: --p .55s var(--ease-pour), box-shadow .35s
 }
 
@@ -793,6 +805,11 @@ h3,
   height: 18px;
   border-radius: 4px;
   background: var(--bisque-sunk)
+}
+
+/* an unlit dot carries the wash; a mini map's cells don't, their empty step belongs to the heat ramp */
+.chips i:not(.cell) {
+  background: color-mix(in oklab, var(--c, var(--bisque-sunk)) var(--wash), var(--bisque-sunk))
 }
 
 .chips i.on {
@@ -1194,13 +1211,20 @@ textarea.input {
 }
 
 /* ---------- heat maps ---------- */
+/* Every wall is the same 12 week-columns, 28px at most (12 × 28 + 11 gaps = 369px), so day, week, month and Mood
+   walls line up: a week is one column, a month spans four. */
+.wall,
+.months-l,
+.wrange {
+  max-width: 369px
+}
+
 .wall {
   display: grid;
   grid-auto-flow: column;
-  grid-template-columns: repeat(var(--cols, 20), minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: repeat(7, auto);
-  gap: 3px;
-  max-width: 560px
+  gap: 3px
 }
 
 .wall.weeks {
@@ -1219,9 +1243,9 @@ textarea.input {
 }
 
 .wall.months .cell {
+  grid-column: span 4;
   aspect-ratio: auto;
-  height: 30px;
-  border-radius: 5px
+  height: 28px
 }
 
 .legend .cell {
@@ -1278,9 +1302,9 @@ textarea.input {
 }
 
 .months-l {
-  max-width: 560px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
   font-size: 11px;
   color: var(--ink-2);
   margin-top: 5px;
@@ -1477,26 +1501,4 @@ textarea.input {
     transition: none !important;
     animation: none !important
   }
-}
-
-@media (min-width:860px) {
-
-  .wall,
-  .months-l {
-    max-width: none
-  }
-
-  .wall.weeks {
-    max-width: none
-  }
-}
-
-/* deliberate cell steps: day (fills), week 28px, month 56px wide */
-.wall.weeks {
-  grid-template-columns: repeat(var(--cols), minmax(0, 28px))
-}
-
-.wall.months,
-.months-l {
-  grid-template-columns: repeat(3, minmax(0, 56px))
 }

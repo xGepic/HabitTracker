@@ -32,7 +32,7 @@
         <div class="map">
             <h2>@T("Mood")</h2>
             <h3>@T("Last 12 weeks")</h3>
-            <div class="wall" style="--c:var(--acc);--cols:12" role="img" aria-label="@T("Mood on {0} days", moods.Count(m => m.Key >= MoodStart))">
+            <div class="wall" style="--c:var(--acc)" role="img" aria-label="@T("Mood on {0} days", moods.Count(m => m.Key >= MoodStart))">
                 @for (var d = MoodStart; d < MoodStart.AddDays(12 * 7); d = d.AddDays(1))
                 {
                     if (d > Tracker.Today || !moods.TryGetValue(d, out var m))

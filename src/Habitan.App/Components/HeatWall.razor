@@ -3,7 +3,7 @@
     var byStart = Cells.ToDictionary(c => c.PeriodStart);
 }
 <h3>@Title</h3>
-<div class="wall @(Period switch { Period.Week => "weeks", Period.Month => "months", _ => "" })" style="--c:@Glaze;--cols:@Cols" role="img" aria-label="@T("{0}: {1} Met", Title, Cells.Count(c => c.State == PeriodState.Met))">
+<div class="wall @(Period switch { Period.Week => "weeks", Period.Month => "months", _ => "" })" style="--c:@Glaze" role="img" aria-label="@T("{0}: {1} Met", Title, Cells.Count(c => c.State == PeriodState.Met))">
     @foreach (var p in Window())
     {
         if (p > Today || !byStart.TryGetValue(p, out var c))
@@ -66,7 +66,6 @@ else
 
     // shortcut: shows a fixed recent window, so history older than it is not drawn; add paging if long histories need it.
     string Title => Period == Period.Month ? T("Last 3 months") : T("Last 12 weeks");
-    int Cols => Period == Period.Month ? 3 : 12;
 
     IEnumerable<DateOnly> Window()
     {
