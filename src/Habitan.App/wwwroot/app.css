@@ -255,6 +255,59 @@ form.inline {
   color: var(--ink-2)
 }
 
+/* Mood graph under the calendar: the faces are the y-axis, each centred on its gridline (5 rows of 20px around an 80px plot) */
+.mood .mgh {
+  margin: 18px 0 6px
+}
+
+.mgraph {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center
+}
+
+.mfaces {
+  display: grid;
+  grid-auto-rows: 20px;
+  line-height: 20px;
+  font-size: 13px
+}
+
+.mgraph svg {
+  width: 100%;
+  height: 80px;
+  overflow: visible
+}
+
+/* the plot is stretched to the column's width, so strokes keep their own width */
+.mgraph path {
+  fill: none;
+  vector-effect: non-scaling-stroke
+}
+
+.mgraph .grid {
+  stroke: var(--grout-line)
+}
+
+.mgraph .line {
+  stroke: var(--acc);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+/* a day's hover target, for its tooltip */
+.mgraph rect {
+  fill: transparent
+}
+
+.mgraph .wrange {
+  grid-column: 2;
+  max-width: none;
+  margin-top: 0
+}
+
 .jface {
   margin-left: 8px;
   font-size: 16px;
@@ -525,10 +578,6 @@ form.inline {
 .review.stats {
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   margin: 4px 0 8px
-}
-
-.wkh {
-  margin-top: 18px
 }
 
 .wkmood {

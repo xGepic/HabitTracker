@@ -28,28 +28,10 @@
                 <HeatWall Cells="Cells(period)" Period="period" Today="Tracker.Today" Glaze="var(--acc)" LegendEnd="100%" />
             </div>
         }
-        @* Mood (ticket 22): Awful is the palest set cell, Great the deepest; a day without a Mood stays empty. *@
+        @* Mood by weekday (ticket 39). The Mood over time is a graph on the Journal page. *@
         <div class="map">
             <h2>@T("Mood")</h2>
-            <h3>@T("Last 12 weeks")</h3>
-            <div class="wall" style="--c:var(--acc)" role="img" aria-label="@T("Mood on {0} days", moods.Count(m => m.Key >= MoodStart))">
-                @for (var d = MoodStart; d < MoodStart.AddDays(12 * 7); d = d.AddDays(1))
-                {
-                    if (d > Tracker.Today || !moods.TryGetValue(d, out var m))
-                    {
-                        <span class="cell none"></span>
-                    }
-                    else
-                    {
-                        <span class="cell @(d == Tracker.Today ? "now" : "")" data-l="@(m > Mood.Awful ? (int)m - 1 : null)" title="@d.ToString(T("ddd d MMM"), Ui.Culture): @MoodName(m)"></span>
-                    }
-                }
-            </div>
-            <div class="wrange"><span>@MoodStart.ToString(T("d MMM"), Ui.Culture)</span><span>@T("Today")</span></div>
-            <p class="wnote">@T("Each column is a week, Monday at the top. An empty square: no Mood that day.")</p>
-            <div class="legend" style="--c:var(--acc)">@T("Awful")<span class="cell"></span><span class="cell" data-l="1"></span><span class="cell" data-l="2"></span><span class="cell" data-l="3"></span><span class="cell" data-l="4"></span>@T("Great")</div>
-            @* Ticket 39 *@
-            <h3 class="wkh">@T("By weekday")</h3>
+            <h3>@T("By weekday")</h3>
             <div class="wkmood">
                 @foreach (var w in weekdays)
                 {
@@ -93,7 +75,6 @@
 </main>
 
 @code {
-    IReadOnlyDictionary<DateOnly, Mood> moods = new Dictionary<DateOnly, Mood>();
     IReadOnlyList<HabitMood> byHabit = [];
     IReadOnlyList<WeekdayMood> weekdays = [];
     WeekReview week = null!, last = null!;
@@ -105,7 +86,7 @@
     protected override void Reload()
     {
         if (pickedWeek >= Periods.Start(Period.Week, Tracker.Today)) pickedWeek = null;
-        (moods, byHabit, weekdays, week, last) = (Tracker.Moods(), Tracker.MoodByHabit(), Tracker.MoodByWeekday(), Tracker.Review(reviewDay), Tracker.Review(reviewDay.AddDays(-7)));
+        (byHabit, weekdays, week, last) = (Tracker.MoodByHabit(),Tracker.MoodByWeekday(), Tracker.Review(reviewDay), Tracker.Review(reviewDay.AddDays(-7)));
     }
 
     void StepWeek(int days)
@@ -121,9 +102,6 @@
     static string MoodNumber(double? mood) => mood?.ToString("0.0", Ui.Culture) ?? T("none");
 
     static string Score(HabitScore? s) => s == null ? "" : T("{0} of {1}", s.Met, s.Judged);
-
-    /// <summary>Monday 11 weeks before this week, so the wall ends with this week like the daily heat map.</summary>
-    DateOnly MoodStart => Periods.WeeksBack(Tracker.Today, 11);
 
     static string Avg(double average) => $"{Face(NearestMood(average))} {MoodName(NearestMood(average))} ({average.ToString("0.0", Ui.Culture)})";
 

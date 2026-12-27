@@ -44,6 +44,21 @@
                     <span title="@MoodName(m)">@Face(m) <b>@Count(m)</b></span>
                 }
             </div>
+            @* Mood graph: one step per day and one per Mood, Great at the top; a day without a Mood breaks the line. *@
+            @{ var graph = Graph(); }
+            <h2 class="cap mgh">@T("Mood, last 12 weeks")</h2>
+            <div class="mgraph">
+                <div class="mfaces" aria-hidden="true">@foreach (var m in Faces) { <span>@Face(m)</span> }</div>
+                <svg viewBox="0 0 @GraphWidth 4" preserveAspectRatio="none" role="img" aria-label="@T("Mood on {0} days", graph.Count)">
+                    <path class="grid" d="@string.Concat(Enumerable.Range(0, 5).Select(y => $"M0 {y}H{GraphWidth}"))" />
+                    <path class="line" d="@string.Concat(graph.Select((p, n) => $"{(n > 0 && graph[n - 1].I == p.I - 1 ? "L" : "M")}{2 * p.I} {5 - (int)p.Mood}h0"))" />
+                    @foreach (var p in graph)
+                    {
+                        <rect x="@(2 * p.I - 1)" y="-1" width="2" height="6"><title>@($"{p.Day.ToString(T("ddd d MMM"), Ui.Culture)}: {MoodName(p.Mood)}")</title></rect>
+                    }
+                </svg>
+                <div class="wrange"><span>@Tracker.Today.AddDays(1 - GraphDays).ToString(T("d MMM"), Ui.Culture)</span><span>@T("Today")</span></div>
+            </div>
         </aside>
         <div class="jlist">
         @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
@@ -135,6 +150,15 @@
     DateOnly CalStart => Periods.WeeksBack(Tracker.Today, 4);
 
     int Count(Mood m) => Tracker.Moods().Count(x => x.Value == m && x.Key >= CalStart);
+
+    const int GraphDays = 12 * 7, GraphWidth = 2 * (GraphDays - 1); // two units a day, so every coordinate is a whole number
+
+    /// <summary>The days with a Mood among the last 12 weeks, ending today; I counts days from the left edge.</summary>
+    List<(int I, DateOnly Day, Mood Mood)> Graph() =>
+        [.. from i in Enumerable.Range(0, GraphDays)
+            let day = Tracker.Today.AddDays(i + 1 - GraphDays)
+            where Tracker.MoodOn(day) != null
+            select (i, day, Tracker.MoodOn(day)!.Value)];
 
     void Write() => Do(draft.Save);
 

@@ -176,7 +176,7 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 - **Slate Ink** (ink), **Ink 2** (ink-2), **Ink 3** (ink-3): primary text, secondary text and meta, tertiary text (Habit Stack cues, hints, placeholders).
 
 ### Named Rules
-**The Accent Is the App's Voice Rule.** The accent marks only the app's own state: Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood heat map. It never colours a Habit, and text links are ink.
+**The Accent Is the App's Voice Rule.** The accent marks only the app's own state: Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood graph. It never colours a Habit, and text links are ink.
 
 **The Thin Wash Rule.** A Build Habit's glaze shows at rest as a thin wash, `--wash` (18%, 30% in dark) mixed into bisque-sunk: on the empty tile, the Ring's unpoured track and unlit dots. A Met Build row carries half of it over bisque. The tile icon and the row's Streak numeral take the glaze mixed with ink (65% and 72%), which keeps them at 3:1 or better. Mini-map and heat-map cells are exempt, because their empty step belongs to the Five-Step Ramp. Break Habits take no wash, and a Break Streak stays ink.
 
@@ -285,7 +285,7 @@ A column-flow grid of 3px-radius cells on the five-step ramp. The current Period
 - **One grid for every Period:** every wall is 12 week-columns, each at most 28px wide (369px in all) and narrower only when the card is. Daily cells are square, in 7 rows with one column per week. Weekly cells are one row of the same squares. Monthly cells are 28px-high bars that each span four columns, with the month's short name under each.
 - **Span:** every wall shows the last 12 weeks, the monthly one the last 3 months, and the span line names the range ("Last 12 weeks").
 
-**The Shared Grid Rule.** Daily, weekly, monthly and Mood walls share one width and one column grid, so a week is the same column on every wall and a month sits over its four weeks. No wall grows with the card.
+**The Shared Grid Rule.** Daily, weekly and monthly walls share one width and one column grid, so a week is the same column on every wall and a month sits over its four weeks. No wall grows with the card.
 
 ### Motion
 The single easing curve is the pour, `cubic-bezier(.16,1,.3,1)`. Glaze pours in 0.5–0.55s, the sheet slides in 0.32s, and the toast rises in 0.3s. Under `prefers-reduced-motion: reduce`, all transitions and animations are removed.
@@ -294,7 +294,7 @@ The single easing curve is the pour, `cubic-bezier(.16,1,.3,1)`. Glaze pours in 
 
 ### Do:
 - **Do** show Progress as a glaze level poured from the bottom, never as a ring of stroke or a checkmark.
-- **Do** keep the accent to Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood heat map.
+- **Do** keep the accent to Met rims, the active tab, the week strip, the primary action, the wordmark, focus, the pull-to-sync banner, the overall heat maps and the Mood graph.
 - **Do** draw every Break Habit as an oxblood outline with one notch per occurrence.
 - **Do** use the five-step ramp for every heat map: the Habit's glaze for its own wall, the accent for the overall maps.
 - **Do** set panels into the grout with the set lift (`0 1px 2px rgba(30,42,47,.12)`) and nothing heavier at rest.

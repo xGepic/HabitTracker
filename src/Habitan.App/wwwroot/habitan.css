@@ -1211,7 +1211,7 @@ textarea.input {
 }
 
 /* ---------- heat maps ---------- */
-/* Every wall is the same 12 week-columns, 28px at most (12 × 28 + 11 gaps = 369px), so day, week, month and Mood
+/* Every wall is the same 12 week-columns, 28px at most (12 × 28 + 11 gaps = 369px), so day, week and month
    walls line up: a week is one column, a month spans four. */
 .wall,
 .months-l,
