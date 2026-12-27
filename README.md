@@ -1,72 +1,74 @@
 # Habitan
 
-A personal habit tracker in the style of *Atomic Habits*, for one person on an Android phone and a Windows PC.
+Ein persönlicher Gewohnheitstracker nach *Atomic Habits* (dt. „Die 1%-Methode"), für eine Person auf Android-Handy und Windows-PC.
 
-Habitan tracks daily, weekly and monthly Habits, both ones to build and ones to break. Logging takes one tap, a missed day is forgiven, and the two devices stay in sync through the user's own OneDrive.
+Habitan verfolgt tägliche, wöchentliche und monatliche Gewohnheiten: solche, die man aufbauen will, und solche, die man ablegen will. Ein Eintrag braucht einen Tipp, ein verpasster Tag wird verziehen, und die beiden Geräte gleichen sich über das eigene OneDrive ab.
 
-## What it does
+## Was die App kann
 
-- **Build and Break Habits.** A Build Habit reaches a Goal (2 L of water); a Break Habit stays within a Limit (at most 2 coffees).
-- **Periods without due dates.** "3 times a week" means any three days of the week.
-- **One-tap logging.** A tap adds one Step, a long-press takes any amount and a note. Earlier days can be backfilled.
-- **Never-miss-twice Streaks.** One unmet Period leaves the Streak intact; two in a row reset it. Single misses are never flagged.
-- **Heat maps** per Habit and overall, for days, weeks and months.
-- **Scorecard** of existing behaviours, each of which can become a Habit.
-- **Journal and Mood** for each day, with a view of how Mood and Habits relate.
-- **Pauses, Bad days and two-minute versions**, so a holiday or a hard day doesn't cost a Streak.
-- **Stretch goals, Challenges and a Hall of Fame** for Habits that became automatic.
-- **English and German**, light and dark, three accent colours.
+- **Aufbauen und Ablegen.** Eine Gewohnheit zum Aufbauen erreicht ein Ziel (2 l Wasser); eine zum Ablegen bleibt unter einem Limit (höchstens 2 Kaffee).
+- **Zeiträume ohne Fälligkeit.** „3-mal pro Woche" heißt: an drei beliebigen Tagen der Woche.
+- **Eintragen mit einem Tipp.** Ein Tipp zählt einen Schritt, langes Drücken nimmt eine beliebige Menge und eine Notiz. Frühere Tage lassen sich nachtragen.
+- **Serien nach „Never miss twice".** Ein verfehlter Zeitraum lässt die Serie bestehen, zwei in Folge setzen sie zurück. Einzelne Aussetzer werden nie hervorgehoben.
+- **Heatmaps** pro Gewohnheit und insgesamt, für Tage, Wochen und Monate.
+- **Scorecard** der bestehenden Verhaltensweisen; aus jedem Eintrag kann eine Gewohnheit werden.
+- **Tagebuch und Stimmung** für jeden Tag, mit einem Blick darauf, wie Stimmung und Gewohnheiten zusammenhängen.
+- **Pausen, schlechte Tage und Zwei-Minuten-Versionen**, damit ein Urlaub oder ein harter Tag keine Serie kostet.
+- **Bonusziele, Challenges und eine Ruhmeshalle** für Gewohnheiten, die zur Routine geworden sind.
+- **Deutsch und Englisch**, hell und dunkel, drei Akzentfarben.
 
-The words in capitals are defined in [GLOSSARY.md](GLOSSARY.md).
+Die Fachbegriffe sind in [GLOSSARY.md](GLOSSARY.md) definiert. Das Glossar und die übrigen Dokumente sind auf Englisch; dort heißen sie Habit, Period, Step, Streak und so weiter.
 
-## Run it
+## Starten
 
-You need the .NET 11 SDK with the MAUI workloads (`dotnet workload install maui-android maui-windows`).
+Nötig ist das .NET 11 SDK mit den MAUI-Workloads (`dotnet workload install maui-android maui-windows`).
 
 ```powershell
 # Windows
 dotnet build src/Habitan.App -f net11.0-windows10.0.19041.0 -t:Run
 
-# Android, with the phone connected over USB debugging
+# Android, Handy per USB-Debugging verbunden
 dotnet build src/Habitan.App -f net11.0-android -t:Run
 
 # Tests
 dotnet test
 ```
 
-To look at the app with about three months of sample data, set `HABITAN_DEMO=1` before starting it. The demo uses its own database and never syncs, so real data stays untouched.
+Um die App mit etwa drei Monaten Beispieldaten anzusehen, vor dem Start `HABITAN_DEMO=1` setzen. Die Demo nutzt eine eigene Datenbank und synchronisiert nie, die echten Daten bleiben also unberührt.
 
 ```powershell
 $env:HABITAN_DEMO = '1'
 dotnet build src/Habitan.App -f net11.0-windows10.0.19041.0 -t:Run
 ```
 
-## OneDrive sync
+## OneDrive-Sync
 
-Sync is off until the app has a client ID from a Microsoft Entra app registration. Until then Settings says so and the app works fully on one device.
+Der Sync ist aus, bis die App eine Client-ID aus einer Microsoft-Entra-App-Registrierung hat. Bis dahin steht das so in den Einstellungen, und die App funktioniert vollständig auf einem Gerät.
 
-To turn it on, follow step 1 of [docs/spike-01-onedrive.md](docs/spike-01-onedrive.md) and put the client ID into `ClientId` in [src/Habitan.App/OneDriveAccount.cs](src/Habitan.App/OneDriveAccount.cs).
+Zum Einschalten Schritt 1 in [docs/spike-01-onedrive.md](docs/spike-01-onedrive.md) folgen und die Client-ID bei `ClientId` in [src/Habitan.App/OneDriveAccount.cs](src/Habitan.App/OneDriveAccount.cs) eintragen.
 
-Sign-in and sync against a real OneDrive have not been run on real devices yet (tickets 01 and 16 in [docs/tickets-v1.md](docs/tickets-v1.md)). The merge logic itself is covered by tests with an in-memory store.
+Anmeldung und Sync gegen ein echtes OneDrive sind auf echten Geräten noch nicht gelaufen (Tickets 01 und 16 in [docs/tickets-v1.md](docs/tickets-v1.md)). Die Zusammenführung selbst ist durch Tests mit einem Speicher im Arbeitsspeicher abgedeckt.
 
-## How it is built
+## Aufbau
 
-.NET MAUI Blazor Hybrid: a native app on both platforms whose UI is HTML and CSS in a web view ([ADR 0001](docs/adr/0001-maui-blazor-hybrid.md)).
+.NET MAUI Blazor Hybrid: eine native App auf beiden Plattformen, deren Oberfläche aus HTML und CSS in einer WebView besteht ([ADR 0001](docs/adr/0001-maui-blazor-hybrid.md)).
 
-| Folder | Contents |
+| Ordner | Inhalt |
 |---|---|
-| [src/Habitan.Core/](src/Habitan.Core/) | All domain rules, the SQLite operation log and the sync engine. No MAUI or UI dependency. |
-| [src/Habitan.App/](src/Habitan.App/) | The MAUI shell, the Blazor screens and the OneDrive sign-in. |
-| [tests/Habitan.Core.Tests/](tests/Habitan.Core.Tests/) | xUnit tests for Core, driven through its public interface with a fake clock. |
-| [design/](design/) | The clickable HTML prototype. Open [design/index.html](design/index.html) in a browser. |
-| [spikes/OneDriveSpike/](spikes/OneDriveSpike/) | Throwaway app that proves OneDrive sign-in, read and write. |
+| [src/Habitan.Core/](src/Habitan.Core/) | Alle Fachregeln, das SQLite-Operationslog und die Sync-Logik. Keine Abhängigkeit von MAUI oder der Oberfläche. |
+| [src/Habitan.App/](src/Habitan.App/) | Die MAUI-Hülle, die Blazor-Seiten und die OneDrive-Anmeldung. |
+| [tests/Habitan.Core.Tests/](tests/Habitan.Core.Tests/) | xUnit-Tests für Core, über dessen öffentliche Schnittstelle und mit einer gestellten Uhr. |
+| [design/](design/) | Der klickbare HTML-Prototyp. [design/index.html](design/index.html) im Browser öffnen. |
+| [spikes/OneDriveSpike/](spikes/OneDriveSpike/) | Wegwerf-App, die Anmeldung, Lesen und Schreiben bei OneDrive erprobt. |
 
-Every change is stored as an operation. Each device writes its own operations file to the app's OneDrive folder and reads the others, so merging is a union and the user never sees a conflict ([ADR 0002](docs/adr/0002-onedrive-sync-append-only-check-ins.md)).
+Jede Änderung wird als Operation gespeichert. Jedes Gerät schreibt seine eigene Operationsdatei in den OneDrive-Ordner der App und liest die der anderen. Zusammenführen ist damit eine Vereinigung, und es gibt nie eine Konfliktabfrage ([ADR 0002](docs/adr/0002-onedrive-sync-append-only-check-ins.md)).
 
-## Further reading
+## Weiterlesen
 
-- [docs/spec-v1.md](docs/spec-v1.md): the full specification
-- [docs/tickets-v1.md](docs/tickets-v1.md): the work, ticket by ticket
-- [PRODUCT.md](PRODUCT.md): who it is for and the product principles
-- [DESIGN.md](DESIGN.md): the visual design, "Glaze & Grout"
-- [GLOSSARY.md](GLOSSARY.md): the vocabulary used in code and docs
+Diese Dokumente sind auf Englisch.
+
+- [docs/spec-v1.md](docs/spec-v1.md): die vollständige Spezifikation
+- [docs/tickets-v1.md](docs/tickets-v1.md): die Arbeit, Ticket für Ticket
+- [PRODUCT.md](PRODUCT.md): für wen die App ist, und die Produktprinzipien
+- [DESIGN.md](DESIGN.md): das visuelle Design, „Glaze & Grout"
+- [GLOSSARY.md](GLOSSARY.md): das Vokabular in Code und Dokumenten
