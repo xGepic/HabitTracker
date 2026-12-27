@@ -269,7 +269,7 @@ Solid and tactile, never outlined in the accent.
 
 ### Navigation
 - **Phone:** a bisque bottom bar of five tabs (Info opens from Settings) with an icon over an 11px label, each column as wide as its label so the longest ("Einstellungen") fits at 360px, and each tab at least 44px wide. Inactive is ink-2 at 500; the active tab is accent at 700.
-- **Rail:** the same tabs, laid out as 15px rows with a 12px icon gap and 10px radius. Hover shows grout; active shows accent-soft behind accent text.
+- **Rail:** the same tabs, laid out as 15px rows with a 12px icon gap and 10px radius. Hover shows grout; active shows accent-soft behind accent text. At its foot, once signed in, a Sync now row in the same style: the rail's stand-in for the phone's pull-to-sync.
 
 ### Habit Tile (signature)
 The primary action of every row: tap to pour one Step, long-press to enter an amount.

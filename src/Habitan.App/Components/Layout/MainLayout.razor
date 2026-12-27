@@ -15,8 +15,13 @@
         </button>
         @foreach (var (path, icon, label) in Tabs)
         {
-            @* On a phone Info opens from Settings and has no tab of its own (app.css), so Settings is lit there instead. *@
-            <button class="tab @(path == "settings" && Path == "info" ? "under" : null)" data-tab="@path" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@label</button>
+            <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@label</button>
+        }
+        @if (Account.UserName != null)
+        {
+            @* The rail's stand-in for pull-to-sync, which needs a touch screen; the phone's bottom bar hides it (app.css). *@
+            var syncing = Sync.State == SyncState.Syncing;
+            <button class="tab sync" disabled="@syncing" @onclick="SyncNow"><svg class="i" aria-hidden="true"><use href="#i-refresh-cw" /></svg>@(syncing ? T("Syncing…") : T("Sync now"))</button>
         }
     </nav>
     @Body
@@ -71,21 +76,26 @@
     static (string Path, string Icon, string Label)[] Tabs =>
     [
         ("", "calendar-days", T("Today")), ("maps", "grid-3x3", T("Heat maps")), ("scorecard", "clipboard-list", T("Scorecard")),
-        ("journal", "book-open", T("Journal")), ("settings", "settings", T("Settings")), ("info", "info", T("Info")),
+        ("journal", "book-open", T("Journal")), ("settings", "settings", T("Settings")),
     ];
 
     bool todoOpen;
 
-    // ---- a milestone reached from the bell (ticket 44) shows here, as Today shows its own ----
+    // ---- a milestone reached from the bell (ticket 44) shows here, as Today shows its own; so does how a Sync now went ----
     string? toast;
     CancellationTokenSource? toastTimer;
 
-    async void CheckOff(HabitProgress p)
+    void CheckOff(HabitProgress p)
     {
         var milestone = Milestones.Log(Tracker, p.Habit.Id);
         _ = Ui.Feedback(JS, true); // a checkbox Habit: this check-off meets it (ticket 52)
-        if (milestone is not { } m) return;
-        toast = T("{2}: {0} {1} in a row", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name);
+        if (milestone is { } m) ShowToast(T("{2}: {0} {1} in a row", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name));
+    }
+
+    async void ShowToast(string text)
+    {
+        toast = text;
+        StateHasChanged();
         toastTimer?.Cancel();
         toastTimer = new CancellationTokenSource();
         try
@@ -105,8 +115,8 @@
 
     string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
 
-    // The archive lives under Settings, so Settings stays lit there.
-    bool Current(string path) => Path == path || (path == "settings" && Path == "archive");
+    // The archive and Info live under Settings, so Settings stays lit there.
+    bool Current(string path) => Path == path || (path == "settings" && Path is "archive" or "info");
 
     protected override void OnInitialized()
     {
@@ -143,10 +153,19 @@
         if (e.NetworkAccess == NetworkAccess.Internet) _ = InvokeAsync(StartSyncAsync);
     }
 
-    void OnStatus()
+    /// <summary>The rail's Sync now: syncs, then says how it went, as the rail has no status line.</summary>
+    async Task SyncNow()
     {
-        if (pulled) _ = InvokeAsync(StateHasChanged);
+        await StartSyncAsync();
+        ShowToast(Sync.State switch
+        {
+            SyncState.Offline => T("Offline. Changes are kept and sent when you're back online."),
+            SyncState.Failed => T("Sync failed: {0}", Sync.Error),
+            _ => T("Last synced {0}", DateTime.Now.ToString("HH:mm")),
+        });
     }
+
+    void OnStatus() => _ = InvokeAsync(StateHasChanged); // the pull banner and the rail's Sync now show the state
 
     // The one place language and look follow the settings, whether Settings or another device changed them.
     (Accent, Language, Theme) applied;
