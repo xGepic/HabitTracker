@@ -2,6 +2,7 @@
 @inherits SyncedPage
 @inject Tracker Tracker
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <main class="main">
     <section class="screen on" aria-labelledby="score-h">
@@ -12,10 +13,11 @@
             <button class="iconbtn acc" aria-label="@T("Add behaviour")"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button>
         </form>
         @if (error != null) { <p class="field err pageerr" role="alert">@error</p> }
-        <div class="list">
+        <div class="list" data-sort-list="entries">
             @foreach (var (e, i) in entries.Select((e, i) => (e, i)))
             {
-                <div class="li score" @key="e.Id">
+                <div class="li score" @key="e.Id" data-sort-id="@e.Id">
+                    <span class="grip" data-sort-grip aria-hidden="true" title="@T("Drag to reorder")">⠿</span>
                     <div class="grow">
                         @if (editing == e.Id)
                         {
@@ -39,8 +41,8 @@
                             <label><input type="radio" name="r-@e.Id" value="@value" checked="@(e.Rating == rating)" @onchange="() => Do(() => Tracker.EditEntry(e.Id, e.Text, rating))"><span aria-hidden="true">@glyph</span><span class="sr">@name</span></label>
                         }
                     </div>
-                    <button class="ghost" aria-label="@T("Move {0} up", e.Text)" disabled="@(i == 0)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i - 1))">↑</button>
-                    <button class="ghost" aria-label="@T("Move {0} down", e.Text)" disabled="@(i == entries.Count - 1)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i + 1))">↓</button>
+                    <button class="ghost move" aria-label="@T("Move {0} up", e.Text)" disabled="@(i == 0)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i - 1))">↑</button>
+                    <button class="ghost move" aria-label="@T("Move {0} down", e.Text)" disabled="@(i == entries.Count - 1)" @onclick="() => Do(() => Tracker.MoveEntry(e.Id, i + 1))">↓</button>
                     <button class="iconbtn" aria-label="@T("Delete {0}", e.Text)" @onclick="() => Do(() => Tracker.DeleteEntry(e.Id))"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button>
                 </div>
             }
@@ -68,6 +70,31 @@
         try { change(); error = null; }
         catch (ArgumentException e) { error = T(e.Message); }
         entries = Tracker.Scorecard();
+    }
+
+    // ---- reorder by dragging a grip: index.html's habitanSort, as on Today (ticket 41) ----
+    DotNetObjectReference<Scorecard>? self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        self = DotNetObjectReference.Create(this);
+        try { await JS.InvokeVoidAsync("habitanSort", self); } catch (JSException) { } // stale index.html: the ↑ ↓ buttons still work on a wide screen
+    }
+
+    /// <summary>Drops the dragged entry just before or <paramref name="after"/> <paramref name="targetId"/>.</summary>
+    [JSInvokable]
+    public Task Reorder(string list, Guid id, Guid targetId, bool after) => InvokeAsync(() =>
+    {
+        if (entries.Where(e => e.Id != id).ToList().FindIndex(e => e.Id == targetId) is var at and >= 0)
+            Do(() => Tracker.MoveEntry(id, at + (after ? 1 : 0)));
+        StateHasChanged();
+    });
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        self?.Dispose();
     }
 
     void MakeHabit(ScorecardEntry e) => Nav.NavigateTo($"/?draft={e.Id}");

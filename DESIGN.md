@@ -288,7 +288,7 @@ Solid and tactile, never outlined in the accent.
 The primary action of every row: tap to pour one Step, long-press to enter an amount.
 - **Build:** a 56px tile in the thin wash of its glaze. The Habit's glaze rises from the bottom to the Progress level (`--p`) over 0.55s on the pour easing, with a meniscus and the gloss highlight. The icon is the glaze darkened with ink and turns white where the glaze covers it. When the tile becomes Met, the accent Met rim fires with a 0.6s white gloss sweep.
 - **Break:** a bisque tile with a 2px oxblood inset outline, an oxblood icon and one 5px by 12px oxblood notch per occurrence. Going over the Limit tints it to 16% oxblood. It is never filled with glaze. Within the Limit it takes the same accent Met rim.
-- **Variants:** Ring (the glazed dish), Dots (18px chips), Check (an empty tile that fills and takes a check mark; only for a Habit one tap finishes: a Goal of 1, no timer). Break dots are oxblood outlines that fill oxblood per occurrence.
+- **Variants:** Ring (the glazed dish), Dots (18px chips), Check (an empty tile that fills and takes a check mark; only for a Habit one tap finishes: a Goal of 1). Break dots are oxblood outlines that fill oxblood per occurrence.
 
 ### Week Strip
 Seven 52px days, each filled from the bottom with the accent by that day's share of daily Habits Met. The label is ink over bisque and white over the glaze. Today has a 2px ink outline; the selected past day has an accent outline; future days are transparent with an edge outline.

@@ -88,7 +88,6 @@
     void CheckOff(HabitProgress p)
     {
         var milestone = Milestones.Log(Tracker, p.Habit.Id);
-        _ = Ui.Feedback(JS, true); // a checkbox Habit: this check-off meets it (ticket 52)
         if (milestone is { } m) ShowToast(T("{2}: {0} {1} in a row", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name));
     }
 

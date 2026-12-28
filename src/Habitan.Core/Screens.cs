@@ -22,6 +22,17 @@ public sealed class TodayList
     public IReadOnlyList<HabitProgress> Rows { get; private set; } = [];
     public IReadOnlyList<Group> Groups { get; private set; } = [];
 
+    /// <summary>The device's setting: Habits that are done leave <see cref="Shown"/>.</summary>
+    public bool HideDone { get; set; }
+
+    /// <summary>
+    /// The Rows to list. With <see cref="HideDone"/>, without the Build Habits that are Met or Paused: what the bell doesn't
+    /// count either. The one the last tap just Met stays until the next tap, so its glow is seen and a slip can be untapped.
+    /// </summary>
+    public IReadOnlyList<HabitProgress> Shown => HideDone ? Rows.Where(r => !IsDone(r) || firing.Contains(r.Id)).ToList() : Rows;
+
+    static bool IsDone(HabitProgress r) => !r.IsBreak && r.State is PeriodState.Met or PeriodState.Paused;
+
     /// <summary>True for a Build Habit the last log took from not Met to Met, so its tile can glow once.</summary>
     public bool IsFiring(Guid habitId) => firing.Contains(habitId);
 
@@ -63,9 +74,6 @@ public sealed class TodayList
         Log(h, null, null);
         return true;
     }
-
-    /// <summary>What a stopped timer logs (ticket 54): whole minutes, rounded, and at least one.</summary>
-    public static int TimerMinutes(TimeSpan elapsed) => Math.Max(1, (int)Math.Round(elapsed.TotalMinutes, MidpointRounding.AwayFromZero));
 
     /// <summary>The Streak the last log just reached, if it is a milestone; otherwise null (ticket 44).</summary>
     public int? Milestone { get; private set; }

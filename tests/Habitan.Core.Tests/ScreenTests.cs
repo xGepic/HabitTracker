@@ -37,6 +37,28 @@ public class ScreenTests
     }
 
     [Fact]
+    public void Hiding_done_Habits_leaves_the_open_ones_Break_Habits_and_the_one_just_Met()
+    {
+        var read = T.CreateHabit(new NewHabit("Read", 1, "time"));
+        var floss = T.CreateHabit(new NewHabit("Floss", 1, "time"));
+        var water = T.CreateHabit(new NewHabit("Water", 2, "L"));
+        var coffee = T.CreateHabit(new NewHabit("Coffee", 2, "cups", Direction: Direction.Break));
+        var away = T.CreateHabit(new NewHabit("Gym", 1, "time"));
+        T.Pause(away, Sat, Sat);
+        T.LogCheckIn(read);
+        var list = new TodayList(T);
+        Assert.Equal(5, list.Shown.Count); // off by default
+
+        list.HideDone = true;
+        Assert.Equal([floss, water, coffee], list.Shown.Select(r => r.Id));
+
+        list.Tap(list.Rows.Single(r => r.Id == floss)); // just Met: it stays until the next tap
+        Assert.Equal([floss, water, coffee], list.Shown.Select(r => r.Id));
+        list.Tap(list.Rows.Single(r => r.Id == water));
+        Assert.Equal([water, coffee], list.Shown.Select(r => r.Id));
+    }
+
+    [Fact]
     public void A_Met_checkbox_unchecks_only_its_Check_in_on_the_shown_day()
     {
         var gym = T.CreateHabit(new NewHabit("Gym", 1, "time", Period: Period.Week));

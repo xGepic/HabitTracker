@@ -165,9 +165,25 @@ form.inline {
     margin-right: auto
   }
 
+  /* a phone reorders by the grip alone; the arrows stay on wide screens, for the keyboard */
+  .li.score .move {
+    display: none
+  }
+
+  /* the grip joins the second row, before the delete button, at a size a thumb can hold */
+  .li.score .grip {
+    order: 1;
+    padding: 10px 14px
+  }
+
+  .li.score .iconbtn {
+    order: 2
+  }
+
   /* its two links may wrap: both then start at the left edge */
   .li.score .link {
-    margin: 4px 14px 0 0
+    margin: 4px 14px 0 0;
+    text-align: left
   }
 }
 
@@ -838,17 +854,6 @@ h2 {
 
 .tile.gold.met {
   box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shine) 70%, transparent), 0 0 0 2px var(--bisque), 0 0 0 4px var(--gold)
-}
-
-/* Timer (54): a running tile breathes */
-@keyframes breathe {
-  50% {
-    box-shadow: 0 0 0 2px var(--bisque), 0 0 0 5px color-mix(in srgb, var(--c) 55%, transparent)
-  }
-}
-
-.tile.running {
-  animation: breathe 1.6s ease-in-out infinite
 }
 
 /* Challenge result (55) and graduation offer (56) */

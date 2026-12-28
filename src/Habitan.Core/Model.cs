@@ -69,12 +69,11 @@ public sealed record WeekdayMood(DayOfWeek Day, double? Average, int Days);
 /// <param name="Cue">When the Implementation intention happens ("at 7:00", "after my coffee").</param>
 /// <param name="Place">Where it happens ("in the kitchen").</param>
 /// <param name="Small">The two-minute version: a daily Build Habit's Goal on a Bad day. Null: the Goal stays.</param>
-/// <param name="Timer">Tapping starts and stops a timer that logs minutes.</param>
 /// <param name="Ends">A Challenge's last day: after it, the Habit leaves Today for its result.</param>
 /// <param name="Graduated">Archived because it became automatic: it sits in the Hall of Fame.</param>
 public sealed record Habit(Guid Id, string Name, Direction Direction, Period Period, string Unit, decimal Step, DateOnly Created,
     string? Cue, string Icon, string Glaze, DisplayStyle Style, Guid? GroupId, int Order, DateOnly? Archived = null,
-    string? Place = null, decimal? Small = null, bool Timer = false, DateOnly? Ends = null, bool Graduated = false);
+    string? Place = null, decimal? Small = null, DateOnly? Ends = null, bool Graduated = false);
 
 /// <summary>The app's accent glaze, set in Settings.</summary>
 public enum Accent { Cobalt, Jade, Amber }
@@ -110,7 +109,7 @@ public sealed record CheckIn(Guid Id, Guid HabitId, DateOnly Date, decimal Amoun
 /// <summary>What the Habit editor sends, for a new Habit or an edit. <see cref="Amount"/> is the Goal or Limit.</summary>
 public sealed record NewHabit(string Name, decimal Amount, string Unit, decimal Step = 1, Direction Direction = Direction.Build, Period Period = Period.Day,
     string? Cue = null, string Icon = "flame", string Glaze = "slate", DisplayStyle Style = DisplayStyle.Tile, Guid? GroupId = null,
-    string? Place = null, decimal? Small = null, decimal? Stretch = null, bool Timer = false, DateOnly? Ends = null);
+    string? Place = null, decimal? Small = null, decimal? Stretch = null, DateOnly? Ends = null);
 
 /// <summary>
 /// A Habit's Progress in one Period. <see cref="Amount"/> is the Goal or Limit in force: on a Bad day, the two-minute
@@ -126,7 +125,7 @@ public sealed record HabitProgress(Habit Habit, decimal Amount, decimal Progress
     public string Unit => Habit.Unit;
     public bool IsBreak => Habit.Direction == Direction.Break;
     /// <summary>A Build Habit with a Goal of 1 is a simple checkbox: a tap marks it done or not done.</summary>
-    public bool IsCheckbox => !IsBreak && Amount == 1 && !Habit.Timer;
+    public bool IsCheckbox => !IsBreak && Amount == 1;
     /// <summary>Met, Paused, or for a Break Habit not yet over its Limit.</summary>
     public bool OnTrack => State == PeriodState.Paused || (IsBreak ? State != PeriodState.Unmet : State == PeriodState.Met);
     /// <summary>For a Break Habit: how much is still allowed this Period.</summary>

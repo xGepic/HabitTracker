@@ -5,8 +5,8 @@
 {
     <div class="scrim on" @onclick="Done"></div>
     <div class="kiln" role="dialog" aria-modal="true" aria-labelledby="kiln-h">
-        <h2 id="kiln-h">@T("Fired: the week of {0}", w.ToString(T("d MMMM"), Ui.Culture))</h2>
-        <p class="sub">@T("{0} of {1} Met. The week is set in glaze.", review.Met, review.Judged)</p>
+        <h2 id="kiln-h">@T("Week in review: the week of {0}", w.ToString(T("d MMMM"), Ui.Culture))</h2>
+        <p class="sub">@T("{0} of {1} Met.", review.Met, review.Judged)</p>
         <div class="mosaic" aria-hidden="true">
             @foreach (var (h, cells, n) in rows)
             {

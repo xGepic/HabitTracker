@@ -43,11 +43,13 @@ dotnet build src/Habitan.App -f net11.0-windows10.0.19041.0 -t:Run
 
 ## OneDrive-Sync
 
-Der Sync ist aus, bis die App eine Client-ID aus einer Microsoft-Entra-App-Registrierung hat. Bis dahin steht das so in den Einstellungen, und die App funktioniert vollständig auf einem Gerät.
+Der Sync ist eingeschaltet: In den Einstellungen meldet man sich mit einem privaten Microsoft-Konto an, und die App gleicht Handy und PC über den eigenen OneDrive-App-Ordner ab. Ohne Anmeldung funktioniert sie vollständig auf einem Gerät.
 
-Zum Einschalten Schritt 1 in [docs/spike-01-onedrive.md](docs/spike-01-onedrive.md) folgen und die Client-ID bei `ClientId` in [src/Habitan.App/OneDriveAccount.cs](src/Habitan.App/OneDriveAccount.cs) eintragen.
+Die Client-ID der Microsoft-Entra-App-Registrierung steht bei `ClientId` in [src/Habitan.App/OneDriveAccount.cs](src/Habitan.App/OneDriveAccount.cs). Sie ist eine öffentliche Kennung, kein Geheimnis. Wer die App unter einer eigenen Registrierung betreiben will, folgt Schritt 1 in [docs/spike-01-onedrive.md](docs/spike-01-onedrive.md) und trägt dort seine ID ein.
 
-Anmeldung und Sync gegen ein echtes OneDrive sind auf echten Geräten noch nicht gelaufen (Tickets 01 und 16 in [docs/tickets-v1.md](docs/tickets-v1.md)). Die Zusammenführung selbst ist durch Tests mit einem Speicher im Arbeitsspeicher abgedeckt.
+Anmeldung und Sync laufen auf Android und Windows gegen ein echtes OneDrive. Die Zusammenführung selbst ist zusätzlich durch Tests mit einem Speicher im Arbeitsspeicher abgedeckt.
+
+Alle Geräte brauchen dieselbe App-Version: Eine ältere Version kennt neuere Arten von Änderungen nicht, und ihr Sync schlägt fehl, bis sie aktualisiert ist.
 
 ## Aufbau
 

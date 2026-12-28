@@ -1,6 +1,6 @@
 namespace Habitan.Core.Tests;
 
-/// <summary>Tickets 48-56: Bad days, Stretch, kintsugi seams, timers, Challenges and graduation.</summary>
+/// <summary>Tickets 48-56: Bad days, Stretch, kintsugi seams, Challenges and graduation.</summary>
 public class AtomicExtrasTests
 {
     readonly FakeClock clock = new(new DateTime(2026, 12, 1, 9, 0, 0)); // Tuesday
@@ -100,23 +100,6 @@ public class AtomicExtrasTests
         Assert.Throws<ArgumentException>(() => tracker.EditHabit(water, new NewHabit("Water", 2, "L", 0.5m, Stretch: 2)));
     }
 
-    // ---- 54: Timer ----
-
-    [Theory]
-    [InlineData(10, 1)]   // under a minute still logs one
-    [InlineData(89, 1)]
-    [InlineData(90, 2)]
-    [InlineData(1500, 25)]
-    public void A_timer_logs_whole_minutes(int seconds, int minutes) =>
-        Assert.Equal(minutes, TodayList.TimerMinutes(TimeSpan.FromSeconds(seconds)));
-
-    [Fact]
-    public void A_timer_habit_with_a_goal_of_one_is_not_a_checkbox()
-    {
-        var id = tracker.CreateHabit(new NewHabit("Meditate", 1, "min", Timer: true));
-        Assert.False(tracker.ProgressOn(id, tracker.Today).IsCheckbox);
-    }
-
     // ---- 55: Challenges ----
 
     [Fact]
@@ -195,11 +178,11 @@ public class AtomicExtrasTests
         try
         {
             var stored = new Tracker(clock, new SqliteOpLog(path));
-            var id = stored.CreateHabit(new NewHabit("Water", 2, "L", 0.5m, Place: "kitchen", Small: 0.5m, Stretch: 3, Timer: true, Ends: new DateOnly(2026, 12, 31)));
+            var id = stored.CreateHabit(new NewHabit("Water", 2, "L", 0.5m, Place: "kitchen", Small: 0.5m, Stretch: 3, Ends: new DateOnly(2026, 12, 31)));
             stored.SetBadDay(stored.Today, true);
             var again = new Tracker(clock, new SqliteOpLog(path)).ProgressOn(id, stored.Today);
-            Assert.Equal(("kitchen", 0.5m, true, new DateOnly(2026, 12, 31), 3m, true),
-                (again.Habit.Place, again.Habit.Small, again.Habit.Timer, again.Habit.Ends, again.Stretch!.Value, again.Eased));
+            Assert.Equal(("kitchen", 0.5m, new DateOnly(2026, 12, 31), 3m, true),
+                (again.Habit.Place, again.Habit.Small, again.Habit.Ends, again.Stretch!.Value, again.Eased));
         }
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); File.Delete(path); }
     }

@@ -53,7 +53,7 @@
         {
             <p class="empty">@T("No habits yet. Add one with the + button.")</p>
         }
-        @foreach (var section in rows.GroupBy(r => r.Habit.GroupId))
+        @foreach (var section in shown.GroupBy(r => r.Habit.GroupId))
         {
             <div class="group" @key="section.Key" data-sort-list="habits">
                 @if (section.Key is { } g)
@@ -87,14 +87,21 @@
             </div>
         }
         @* Empty Groups stay hidden, except as drop targets while a Habit is dragged (index.html sets .sorting). *@
-        @foreach (var g in groups.Where(g => !rows.Any(r => r.Habit.GroupId == g.Id)))
+        @foreach (var g in groups.Where(g => !shown.Any(r => r.Habit.GroupId == g.Id)))
         {
             <div class="group dropgroup" @key="g.Id" data-drop-group="@g.Id">
                 <h2 class="cap">@g.Name</h2>
                 <div class="drop">@T("Drop here")</div>
             </div>
         }
-        <p class="empty"><button class="link" @onclick="OpenGroups">@T("Edit groups")</button></p>
+        <p class="empty">
+            @* The setting hides done Habits; this shows them for now, until Today is opened again. *@
+            @if (Ui.HideDone && (!list.HideDone || rows.Count > shown.Count))
+            {
+                <button class="link" @onclick="() => list.HideDone = !list.HideDone">@(list.HideDone ? T("{0} done: show", rows.Count - shown.Count) : T("Hide done habits"))</button>
+            }
+            <button class="link gap" @onclick="OpenGroups">@T("Edit groups")</button>
+        </p>
     </section>
 </main>
 
@@ -161,14 +168,6 @@
                     <label class="field"><span>@T("Stretch goal")</span><input class="input" inputmode="decimal" @bind="form.Stretch" placeholder="@T("Optional")"><small>@T("Reaching it turns the tile gold.")</small></label>
                 </div>
             }
-            <div class="field">
-                <span>@T("A tap")</span>
-                <div class="seg">
-                    <label><input type="radio" name="tim" checked="@(!form.Timer)" @onchange="() => form.Timer = false"><span>@T("Adds a Step")</span></label>
-                    <label><input type="radio" name="tim" checked="@form.Timer" @onchange="UseTimer"><span>@T("Starts a timer")</span></label>
-                </div>
-                <small>@T("A timer logs the minutes when you tap again.")</small>
-            </div>
             @* Ticket 49: the Implementation intention, "I will [habit] [when] [where]". *@
             <div class="pair">
                 <label class="field"><span>@T("When")</span><input class="input" @bind="form.Cue" placeholder="@T("at 7:00, after coffee")"></label>
@@ -181,8 +180,8 @@
                 <small>@T("Optional. After this day the habit leaves Today and shows its result.") <button type="button" class="link" @onclick="() => form.Ends = Tracker.Today.AddDays(29)">@T("30 days")</button></small>
             </label>
             <div class="field" id="e-glaze">
-                <span>@T("Glaze")</span>
-                <div class="swatches" role="radiogroup" aria-label="@T("Glaze")">
+                <span>@T("Colour")</span>
+                <div class="swatches" role="radiogroup" aria-label="@T("Colour")">
                     @foreach (var g in Glazes.Kiln)
                     {
                         <label><input type="radio" name="glaze" checked="@(form.Glaze == g)" disabled="@(form.Direction == Direction.Break)" @onchange="() => form.Glaze = g"><span style="--c:var(--g-@g)"></span><span class="sr">@Ui.GlazeName(g)</span></label>
@@ -207,7 +206,7 @@
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Dots)" @onchange="() => form.Style = DisplayStyle.Dots"><span><span class="chips" style="margin:9px 0"><i class="on"></i><i class="on"></i><i></i></span>@T("Dots")</span></label>
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Check)" disabled="@(!Checkable)" @onchange="() => form.Style = DisplayStyle.Check"><span><span class="tile full" style="--p:100%"><span class="glaze"></span><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span>@T("Check")</span></label>
                 </div>
-                <small>@T("A check is for habits done with one tap: a Goal of 1, without a timer.")</small>
+                <small>@T("A check is for habits done with one tap: a Goal of 1.")</small>
             </div>
             <label class="field">
                 <span>@T("Group")</span>
@@ -360,6 +359,7 @@
 @code {
     TodayList list = null!;
     IReadOnlyList<HabitProgress> rows => list.Rows;
+    IReadOnlyList<HabitProgress> shown => list.Shown;
     IReadOnlyList<Group> groups => list.Groups;
     DateOnly today => list.Today;
     DateOnly Day => list.Day;
@@ -372,10 +372,9 @@
 
     protected override void OnInitialized()
     {
-        list = new TodayList(Tracker);
+        list = new TodayList(Tracker) { HideDone = Ui.HideDone };
         (pauseFrom, pauseTo) = (Tracker.Today, Tracker.Today.AddDays(6));
         base.OnInitialized();
-        _ = Tick(); // a timer started before the app was closed keeps counting
         if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
         else if (Groups) OpenGroups();
     }
@@ -419,40 +418,7 @@
     void Tap(HabitProgress h)
     {
         if (held) { held = false; return; }
-        if (h.Habit.Timer && Day == today) { ToggleTimer(h); return; }
         if (list.Tap(h)) Logged(h, null);
-    }
-
-    // ---- timers (ticket 54): a tap starts, the next stops and logs the minutes for today ----
-    void ToggleTimer(HabitProgress h)
-    {
-        if (Ui.TimerStart(h.Id) == null)
-        {
-            Ui.StartTimer(h.Id);
-            _ = Ui.Feedback(JS, false);
-            _ = Tick();
-            return;
-        }
-        var minutes = Ui.StopTimer(h.Id);
-        list.Log(h, minutes, null);
-        Logged(h, minutes);
-    }
-
-    CancellationTokenSource? ticking;
-
-    /// <summary>Redraws every second while a timer runs, so its tile counts up; stops when none does.</summary>
-    async Task Tick()
-    {
-        if (ticking != null) return;
-        ticking = new CancellationTokenSource();
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-        try
-        {
-            while (rows.Any(r => r.Habit.Timer && Ui.TimerStart(r.Id) != null) && await timer.WaitForNextTickAsync(ticking.Token))
-                await InvokeAsync(StateHasChanged);
-        }
-        catch (OperationCanceledException) { }
-        finally { ticking = null; }
     }
 
     void Key(KeyboardEventArgs e, HabitProgress h)
@@ -463,7 +429,6 @@
 
     void Logged(HabitProgress h, decimal? amount)
     {
-        _ = Ui.Feedback(JS, list.IsFiring(h.Id) || list.Milestone != null); // ticket 52
         var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), Ui.Unit(h.Unit));
         ShowToast(list.Milestone is { } m ? T("{2}: {0} {1} in a row", m, Ui.StreakUnit(h.Habit.Period, m), h.Name) // ticket 44
             : h.IsBreak ? T("{2}: logged {0} {1}", n, unit, h.Name) : T("{2}: added {0} {1}", n, unit, h.Name), undoable: true);
@@ -475,9 +440,7 @@
         toast = null;
     }
 
-    string TapLabel(HabitProgress h) => h.Habit.Timer && Day == today
-        ? (Ui.TimerStart(h.Id) == null ? T("{0}: start the timer. Hold to enter an amount", h.Name) : T("{0}: stop the timer and log the minutes", h.Name))
-        : h.IsCheckbox
+    string TapLabel(HabitProgress h) => h.IsCheckbox
         ? (h.State == PeriodState.Met ? T("{0}: mark not done. Hold to enter an amount", h.Name) : T("{0}: mark done. Hold to enter an amount", h.Name))
         : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit))
         : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit));
@@ -563,7 +526,7 @@
             Name = h.Name, Direction = h.Habit.Direction, Period = h.Habit.Period, Amount = Ui.Num(h.Amount), Unit = Ui.Unit(h.Unit),
             Step = Ui.Num(h.Habit.Step), Cue = h.Habit.Cue, Icon = h.Habit.Icon, Style = h.Habit.Style,
             Place = h.Habit.Place, Small = h.Habit.Small is { } sm ? Ui.Num(sm) : "", Stretch = h.Stretch is { } st ? Ui.Num(st) : "",
-            Timer = h.Habit.Timer, Ends = h.Habit.Ends,
+            Ends = h.Habit.Ends,
             Glaze = h.IsBreak ? Glazes.Kiln[0] : h.Habit.Glaze, Group = h.Habit.GroupId?.ToString() ?? "",
         };
     }
@@ -588,7 +551,6 @@
         Tracker.Graduate(h.Id);
         Refresh();
         CloseSide();
-        _ = Ui.Feedback(JS, true);
         ShowToast(T("{0} graduated to the Hall of Fame.", h.Name));
     }
 
@@ -597,17 +559,16 @@
 
     string FormPlan() => string.Join(' ', new[] { form.Cue, form.Place }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } plan ? plan : "…";
 
-    void UseTimer() => (form.Timer, form.Unit) = (true, "min");
 
     /// <summary>What a tap can tick off: the same rule as <see cref="HabitProgress.IsCheckbox"/>, on the form.</summary>
-    bool Checkable => form.Direction == Direction.Build && !form.Timer && Ui.ParseAmount(form.Amount) == 1;
+    bool Checkable => form.Direction == Direction.Build && Ui.ParseAmount(form.Amount) == 1;
 
     // ---- converting the Unit (ticket 57): the amount fields follow the conversion, so what is saved is what is shown ----
     string unitWas = "", per = "";
     (string Amount, string Step, string Small, string Stretch)? unconverted;
 
-    /// <summary>An existing Habit whose Unit was retyped. Not a timer's: that always logs minutes.</summary>
-    bool Converting => editingId != null && !form.Timer && !string.IsNullOrWhiteSpace(form.Unit) && form.Unit.Trim() != unitWas;
+    /// <summary>An existing Habit whose Unit was retyped.</summary>
+    bool Converting => editingId != null && !string.IsNullOrWhiteSpace(form.Unit) && form.Unit.Trim() != unitWas;
 
     /// <summary>What one old unit is in new ones; null without a usable answer.</summary>
     decimal? Factor => Converting && Ui.ParseAmount(per) is { } n and > 0 ? 1 / n : null;
@@ -643,7 +604,7 @@
         if (Converting && Factor == null && !string.IsNullOrWhiteSpace(per)) { error = T("A conversion must be greater than 0."); return; }
         var h = new NewHabit(form.Name, amount.Value, form.Unit, step.Value, form.Direction, form.Period,
             form.Cue, form.Icon, form.Glaze, form.Style, Guid.TryParse(form.Group, out var g) ? g : null,
-            form.Place, small, stretch, form.Timer, form.Ends);
+            form.Place, small, stretch, form.Ends);
         try
         {
             if (editingId is { } id) Tracker.EditHabit(id, h, Factor);
@@ -725,7 +686,6 @@
     public override void Dispose()
     {
         base.Dispose();
-        ticking?.Cancel();
         self?.Dispose();
     }
 
@@ -780,7 +740,6 @@
         public string? Place { get; set; }
         public string Small { get; set; } = "";
         public string Stretch { get; set; } = "";
-        public bool Timer { get; set; }
         public DateOnly? Ends { get; set; }
         public string Icon { get; set; } = "flame";
         public string Glaze { get; set; } = Glazes.Kiln[0];

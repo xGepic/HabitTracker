@@ -8,7 +8,7 @@
     <section class="screen on" aria-labelledby="set-h">
         <div class="head"><div><h1 id="set-h">@T("Settings")</h1></div></div>
         <div class="map">
-            <h2>@T("Accent glaze")</h2>
+            <h2>@T("Accent colour")</h2>
             <p>@T("Colours the week strip, Met rims, heat maps and main buttons.")</p>
             <div class="swatches" role="radiogroup" aria-label="@T("Accent")">
                 @foreach (var (accent, colour, name) in Swatches)
@@ -34,11 +34,11 @@
             </div>
         </div>
         <div class="map">
-            <h2>@T("Sound")</h2>
-            <p>@T("A soft clink when you log, a brighter one when a goal is reached. Only on this device.")</p>
-            <div class="seg" role="radiogroup" aria-label="@T("Sound")">
-                <label><input type="radio" name="sound" checked="@Ui.SoundOn" @onchange="() => Ui.SoundOn = true"><span>@T("On")</span></label>
-                <label><input type="radio" name="sound" checked="@(!Ui.SoundOn)" @onchange="() => Ui.SoundOn = false"><span>@T("Off")</span></label>
+            <h2>@T("Done habits")</h2>
+            <p>@T("Hide habits on Today once they are done, so only what is still open shows. Only on this device.")</p>
+            <div class="seg" role="radiogroup" aria-label="@T("Done habits")">
+                <label><input type="radio" name="done" checked="@(!Ui.HideDone)" @onchange="() => Ui.HideDone = false"><span>@T("Show")</span></label>
+                <label><input type="radio" name="done" checked="@Ui.HideDone" @onchange="() => Ui.HideDone = true"><span>@T("Hide")</span></label>
             </div>
         </div>
         <div class="map">

@@ -106,7 +106,7 @@ public sealed class Tracker
         static string? Text(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
         var glaze = build ? h.Glaze : Glazes.Break;
         return new Habit(id, h.Name.Trim(), h.Direction, h.Period, h.Unit.Trim(), h.Step, created, Text(h.Cue), h.Icon, glaze, h.Style, h.GroupId, order,
-            Place: Text(h.Place), Small: build ? h.Small : null, Timer: h.Timer, Ends: h.Ends);
+            Place: Text(h.Place), Small: build ? h.Small : null, Ends: h.Ends);
     }
 
     /// <summary>A Stretch is a Build Habit's only; Validated has checked it.</summary>

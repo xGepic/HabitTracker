@@ -16,7 +16,7 @@ public static class DemoData
         var evening = t.CreateGroup("Abend");
         var water = t.CreateHabit(new NewHabit("Wasser trinken", 8, "Gläser", Icon: "droplet", Glaze: "teal", GroupId: morning, Small: 3));
         var meditate = t.CreateHabit(new NewHabit("Meditieren", 10, "Minuten", Step: 5, Icon: "brain", Glaze: "plum", Style: DisplayStyle.Ring,
-            GroupId: morning, Cue: "Nach dem ersten Kaffee", Place: "Wohnzimmer", Small: 2, Timer: true));
+            GroupId: morning, Cue: "Nach dem ersten Kaffee", Place: "Wohnzimmer", Small: 2));
         var read = t.CreateHabit(new NewHabit("Lesen", 20, "Seiten", Step: 5, Icon: "book-open", Glaze: "ochre",
             GroupId: evening, Cue: "Im Bett, statt Handy", Small: 2, Stretch: 40));
         var run = t.CreateHabit(new NewHabit("Laufen", 3, "Läufe", Period: Period.Week, Icon: "dumbbell", Glaze: "jade", Style: DisplayStyle.Dots));

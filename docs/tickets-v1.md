@@ -887,10 +887,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 **Blocked by:** 04, 44
 
-**Status:** done
-
-- [x] `Ui.Feedback`, `habitanClink` in index.html, VIBRATE permission on Android
-- [ ] Checked by hand on Windows and Android
+**Status:** removed on 28 Dec 2026 at the user's request: the app makes no sound and doesn't vibrate. `Ui.Feedback`, `habitanClink`, the Sound setting and the VIBRATE permission are gone.
 
 ---
 
@@ -917,10 +914,7 @@ German vocabulary, used everywhere so the domain words stay consistent:
 
 **Blocked by:** 04, 06
 
-**Status:** done
-
-- [x] `Habit.Timer`, `TodayList.TimerMinutes` with tests; a timer Habit is never a checkbox
-- [ ] Checked by hand on Windows and Android
+**Status:** removed on 28 Dec 2026 at the user's request. A Habit that was a timer Habit is an ordinary one now: a tap adds a Step.
 
 ---
 
