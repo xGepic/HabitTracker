@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Habitan: Gewohnheiten als glasierte Kacheln</title>
 <meta name="description" content="Habitan ist ein Gewohnheitstracker nach Atomic Habits für Android und Windows. Habitan is a habit tracker in the style of Atomic Habits for Android and Windows.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Habitan: Gewohnheiten als glasierte Kacheln">
+<meta property="og:description" content="Ein Gewohnheitstracker nach Atomic Habits für Android und Windows. Ohne Konto, ohne Werbung.">
+<!-- Link previews need the image's full address: put the site's address in front of og.png once it is hosted. -->
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg">
 <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
@@ -73,15 +81,15 @@
   <div class="copy">
     <h2><span lang="de">Jeder Zeitraum eine Kachel. Zwölf Wochen eine Wand.</span><span lang="en">Every period is a tile. Twelve weeks make a wall.</span></h2>
     <p>
-      <span lang="de">Unten rechts sitzt deine Kachel von eben: heute. Je voller eine Kachel, desto näher warst du am Ziel. Ein Zeitraum ist ein Tag, eine Woche oder ein Monat, ohne Fälligkeit. „3-mal pro Woche“ heißt: an drei beliebigen Tagen.</span>
-      <span lang="en">The tile at the bottom right is the one you just glazed: today. The fuller a tile, the closer you came to your goal. A period is a day, a week or a month, with no due date. “3 times a week” means any three days.</span>
+      <span lang="de">Die Wand zeigt das Beispiel Wasser, Tag für Tag. Unten rechts sitzt die Kachel von heute. Je voller eine Kachel, desto näher warst du am Ziel. Ein Zeitraum ist ein Tag, eine Woche oder ein Monat, ohne Fälligkeit. „3-mal pro Woche“ heißt: an drei beliebigen Tagen.</span>
+      <span lang="en">The wall shows the Water example, day by day. The tile at the bottom right is today’s. The fuller a tile, the closer you came to your goal. A period is a day, a week or a month, with no due date. “3 times a week” means any three days.</span>
     </p>
     <h3>Never miss twice</h3>
     <p>
       <span lang="de">Siehst du die eine leere Kachel vor fünf Tagen? Die Serie läuft weiter, und die Kachel danach trägt eine goldene Naht. Erst zwei verfehlte Zeiträume in Folge setzen die Serie zurück, so wie vor zwei Wochen. Einen einzelnen Aussetzer hebt Habitan nie hervor.</span>
       <span lang="en">See the one empty tile five days ago? The streak carries on, and the tile after it wears a gold seam. Only two missed periods in a row reset the streak, as happened two weeks ago. Habitan never flags a single miss.</span>
     </p>
-    <p class="fig"><b data-bind="buildStreak"></b> <span data-bind="buildUnit"></span></p>
+    <p class="fig"><b data-bind="wallStreak"></b> <span data-bind="wallUnit"></span></p>
   </div>
 </section>
 
@@ -95,20 +103,35 @@
     <p class="prog" data-bind="breakProgress" aria-live="polite"></p>
   </div>
   <button type="button" class="tile slot" data-slot data-force="break" data-rx=".2" data-ry=".38" data-lift=".25"></button>
-  <dl class="more">
-    <div>
-      <dt><span lang="de">Wann und wo</span><span lang="en">When and where</span></dt>
-      <dd><span lang="de">Jede Gewohnheit bekommt einen Plan: „Ich werde 2 L Wasser trinken, <i>nach dem ersten Kaffee, am Schreibtisch</i>.“</span><span lang="en">Every habit gets a plan: “I will drink 2 L of water <i>after my first coffee, at my desk</i>.”</span></dd>
-    </div>
-    <div>
-      <dt>Scorecard</dt>
-      <dd><span lang="de">Liste auf, was du heute schon tust, und bewerte es als positiv, negativ oder neutral. Aus jedem Eintrag kann eine Gewohnheit werden.</span><span lang="en">List what you already do and rate each behaviour as positive, negative or neutral. Any entry can become a habit.</span></dd>
-    </div>
-    <div>
-      <dt><span lang="de">Schlechte Tage und Pausen</span><span lang="en">Bad days and pauses</span></dt>
-      <dd><span lang="de">An einem harten Tag reicht die Zwei-Minuten-Version: ein Glas statt zwei Liter. Eine Pause schützt die Serie im Urlaub.</span><span lang="en">On a hard day the two-minute version is enough: one glass instead of two litres. A pause protects the streak on holiday.</span></dd>
-    </div>
-  </dl>
+  <div class="more">
+    <article>
+      <div class="slab">
+        <p><span class="cap"><span lang="de">Ich werde</span><span lang="en">I will</span></span><b><span lang="de">2 L Wasser trinken</span><span lang="en">drink 2 L of water</span></b></p>
+        <p><span class="cap"><span lang="de">Wann</span><span lang="en">When</span></span><b><span lang="de">nach dem ersten Kaffee</span><span lang="en">after my first coffee</span></b></p>
+        <p><span class="cap"><span lang="de">Wo</span><span lang="en">Where</span></span><b><span lang="de">am Schreibtisch</span><span lang="en">at my desk</span></b></p>
+      </div>
+      <h3><span lang="de">Wann und wo</span><span lang="en">When and where</span></h3>
+      <p><span lang="de">Jede Gewohnheit bekommt einen Plan mit Zeit und Ort. Ein fester Anlass schlägt den guten Vorsatz.</span><span lang="en">Every habit gets a plan with a time and a place. A fixed cue beats a good intention.</span></p>
+    </article>
+    <article>
+      <div class="slab">
+        <p><b><span lang="de">Aufwachen</span><span lang="en">Wake up</span></b><i class="mark">=</i></p>
+        <p><b><span lang="de">Handy checken</span><span lang="en">Check my phone</span></b><i class="mark neg">−</i></p>
+        <p><b><span lang="de">Zähne putzen</span><span lang="en">Brush my teeth</span></b><i class="mark pos">+</i></p>
+      </div>
+      <h3>Scorecard</h3>
+      <p><span lang="de">Liste auf, was du heute schon tust, und bewerte es als positiv, negativ oder neutral. Aus jedem Eintrag kann eine Gewohnheit werden.</span><span lang="en">List what you already do and rate each behaviour as positive, negative or neutral. Any entry can become a habit.</span></p>
+    </article>
+    <article>
+      <div class="slab">
+        <p><b><span lang="de">Schlechter Tag</span><span lang="en">Bad day</span><small><span lang="de">Die Zwei-Minuten-Versionen zählen.</span><span lang="en">The two-minute versions count.</span></small></b></p>
+        <p><span class="tile hi met" style="--p:100%"></span><b><span lang="de">Wasser</span><span lang="en">Water</span><small><span lang="de">1 Glas statt 2 L · Ziel erreicht</span><span lang="en">1 glass instead of 2 L · goal met</span></small></b></p>
+        <p><span class="tile" style="--tg:#6E4A7E;--p:0%"></span><b><span lang="de">Lesen</span><span lang="en">Reading</span><small><span lang="de">Pausiert bis Sonntag</span><span lang="en">Paused until Sunday</span></small></b></p>
+      </div>
+      <h3><span lang="de">Schlechte Tage und Pausen</span><span lang="en">Bad days and pauses</span></h3>
+      <p><span lang="de">An einem harten Tag reicht die Zwei-Minuten-Version: ein Glas statt zwei Liter. Eine Pause schützt die Serie im Urlaub.</span><span lang="en">On a hard day the two-minute version is enough: one glass instead of two litres. A pause protects the streak on holiday.</span></p>
+    </article>
+  </div>
 </section>
 
 <section id="geraete" class="sec geraete">
@@ -130,7 +153,7 @@
         <b class="wm">Habitan</b>
         <strong><span lang="de">Heute</span><span lang="en">Today</span></strong>
         <div class="row live">
-          <button type="button" class="tile slot" data-slot data-rx=".1" data-ry="-.16" data-lift=".12"></button>
+          <button type="button" class="tile slot" data-slot data-flat data-rx="-.07" data-ry=".21" data-lift=".12"></button>
           <span class="n"><b data-bind="name"></b><small data-bind="short"></small></span>
           <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
         </div>
@@ -147,13 +170,13 @@
       </div>
       <figcaption>Android</figcaption>
     </figure>
-    <p class="cloud"><span lang="de">dein OneDrive</span><span lang="en">your OneDrive</span></p>
+    <p class="cloud"><span lang="de">dein OneDrive</span><span lang="en">your OneDrive</span><i></i></p>
     <figure class="window">
       <div class="screen">
         <div class="bar"><b class="wm">Habitan</b><i></i><i></i><i></i></div>
         <strong><span lang="de">Heute</span><span lang="en">Today</span></strong>
         <div class="row live">
-          <span class="tile slot" data-twin data-rx=".1" data-ry=".16" data-lift=".12"></span>
+          <span class="tile slot" data-twin data-flat data-rx="-.07" data-ry="-.17" data-lift=".12"></span>
           <span class="n"><b data-bind="name"></b><small data-bind="short"></small></span>
           <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
         </div>
@@ -183,56 +206,89 @@
       <a class="btn deep" href="https://github.com/xGepic/HabitTracker/releases/latest/download/Habitan-Windows.zip">Windows<small><span lang="de">Herunterladen</span><span lang="en">Download</span></small></a>
     </div>
     <p class="fine">
-      <span lang="de">Android 7.0 oder neuer (arm64) · Windows 10 (1809) oder neuer. Die APK kommt nicht aus dem Play Store: Android fragt beim Installieren einmal, ob du Apps aus dieser Quelle erlauben willst.</span>
-      <span lang="en">Android 7.0 or later (arm64) · Windows 10 (1809) or later. The APK does not come from the Play Store: Android asks once during install whether to allow apps from this source.</span>
+      <span lang="de">Android 7.0 oder neuer (arm64), rund 20 MB · Windows 10 (1809) oder neuer, rund 105 MB.</span>
+      <span lang="en">Android 7.0 or later (arm64), about 20 MB · Windows 10 (1809) or later, about 105 MB.</span>
     </p>
   </div>
-  <!-- The newest version's notes: for a release, replace this block. docs/changelog.md holds the German text. -->
+  <dl class="faq">
+    <div>
+      <dt><span lang="de">Kostet Habitan etwas?</span><span lang="en">Does Habitan cost anything?</span></dt>
+      <dd><span lang="de">Nein. Es gibt keinen Kauf, kein Abo und keine Werbung.</span><span lang="en">No. There is no purchase, no subscription and no ads.</span></dd>
+    </div>
+    <div>
+      <dt><span lang="de">Gibt es Habitan fürs iPhone?</span><span lang="en">Is there a version for iPhone?</span></dt>
+      <dd><span lang="de">Nein, Habitan läuft nur auf Android und Windows.</span><span lang="en">No, Habitan runs on Android and Windows only.</span></dd>
+    </div>
+    <div>
+      <dt><span lang="de">Wo liegen meine Daten?</span><span lang="en">Where is my data?</span></dt>
+      <dd><span lang="de">Auf deinem Gerät. Mit dem Abgleich zusätzlich in deinem eigenen OneDrive, nie bei uns.</span><span lang="en">On your device. With sync also in your own OneDrive, never with us.</span></dd>
+    </div>
+    <div>
+      <dt><span lang="de">Wie installiere ich es auf Android?</span><span lang="en">How do I install it on Android?</span></dt>
+      <dd><span lang="de">Öffne die APK am Handy. Sie kommt nicht aus dem Play Store, deshalb fragt Android einmal, ob du Apps aus dieser Quelle erlauben willst.</span><span lang="en">Open the APK on your phone. It does not come from the Play Store, so Android asks once whether to allow apps from this source.</span></dd>
+    </div>
+    <div>
+      <dt><span lang="de">Wie starte ich es auf Windows?</span><span lang="en">How do I start it on Windows?</span></dt>
+      <dd><span lang="de">Entpacke die ZIP-Datei und starte Habitan.App.exe. Die App ist nicht signiert, deshalb warnt Windows beim ersten Start: Klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.</span><span lang="en">Unzip the file and start Habitan.App.exe. The app is not signed, so Windows warns on first start: click “More info”, then “Run anyway”.</span></dd>
+    </div>
+    <div>
+      <dt><span lang="de">Wie bekomme ich Updates?</span><span lang="en">How do I get updates?</span></dt>
+      <dd><span lang="de">Die App aktualisiert sich nicht selbst. Lade die neue Version hier und installiere sie über die alte; auf Windows ersetzt du den entpackten Ordner. Deine Daten bleiben erhalten.</span><span lang="en">The app does not update itself. Download the new version here and install it over the old one; on Windows, replace the unzipped folder. Your data is kept.</span></dd>
+    </div>
+  </dl>
+  <!-- The newest version's notes: for a release, replace this block. What is new stays in view, everything else goes into the details. docs/changelog.md holds the German text. -->
   <article id="neu" class="log">
     <h3>Version 1.7 <time datetime="2026-12-28"><span lang="de">28. Dezember 2026</span><span lang="en">28 December 2026</span></time></h3>
-    <div>
-      <h4><span lang="de">Neu</span><span lang="en">New</span></h4>
-      <ul>
-        <li>
-          <span lang="de"><b>Rasteransicht:</b> Auf „Heute“ kannst du deine Gewohnheiten jetzt als Kacheln nebeneinander sehen statt als Liste. So passen mehr auf den Bildschirm. Umschalten unter Einstellungen&nbsp;› Gewohnheiten auf „Heute“&nbsp;› Liste oder Raster. Im Raster hakst du wie gewohnt mit einem Tippen auf die Kachel ab. Ein Tippen auf den Namen öffnet die Details, dort stehen auch Serie und Plan.</span>
-          <span lang="en"><b>Grid view:</b> On Today you can now see your habits as tiles side by side instead of a list, so more fit on the screen. Switch under Settings&nbsp;› Habits on Today&nbsp;› List or Grid. In the grid you check in as usual with a tap on the tile. A tap on the name opens the details, where you also find the streak and the plan.</span>
-        </li>
-        <li>
-          <span lang="de"><b>Erledigtes ausblenden:</b> Unter Einstellungen&nbsp;› Erledigte Gewohnheiten kannst du einstellen, dass abgehakte Gewohnheiten aus der Liste verschwinden. Unter der Liste steht dann z.&nbsp;B. „2 erledigt: anzeigen“, damit holst du sie wieder hervor.</span>
-          <span lang="en"><b>Hide what’s done:</b> Under Settings&nbsp;› Done habits you can have checked-off habits disappear from the list. Below the list it then says, for example, “2 done: show”, which brings them back.</span>
-        </li>
-        <li>
-          <span lang="de"><b>12 neue Symbole:</b> Mond, Besteck, Fußspuren, Musik, Funkeln, Doktorhut, Herz, Pflanze, Sonne, Handy, Fahrrad und Pille. Du findest sie beim Bearbeiten einer Gewohnheit unter „Symbol“.</span>
-          <span lang="en"><b>12 new icons:</b> moon, cutlery, footprints, music, sparkles, graduation cap, heart, plant, sun, phone, bike and pill. You find them under “Icon” when you edit a habit.</span>
-        </li>
-        <li>
-          <span lang="de"><b>Scorecard sortieren:</b> Einträge lassen sich jetzt am Griff (die sechs Punkte) an eine andere Stelle ziehen.</span>
-          <span lang="en"><b>Sort the Scorecard:</b> Entries can now be dragged to another place by their handle (the six dots).</span>
-        </li>
-        <li>
-          <span lang="de"><b>Update-Hinweis:</b> Läuft auf einem deiner Geräte eine neuere Version als auf dem anderen, sagt dir die App das jetzt („Ein anderes Gerät nutzt eine neuere Version von Habitan“). Bis zum Update kommen trotzdem alle Änderungen an, die das ältere Gerät versteht.</span>
-          <span lang="en"><b>Update notice:</b> If one of your devices runs a newer version than the other, the app now tells you (“Another device runs a newer version of Habitan”). Until you update, all changes the older device understands still arrive.</span>
-        </li>
-      </ul>
-    </div>
-    <div>
-      <h4><span lang="de">Geändert</span><span lang="en">Changed</span></h4>
-      <ul>
-        <li><span lang="de">Der Rückblick am Wochenanfang heißt jetzt „Wochenrückblick“ statt „Gebrannt“.</span><span lang="en">The look back at the start of the week is now called “Week in review” instead of “Fired”.</span></li>
-        <li><span lang="de">Die App nutzt am Handy überall das Blau des App-Icons.</span><span lang="en">On the phone the app now uses the blue of its app icon everywhere.</span></li>
-        <li><span lang="de">Die App ist kleiner geworden: am Handy rund 20 MB statt 32 MB, am PC rund 280 MB statt 330 MB.</span><span lang="en">The app got smaller: about 20 MB instead of 32 MB on the phone, about 280 MB instead of 330 MB on the PC.</span></li>
-      </ul>
-      <h4><span lang="de">Entfernt</span><span lang="en">Removed</span></h4>
-      <ul>
-        <li><span lang="de">Der Ton und die Vibration beim Abhaken sind weg.</span><span lang="en">The sound and the vibration on check-in are gone.</span></li>
-        <li><span lang="de">Der Timer ist weg. Eine Gewohnheit, die vorher mit Timer lief, zählt jetzt bei jedem Tippen einen Schritt weiter. Bereits eingetragene Minuten bleiben erhalten.</span><span lang="en">The timer is gone. A habit that ran on the timer now counts one step per tap. Minutes already logged are kept.</span></li>
-      </ul>
-      <h4><span lang="de">Gut zu wissen</span><span lang="en">Good to know</span></h4>
-      <ul>
-        <li><span lang="de">Rasteransicht und „Erledigtes ausblenden“ gelten pro Gerät. Du stellst sie am Handy und am PC getrennt ein.</span><span lang="en">Grid view and “Hide what’s done” apply per device. You set them separately on phone and PC.</span></li>
-        <li><span lang="de">Bitte Handy und PC beide aktualisieren.</span><span lang="en">Please update both phone and PC.</span></li>
-      </ul>
-    </div>
+    <h4><span lang="de">Neu</span><span lang="en">New</span></h4>
+    <ul class="news">
+      <li>
+        <span lang="de"><b>Rasteransicht:</b> Auf „Heute“ kannst du deine Gewohnheiten jetzt als Kacheln nebeneinander sehen statt als Liste. So passen mehr auf den Bildschirm. Umschalten unter Einstellungen&nbsp;› Gewohnheiten auf „Heute“&nbsp;› Liste oder Raster. Im Raster hakst du wie gewohnt mit einem Tippen auf die Kachel ab. Ein Tippen auf den Namen öffnet die Details, dort stehen auch Serie und Plan.</span>
+        <span lang="en"><b>Grid view:</b> On Today you can now see your habits as tiles side by side instead of a list, so more fit on the screen. Switch under Settings&nbsp;› Habits on Today&nbsp;› List or Grid. In the grid you check in as usual with a tap on the tile. A tap on the name opens the details, where you also find the streak and the plan.</span>
+      </li>
+      <li>
+        <span lang="de"><b>Erledigtes ausblenden:</b> Unter Einstellungen&nbsp;› Erledigte Gewohnheiten kannst du einstellen, dass abgehakte Gewohnheiten aus der Liste verschwinden. Unter der Liste steht dann z.&nbsp;B. „2 erledigt: anzeigen“, damit holst du sie wieder hervor.</span>
+        <span lang="en"><b>Hide what’s done:</b> Under Settings&nbsp;› Done habits you can have checked-off habits disappear from the list. Below the list it then says, for example, “2 done: show”, which brings them back.</span>
+      </li>
+      <li>
+        <span lang="de"><b>12 neue Symbole:</b> Mond, Besteck, Fußspuren, Musik, Funkeln, Doktorhut, Herz, Pflanze, Sonne, Handy, Fahrrad und Pille. Du findest sie beim Bearbeiten einer Gewohnheit unter „Symbol“.</span>
+        <span lang="en"><b>12 new icons:</b> moon, cutlery, footprints, music, sparkles, graduation cap, heart, plant, sun, phone, bike and pill. You find them under “Icon” when you edit a habit.</span>
+      </li>
+      <li>
+        <span lang="de"><b>Scorecard sortieren:</b> Einträge lassen sich jetzt am Griff (die sechs Punkte) an eine andere Stelle ziehen.</span>
+        <span lang="en"><b>Sort the Scorecard:</b> Entries can now be dragged to another place by their handle (the six dots).</span>
+      </li>
+      <li>
+        <span lang="de"><b>Update-Hinweis:</b> Läuft auf einem deiner Geräte eine neuere Version als auf dem anderen, sagt dir die App das jetzt („Ein anderes Gerät nutzt eine neuere Version von Habitan“). Bis zum Update kommen trotzdem alle Änderungen an, die das ältere Gerät versteht.</span>
+        <span lang="en"><b>Update notice:</b> If one of your devices runs a newer version than the other, the app now tells you (“Another device runs a newer version of Habitan”). Until you update, all changes the older device understands still arrive.</span>
+      </li>
+    </ul>
+    <details>
+      <summary><span lang="de">Geändert, entfernt und gut zu wissen</span><span lang="en">Changed, removed and good to know</span></summary>
+      <div class="rest">
+        <div>
+          <h4><span lang="de">Geändert</span><span lang="en">Changed</span></h4>
+          <ul>
+            <li><span lang="de">Der Rückblick am Wochenanfang heißt jetzt „Wochenrückblick“ statt „Gebrannt“.</span><span lang="en">The look back at the start of the week is now called “Week in review” instead of “Fired”.</span></li>
+            <li><span lang="de">Die App nutzt am Handy überall das Blau des App-Icons.</span><span lang="en">On the phone the app now uses the blue of its app icon everywhere.</span></li>
+            <li><span lang="de">Die App ist kleiner geworden: am Handy rund 20 MB statt 32 MB, am PC rund 280 MB statt 330 MB.</span><span lang="en">The app got smaller: about 20 MB instead of 32 MB on the phone, about 280 MB instead of 330 MB on the PC.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4><span lang="de">Entfernt</span><span lang="en">Removed</span></h4>
+          <ul>
+            <li><span lang="de">Der Ton und die Vibration beim Abhaken sind weg.</span><span lang="en">The sound and the vibration on check-in are gone.</span></li>
+            <li><span lang="de">Der Timer ist weg. Eine Gewohnheit, die vorher mit Timer lief, zählt jetzt bei jedem Tippen einen Schritt weiter. Bereits eingetragene Minuten bleiben erhalten.</span><span lang="en">The timer is gone. A habit that ran on the timer now counts one step per tap. Minutes already logged are kept.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4><span lang="de">Gut zu wissen</span><span lang="en">Good to know</span></h4>
+          <ul>
+            <li><span lang="de">Rasteransicht und „Erledigtes ausblenden“ gelten pro Gerät. Du stellst sie am Handy und am PC getrennt ein.</span><span lang="en">Grid view and “Hide what’s done” apply per device. You set them separately on phone and PC.</span></li>
+            <li><span lang="de">Bitte Handy und PC beide aktualisieren.</span><span lang="en">Please update both phone and PC.</span></li>
+          </ul>
+        </div>
+      </div>
+    </details>
   </article>
 </section>
 </main>
@@ -240,7 +296,11 @@
 <footer>
   <b class="wm">Habitan</b>
   <p><span lang="de">Die Gewohnheiten und Zahlen auf dieser Seite sind Beispiele. <i>Atomic Habits</i> ist ein Buch von James Clear; Habitan steht in keiner Verbindung zu ihm.</span><span lang="en">The habits and figures on this page are examples. <i>Atomic Habits</i> is a book by James Clear; Habitan is not affiliated with him.</span></p>
-  <a href="https://github.com/xGepic/HabitTracker">GitHub</a>
+  <nav>
+    <a href="https://github.com/xGepic/HabitTracker">GitHub</a>
+    <a href="legal.html#impressum"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+    <a href="legal.html#datenschutz"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a>
+  </nav>
 </footer>
 <script type="module" src="site.js"></script>
 </body>

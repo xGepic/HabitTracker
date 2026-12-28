@@ -159,11 +159,13 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
       o.p.set(o.p.x - wall.position.x, o.p.y - wall.position.y, s * D / 2).applyMatrix4(wall.matrixWorld);
       o.rx = wall.rotation.x; o.ry = wall.rotation.y;
     }
+    // on a device the tile lies on a CSS plane, which is drawn as seen head-on: undo the camera's view from the side, so the tile shows the faces its device shows
+    if ('flat' in d) { o.ry -= Math.atan(o.p.x / cam.position.z); o.rx += Math.atan(o.p.y / cam.position.z); }
     return o;
   }
 
   const phone = slots.findIndex(s => s.closest('.phone')), G = col(state.glaze);
-  let uS = 0, pending = state.mode, shown = state.mode, flip = 0, press = 0, sweep = 0, taps = state.taps, wasMet = true, twinV = view(shown), vKey = '';
+  let uS = 0, pending = state.mode, shown = state.mode, flip = 0, press = 0, sweep = 0, taps = state.taps, wasMet = true, wasIcon = '', twinV = view(shown), vKey = '';
   let last = performance.now();
   renderer.setAnimationLoop(now => {
     const dt = Math.min((now - last) / 1000, .033); last = now;
@@ -187,15 +189,15 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
 
     // a change of Direction flips the tile; its face changes while it is edge-on
     const want = f < .5 ? A.mode : Z.mode;
-    if (want !== pending) { pending = want; flip = Math.PI; }
+    if (want !== pending) { if (view(want).icon !== view(pending).icon) flip = Math.PI; pending = want; }   // the same Habit under another name needs no flip
     flip *= Math.exp(-dt * 5); if (flip < .01) flip = 0;
     if (flip < Math.PI / 2) shown = pending;
     const spin = flip > Math.PI / 2 ? Math.PI - flip : -flip;
 
     const v = view(shown);
     if (state.taps !== taps) { taps = state.taps; press = 1; }
-    if (v.met && !wasMet && shown === 'build') sweep = 1;   // Met: the tile swings once, so the light sweeps its gloss
-    wasMet = v.met;
+    if (v.met && !wasMet && v.mode === 'build' && v.icon === wasIcon) sweep = 1;   // Met: the tile swings once, so the light sweeps its gloss
+    wasMet = v.met; wasIcon = v.icon;
     press += -press * damp(dt, 10); sweep = Math.max(0, sweep - dt * 1.4);
 
     main.g.position.lerpVectors(A.p, Z.p, f); main.g.position.z += arc * 120;

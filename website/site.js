@@ -22,9 +22,10 @@ const T = {
     pour: 'Check in', title: 'Habitan: habits as glazed tiles' }
 };
 
-// `habit` is the one chosen. `build` is the Build Habit chosen last: the wall shows it and the page wears its glaze, also while the Break Habit is up.
+// `habit` is the one chosen. `build` is the Build Habit chosen last: the page wears its glaze, also while the Break Habit is up.
+// The wall always shows Water, the daily example: its tiles are days, and its Streak is the one the wall's misses add up to.
 export const state = { habit: 'water', build: 'water', mode: 'build', glaze: HABITS.water.glaze, taps: 0 };
-const habitOf = mode => HABITS[mode === 'break' ? 'coffee' : state.build];
+const habitOf = mode => HABITS[mode] || HABITS[mode === 'break' ? 'coffee' : state.build];   // a slot may force a Direction or one Habit
 
 // One Check-in: one Step, or one occurrence. Nothing resets: like the app, it counts on past the Goal or the Limit. Reaching the Goal extends the Streak once.
 export function tap(h) {
@@ -59,7 +60,7 @@ export const WALL = Array.from({ length: 83 }, (_, i) => {
 export const MENDED = 79; // the Met day right after the single miss
 const wallEl = $('#wall');
 wallEl.append(...WALL.map((s, i) => { const c = document.createElement('i'); c.style.setProperty('--s', s); if (i === MENDED) c.className = 'mended'; return c; }));
-wallEl.insertAdjacentHTML('beforeend', '<button type="button" class="tile slot" data-slot data-force="build" data-wall></button>');
+wallEl.insertAdjacentHTML('beforeend', '<button type="button" class="tile slot" data-slot data-force="water" data-wall></button>');
 
 $('#habits').innerHTML = Object.entries(HABITS).map(([key, h], i) =>
   `<label data-mode="${h.mode}"><input type="radio" name="habit" value="${key}"${i ? '' : ' checked'}><span><svg aria-hidden="true"><use href="#${h.icon}"/></svg>` +
@@ -82,8 +83,8 @@ function render() {
     return h.mode === 'break' ? `${h.done} ${t.most} ${h.goal} ${now}${v.over ? ' · ' + t.over : ''}` : `${amount(h)} ${now}${v.met ? ' · ' + t.met : ''}`;
   };
   const text = {
-    name: h[lang][0], unit: t.unit[h.period], unitShort: t.short[h.period], buildUnit: t.unit[B.period],
-    streak: brk && view('break').over ? 0 : h.streak, buildStreak: B.streak,
+    name: h[lang][0], unit: t.unit[h.period], unitShort: t.short[h.period], wallUnit: t.unit.day,
+    streak: brk && view('break').over ? 0 : h.streak, wallStreak: HABITS.water.streak,
     caption: `${h[lang][0]} · ${line(h)}`, breakProgress: line(HABITS.coffee),
     short: `${amount(h)} ${t.now[h.period]}`, step: `+${num(h.step)}${h.unit && ' ' + h.unit}`
   };
@@ -122,18 +123,21 @@ function setLang(l) {
   render();
 }
 
+// Every change travels to the PC: a dot runs along the OneDrive line while the PC's copy waits its 650 ms.
+const cloud = $('.cloud'), pulse = () => { cloud.classList.remove('go'); void cloud.offsetWidth; cloud.classList.add('go'); };
+
 addEventListener('submit', e => e.preventDefault());
 addEventListener('change', e => {
   const { name, value } = e.target;
   if (name === 'habit') { state.habit = value; state.mode = HABITS[value].mode; if (state.mode === 'build') state.build = value; }
   else if (name === 'glaze') HABITS[state.build].glaze = value;
   else return;
-  render();
+  render(); pulse();
 });
 addEventListener('click', e => {
   const lang = e.target.closest('[data-lang]'), hit = e.target.closest('button.slot,[data-tap]');
   if (lang) setLang(lang.dataset.lang);
-  if (hit) { tap(habitOf(hit.dataset.force || state.mode)); state.taps++; render(); }
+  if (hit) { tap(habitOf(hit.dataset.force || state.mode)); state.taps++; render(); pulse(); }
 });
 setLang(html.lang === 'de' ? 'de' : 'en');
 
@@ -143,6 +147,7 @@ if (location.hostname === 'localhost') {
   tap(s); console.assert(s.done === 2 && s.streak === 2, 'the Step that reaches the Goal extends the Streak');
   tap(s); console.assert(s.done === 2.25 && s.streak === 2, 'past the Goal it counts on and the Streak grows once');
   tap(b); console.assert(b.done === 3 && b.streak === 5, 'a third occurrence is over the Limit, and nothing resets');
+  console.assert(view('water').icon === 'drop' && view('break').icon === 'cup', 'a slot can force one Habit or a Direction');
 }
 
 // On phones the stage sticks and paints the wall's grid over what scrolls beneath; this keeps its lines in register with the page's.

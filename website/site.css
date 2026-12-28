@@ -801,12 +801,98 @@ h3 {
   margin-top: clamp(40px, 8vh, 90px)
 }
 
-.more dt {
-  margin-bottom: 10px
+.more h3 {
+  margin: 30px 0 6px
 }
 
-.more dd {
+.more article>p {
   color: var(--ink-2)
+}
+
+/* three small pieces of the app, as bisque slabs that lean back on the wall and stand up when you reach for them */
+.slab {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--bisque);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 9px 0 color-mix(in srgb, var(--g) 25%, #AEB8B4), 0 30px 30px rgba(30, 42, 47, .2);
+  transform: perspective(1100px) rotateX(18deg) rotateY(var(--ry, 0deg));
+  transform-origin: 50% 100%;
+  transition: transform .6s var(--pour)
+}
+
+.more article:first-child .slab {
+  --ry: 8deg
+}
+
+.more article:last-child .slab {
+  --ry: -8deg
+}
+
+.more article:hover .slab {
+  transform: perspective(1100px) translateY(-4px)
+}
+
+.slab p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 51px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--grout)
+}
+
+.slab .cap {
+  flex: 0 0 82px
+}
+
+.slab b {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25
+}
+
+.slab small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2)
+}
+
+.slab .tile {
+  width: 32px;
+  margin: 3px
+}
+
+/* the Scorecard's three ratings, as the app writes them */
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  background: var(--bisque);
+  color: var(--ink-2);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 3px 0 rgba(30, 42, 47, .22)
+}
+
+.mark.pos {
+  background: var(--g);
+  color: var(--on-g)
+}
+
+.mark.neg {
+  background: var(--brk);
+  color: #fff
 }
 
 .geraete ul,
@@ -878,7 +964,9 @@ h3 {
   padding: 22px 12px;
   border: 10px solid var(--ink);
   border-radius: 38px;
-  box-shadow: 0 18px 40px rgba(30, 42, 47, .22)
+  /* turned towards the PC; the stacked shadows are the side the turn brings into view */
+  transform: perspective(1800px) rotateY(12deg) rotateX(4deg);
+  box-shadow: -3px 1px 0 #0c1316, -6px 2px 0 #0c1316, -9px 3px 0 #0c1316, 22px 34px 44px rgba(30, 42, 47, .24)
 }
 
 .window {
@@ -891,7 +979,8 @@ h3 {
   min-height: 330px;
   padding: 0 20px 24px;
   border-radius: 12px;
-  box-shadow: 0 0 0 1.500px rgba(30, 42, 47, .22), 0 18px 40px rgba(30, 42, 47, .2)
+  transform: perspective(1800px) rotateY(-10deg) rotateX(4deg);
+  box-shadow: 0 0 0 1.500px rgba(30, 42, 47, .22), 3px 1px 0 #8f9b97, 6px 2px 0 #8f9b97, 9px 3px 0 #8f9b97, 22px 34px 44px rgba(30, 42, 47, .22)
 }
 
 .bar {
@@ -974,6 +1063,7 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
 }
 
 .cloud {
+  position: relative;
   flex: 1;
   min-width: 90px;
   display: flex;
@@ -993,6 +1083,65 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   content: "";
   flex: 1;
   border-top: 2px dashed var(--ink-2)
+}
+
+/* a change on its way from the phone to the PC; site.js starts it, and it arrives when the PC's tile pours */
+.cloud i {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 4px;
+  background: var(--g-ink);
+  opacity: 0
+}
+
+.cloud.go i {
+  animation: sync .65s cubic-bezier(.45, 0, .55, 1)
+}
+
+@keyframes sync {
+  12%,
+  34% {
+    opacity: 1
+  }
+
+  44%,
+  56% {
+    opacity: 0
+  }
+
+  66%,
+  88% {
+    opacity: 1
+  }
+
+  to {
+    left: 100%
+  }
+}
+
+@keyframes sync-down {
+  12%,
+  30% {
+    opacity: 1
+  }
+
+  42%,
+  58% {
+    opacity: 0
+  }
+
+  70%,
+  88% {
+    opacity: 1
+  }
+
+  to {
+    top: 100%
+  }
 }
 
 /* The close: the page commits to cobalt, the app's own voice. */
@@ -1023,13 +1172,31 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   font-size: 15px
 }
 
-/* the newest version's notes, on the cobalt field under the downloads */
-.log {
+/* what people ask before they download */
+.faq {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  column-gap: clamp(36px, 6vw, 96px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px clamp(28px, 4vw, 56px);
+  margin-top: clamp(40px, 8vh, 90px)
+}
+
+.faq dt {
+  margin-bottom: 6px;
+  font-size: 19px;
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: #fff
+}
+
+.faq dd {
+  font-size: 16px;
+  color: var(--acc-soft)
+}
+
+/* the newest version's notes, on the cobalt field under the downloads: what is new in view, the rest behind the summary */
+.log {
+  grid-column: 1/-1;
   margin-top: clamp(40px, 8vh, 90px);
   scroll-margin-top: 32px;
   font-size: 17px;
@@ -1037,7 +1204,6 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
 }
 
 .log h3 {
-  grid-column: 1/-1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1057,12 +1223,70 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
 }
 
 .log h4 {
-  margin-top: 32px;
+  margin-top: 28px;
   color: var(--acc-soft)
 }
 
 .log ul {
   margin-top: 12px
+}
+
+.log .news {
+  display: block;
+  columns: 2;
+  column-gap: clamp(36px, 6vw, 96px)
+}
+
+.news li {
+  break-inside: avoid;
+  margin-bottom: 12px
+}
+
+.log details {
+  margin-top: 22px
+}
+
+.log summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1.500px solid rgba(255, 255, 255, .45);
+  border-radius: 10px;
+  list-style: none;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer
+}
+
+.log summary::-webkit-details-marker {
+  display: none
+}
+
+.log summary:hover {
+  border-color: #fff
+}
+
+.log summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2.500px 2.500px 0;
+  transform: rotate(45deg);
+  transition: transform .3s var(--pour)
+}
+
+.log [open] summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg)
+}
+
+.rest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(28px, 4vw, 56px)
 }
 
 .log li::before {
@@ -1111,6 +1335,48 @@ footer p {
 footer a {
   font-weight: 600;
   text-underline-offset: 4px
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px
+}
+
+/* ---------- the legal page: one bisque sheet on the wall ---------- */
+.legal {
+  width: min(100% - 2 * var(--pad), 720px);
+  margin: 16px auto clamp(60px, 10vh, 120px);
+  padding: clamp(24px, 5vw, 56px)
+}
+
+.legal section {
+  scroll-margin-top: 24px
+}
+
+.legal section+section {
+  margin-top: 56px;
+  padding-top: 52px;
+  border-top: 1px solid var(--edge)
+}
+
+.legal h2 {
+  font-size: clamp(1.900rem, 3.400vw, 2.600rem);
+  margin-bottom: 14px
+}
+
+.legal h3 {
+  font-size: 20px;
+  margin: 28px 0 6px
+}
+
+.legal p+p {
+  margin-top: 12px
+}
+
+.legal a {
+  color: var(--acc);
+  text-underline-offset: 3px
 }
 
 /* ---------- narrow ---------- */
@@ -1182,6 +1448,30 @@ footer a {
   .more {
     grid-template-columns: minmax(0, 1fr)
   }
+
+  /* slab on the left, its words beside it */
+  .more article {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    column-gap: 32px
+  }
+
+  .more .slab {
+    grid-row: 1 / span 2
+  }
+
+  .more h3 {
+    align-self: end;
+    margin-top: 0
+  }
+
+  .more article:nth-child(n) .slab {
+    --ry: 0deg
+  }
+
+  .faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
 }
 
 @media (max-width:760px) {
@@ -1189,8 +1479,22 @@ footer a {
     display: none
   }
 
-  .log {
+  .more article {
+    display: block;
+    max-width: 440px
+  }
+
+  .more h3 {
+    margin-top: 30px
+  }
+
+  .faq,
+  .rest {
     grid-template-columns: minmax(0, 1fr)
+  }
+
+  .log .news {
+    columns: 1
   }
 
   .devices {
@@ -1207,6 +1511,15 @@ footer a {
   .cloud::after {
     border-top: 0;
     border-left: 2px dashed var(--ink-2)
+  }
+
+  .cloud i {
+    left: 50%;
+    top: 0
+  }
+
+  .cloud.go i {
+    animation-name: sync-down
   }
 
   .window {
