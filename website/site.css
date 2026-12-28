@@ -106,8 +106,7 @@ body {
   border-radius: 6px
 }
 
-button,
-input {
+button {
   font: inherit;
   color: inherit
 }
@@ -122,11 +121,6 @@ a {
   color: inherit
 }
 
-fieldset {
-  border: 0;
-  min-width: 0
-}
-
 .sr {
   position: absolute;
   width: 1px;
@@ -137,7 +131,6 @@ fieldset {
 }
 
 .cap,
-legend,
 figcaption,
 dt,
 .log h4 {
@@ -209,13 +202,6 @@ dt,
   background: var(--bisque);
   color: var(--ink);
   --ec: color-mix(in srgb, var(--g) 25%, #AEB8B4)
-}
-
-.btn.dark {
-  background: var(--ink);
-  --ec: #0c1316;
-  text-align: center;
-  font-size: 19px
 }
 
 .btn.deep {
@@ -290,6 +276,19 @@ dt,
 }
 
 /* ---------- hero: the kiln ---------- */
+/* On a wide screen the hero stays put while the visitor scrolls through its Check-ins; site.js reads how far. --top is what a host page pins above the site.
+   A screen too low for the whole hero leaves it unpinned, and the Check-ins come while it scrolls away. */
+@media (min-width:1041px) and (min-height:720px) {
+  .pin {
+    height: calc(100svh * 3.4)
+  }
+
+  .pin .hero {
+    position: sticky;
+    top: calc(var(--top, 0px) + 20px)
+  }
+}
+
 .hero {
   position: relative;
   display: grid;
@@ -336,12 +335,17 @@ h1 {
   gap: 8px
 }
 
-.controls fieldset {
-  margin-bottom: 14px
+.controls .set+.set {
+  margin-top: 14px
 }
 
-.controls legend {
+.controls .cap {
   margin-bottom: 8px
+}
+
+.controls ol,
+.controls ul {
+  list-style: none
 }
 
 .seg {
@@ -353,19 +357,11 @@ h1 {
   font-size: 17px
 }
 
-.seg label {
-  flex: 1;
-  position: relative
+.seg li {
+  flex: 1
 }
 
-.seg input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer
-}
-
-.seg label>span {
+.seg li>span {
   display: block;
   text-align: center;
   padding: 9px 4px;
@@ -373,24 +369,19 @@ h1 {
   color: var(--ink-2)
 }
 
-.seg input:checked+span {
+.seg [aria-current]>span {
   background: var(--bisque);
   color: var(--ink);
   box-shadow: 0 1px 2px rgba(30, 42, 47, .16)
 }
 
-.seg input:focus-visible+span {
-  outline: 3px solid var(--acc);
-  outline-offset: 2px
-}
-
-/* the Habits to click through: a row each, with its icon, its name and what it asks */
+/* the Habits the page plays through: a row each, with its icon, its name and what it asks */
 .habits {
   flex-direction: column;
   gap: 2px
 }
 
-.habits label>span {
+.habits li>span {
   display: grid;
   grid-template-columns: 22px 1fr auto;
   align-items: center;
@@ -411,12 +402,8 @@ h1 {
   color: var(--ink-2)
 }
 
-.habits input:checked+span svg {
+.habits [aria-current] svg {
   color: var(--g-ink)
-}
-
-.habits [data-mode="break"] input:checked+span svg {
-  color: var(--brk)
 }
 
 .stage {
@@ -467,6 +454,10 @@ h1 {
   gap: 20px
 }
 
+.habits+.note {
+  margin-top: 8px
+}
+
 .note {
   margin-top: 2px;
   font-size: 14px;
@@ -481,16 +472,8 @@ h1 {
   padding: 4px 0 8px
 }
 
-.pots label {
-  position: relative;
-  display: block
-}
-
-.pots input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer
+.pots li {
+  position: relative
 }
 
 .pots span {
@@ -502,18 +485,9 @@ h1 {
   transition: transform .3s var(--pour)
 }
 
-.pots label:hover span {
-  transform: translateY(-2px)
-}
-
-.pots input:checked+span {
+.pots [aria-current]>span:first-child {
   transform: translateY(-3px);
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 0 0 2px var(--bisque), 0 0 0 5px var(--ink), 0 10px 10px rgba(30, 42, 47, .18)
-}
-
-.pots input:focus-visible+span {
-  outline: 3px solid var(--acc);
-  outline-offset: 7px
 }
 
 /* ---------- the tile (CSS form: static tiles, and every slot when WebGL is off) ---------- */
@@ -641,7 +615,7 @@ html:not(.gl) .stage .slot {
   width: min(380px, 100%, 40svh)
 }
 
-/* WebGL on: the slot keeps its place, its click and its focus ring; the 3D tile is drawn over it. */
+/* WebGL on: the slot keeps its place; the 3D tile is drawn over it. */
 .gl .slot {
   background: none !important;
   box-shadow: none !important
@@ -1047,11 +1021,6 @@ h3 {
   color: inherit
 }
 
-/* a Break Streak stays ink */
-html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
-  color: var(--ink)
-}
-
 .cloud {
   position: relative;
   flex: 1;
@@ -1384,7 +1353,7 @@ footer nav {
   /* the tile stays in view while the controls scroll beneath it */
   .stage {
     position: sticky;
-    top: 0;
+    top: var(--top, 0px);
     z-index: 1;
     gap: 26px;
     width: auto;
@@ -1405,7 +1374,7 @@ footer nav {
   }
 
   /* focus and scroll-into-view never land beneath the stuck stage */
-  .hero :is(input, label, a, [data-tap]) {
+  .hero a {
     scroll-margin-top: calc(min(320px, 86vw, 37svh) + 120px)
   }
 

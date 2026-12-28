@@ -37,29 +37,30 @@
 </header>
 
 <main id="top">
+<div class="pin">
 <section class="hero">
   <h1><span lang="de">Glasier dein erstes Habit.</span><span lang="en">Glaze your first habit.</span></h1>
   <p class="lede">
-    <span lang="de">Ein Gewohnheitstracker nach <i>Atomic Habits</i> für Android und Windows. Probier ihn gleich hier aus.</span>
-    <span lang="en">A habit tracker in the style of <i>Atomic Habits</i> for Android and Windows. Try it right here.</span>
+    <span lang="de">Ein Gewohnheitstracker nach <i>Atomic Habits</i> für Android und Windows. Scroll weiter und sieh zu, wie sich eine Kachel füllt.</span>
+    <span lang="en">A habit tracker in the style of <i>Atomic Habits</i> for Android and Windows. Scroll on and watch a tile fill.</span>
   </p>
 
-  <form class="panel controls">
-    <fieldset>
-      <legend><span lang="de">Beispiel wählen</span><span lang="en">Pick an example</span></legend>
-      <div class="seg habits" id="habits"></div>
-    </fieldset>
-    <fieldset>
-      <legend><span lang="de">Glasur</span><span lang="en">Glaze</span></legend>
-      <div class="pots" id="pots"></div>
+  <div class="panel controls">
+    <div class="set">
+      <p class="cap"><span lang="de">Drei Beispiele</span><span lang="en">Three examples</span></p>
+      <ol class="seg habits" id="habits"></ol>
+      <p class="note"><span lang="de">Ein Eintrag füllt die Kachel um einen Schritt, hier</span><span lang="en">One check-in fills the tile by one step, here</span> <b data-bind="step"></b>.</p>
+    </div>
+    <div class="set">
+      <p class="cap"><span lang="de">Glasur</span><span lang="en">Glaze</span></p>
+      <ul class="pots" id="pots"></ul>
       <p class="note"><span lang="de">Sechs der zwanzig Glasuren aus der App.</span><span lang="en">Six of the app's twenty glazes.</span></p>
-    </fieldset>
-    <button type="button" class="btn dark" data-tap><span lang="de">Eintragen</span><span lang="en">Check in</span> · <span data-bind="step"></span></button>
-  </form>
+    </div>
+  </div>
 
   <div class="stage">
-    <button type="button" class="tile slot" data-slot data-rx=".28" data-ry="-.5" data-lift=".15"></button>
-    <p class="prog" data-bind="caption" aria-live="polite"></p>
+    <span class="tile slot" data-slot data-rx=".28" data-ry="-.5" data-lift=".15"></span>
+    <p class="prog" data-bind="caption"></p>
   </div>
 
   <div class="readout">
@@ -72,6 +73,7 @@
     </div>
   </div>
 </section>
+</div>
 
 <section id="wand" class="sec wand">
   <div class="wallbox">
@@ -97,12 +99,12 @@
   <div class="copy">
     <h2><span lang="de">Aufbauen oder ablegen</span><span lang="en">Build or break</span></h2>
     <p>
-      <span lang="de">Eine Gewohnheit zum Ablegen wird nie mit Glasur gefüllt. Sie bekommt eine Kerbe pro Mal und bleibt in Ordnung, solange du in deinem Limit bleibst, zum Beispiel höchstens 2 Kaffee am Tag. Tipp die Kachel an und zähl einen.</span>
-      <span lang="en">A habit you want to break is never filled with glaze. It takes one notch each time and is fine as long as you stay within your limit, for example at most 2 coffees a day. Tap the tile and count one.</span>
+      <span lang="de">Eine Gewohnheit zum Ablegen wird nie mit Glasur gefüllt. Sie bekommt eine Kerbe pro Mal und bleibt in Ordnung, solange du in deinem Limit bleibst, zum Beispiel höchstens 2 Kaffee am Tag. Scroll weiter: der zweite Kaffee bekommt seine Kerbe und liegt noch im Limit.</span>
+      <span lang="en">A habit you want to break is never filled with glaze. It takes one notch each time and is fine as long as you stay within your limit, for example at most 2 coffees a day. Scroll on: the second coffee gets its notch and is still within the limit.</span>
     </p>
-    <p class="prog" data-bind="breakProgress" aria-live="polite"></p>
+    <p class="prog" data-bind="breakProgress"></p>
   </div>
-  <button type="button" class="tile slot" data-slot data-force="break" data-rx=".2" data-ry=".38" data-lift=".25"></button>
+  <span class="tile slot" data-slot data-force="coffee" data-rx=".2" data-ry=".38" data-lift=".25"></span>
   <div class="more">
     <article>
       <div class="slab">
@@ -138,8 +140,8 @@
   <div class="copy">
     <h2><span lang="de">Zwischen Handy und PC liegt nur dein OneDrive.</span><span lang="en">Only your OneDrive sits between phone and PC.</span></h2>
     <p>
-      <span lang="de">Tipp die Kachel am Handy an und sieh zu, wie der PC nachzieht. Der Abgleich läuft über deinen eigenen OneDrive-App-Ordner, ohne Rückfragen und ohne Konfliktmeldungen.</span>
-      <span lang="en">Tap the tile on the phone and watch the PC catch up. Sync runs through your own OneDrive app folder, with no prompts and no conflict messages.</span>
+      <span lang="de">Scroll weiter: am Handy kommt ein Eintrag dazu, und der PC zieht nach. Der Abgleich läuft über deinen eigenen OneDrive-App-Ordner, ohne Rückfragen und ohne Konfliktmeldungen.</span>
+      <span lang="en">Scroll on: the phone gets a check-in, and the PC catches up. Sync runs through your own OneDrive app folder, with no prompts and no conflict messages.</span>
     </p>
     <ul>
       <li><span lang="de">Kein Habitan-Konto und kein Server von uns.</span><span lang="en">No Habitan account and no server of ours.</span></li>
@@ -153,7 +155,7 @@
         <b class="wm">Habitan</b>
         <strong><span lang="de">Heute</span><span lang="en">Today</span></strong>
         <div class="row live">
-          <button type="button" class="tile slot" data-slot data-flat data-rx="-.07" data-ry=".21" data-lift=".12"></button>
+          <span class="tile slot" data-slot data-flat data-rx="-.07" data-ry=".21" data-lift=".12"></span>
           <span class="n"><b data-bind="name"></b><small data-bind="short"></small></span>
           <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
         </div>
@@ -198,7 +200,7 @@
 
 <section id="download" class="sec download">
   <div class="field">
-  <button type="button" class="tile slot" data-slot data-rim data-rx=".22" data-ry="-.34" data-lift=".3"></button>
+  <span class="tile slot" data-slot data-rim data-rx=".22" data-ry="-.34" data-lift=".3"></span>
   <div class="copy">
     <h2><span lang="de">Deine Kachel wartet.</span><span lang="en">Your tile is waiting.</span></h2>
     <p><span lang="de">Hol dir Habitan und fang heute an. Die Dateien liegen bei GitHub Releases.</span><span lang="en">Get Habitan and start today. The files are on GitHub Releases.</span></p>

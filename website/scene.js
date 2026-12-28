@@ -150,10 +150,10 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
   const ptr = new THREE.Vector2(-.6, -.7), tp = ptr.clone();   // until the pointer moves, the highlight rests top left, by the gloss bar
   addEventListener('pointermove', e => ptr.set(e.clientX / W * 2 - 1, e.clientY / H * 2 - 1));
 
-  // Where a slot wants the tile: centre, size, rotation, and which Direction it shows.
+  // Where a slot wants the tile: centre, size, rotation, and which Habit it shows.
   function target(el) {
     const r = el.getBoundingClientRect(), d = el.dataset, onWall = 'wall' in d, s = r.width * (onWall ? 1 : FIT);
-    const o = { s, cy: r.top + r.height / 2, rx: +d.rx || 0, ry: +d.ry || 0, mode: d.force || state.mode, tilt: onWall ? 0 : 1, light: 'rim' in d ? 1 : 0,
+    const o = { s, cy: r.top + r.height / 2, rx: +d.rx || 0, ry: +d.ry || 0, key: d.force || state.habit, tilt: onWall ? 0 : 1, light: 'rim' in d ? 1 : 0,
       p: new THREE.Vector3(r.left + r.width / 2 - W / 2, H / 2 - (r.top + r.height / 2), s * (D / 2 + (+d.lift || 0))) };
     if (onWall) {   // today's tile sits in the wall, so it takes the wall's transform
       o.p.set(o.p.x - wall.position.x, o.p.y - wall.position.y, s * D / 2).applyMatrix4(wall.matrixWorld);
@@ -165,7 +165,7 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
   }
 
   const phone = slots.findIndex(s => s.closest('.phone')), G = col(state.glaze);
-  let uS = 0, pending = state.mode, shown = state.mode, flip = 0, press = 0, sweep = 0, taps = state.taps, wasMet = true, wasIcon = '', twinV = view(shown), vKey = '';
+  let uS = 0, pending = state.habit, shown = state.habit, flip = 0, press = 0, sweep = 0, taps = state.taps, wasMet = true, wasIcon = '', twinV = view(shown), vKey = '';
   let last = performance.now();
   renderer.setAnimationLoop(now => {
     const dt = Math.min((now - last) / 1000, .033); last = now;
@@ -187,8 +187,8 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
     const a = Math.min(Math.floor(uS), ts.length - 2), f = uS - a, A = ts[a], Z = ts[a + 1], arc = Math.sin(f * Math.PI);
     const lerp = k => A[k] + (Z[k] - A[k]) * f;
 
-    // a change of Direction flips the tile; its face changes while it is edge-on
-    const want = f < .5 ? A.mode : Z.mode;
+    // another Habit flips the tile; its face changes while it is edge-on
+    const want = f < .5 ? A.key : Z.key;
     if (want !== pending) { if (view(want).icon !== view(pending).icon) flip = Math.PI; pending = want; }   // the same Habit under another name needs no flip
     flip *= Math.exp(-dt * 5); if (flip < .01) flip = 0;
     if (flip < Math.PI / 2) shown = pending;
