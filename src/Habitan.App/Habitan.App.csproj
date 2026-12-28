@@ -30,6 +30,9 @@
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
         <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+
+        <!-- The APK to hand out is for phones only: without the x64 half, which emulators and few Chromebooks need, it is 12 MB smaller. Debug keeps both. -->
+        <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm64</RuntimeIdentifiers>
     </PropertyGroup>
 
     <ItemGroup>
@@ -56,6 +59,11 @@
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
     </ItemGroup>
+
+    <!-- The self-contained Windows App SDK brings its machine-learning runtime along (40 MB); nothing in Habitan uses it. -->
+    <Target Name="DropUnusedMlRuntime" AfterTargets="Publish" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+        <Delete Files="$(PublishDir)onnxruntime.dll;$(PublishDir)DirectML.dll" />
+    </Target>
 
     <ItemGroup>
       <ProjectReference Include="..\Habitan.Core\Habitan.Core.csproj" />
