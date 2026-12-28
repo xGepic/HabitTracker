@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habitan: Gewohnheiten als glasierte Kacheln</title>
+<meta name="description" content="Habitan ist ein Gewohnheitstracker nach Atomic Habits für Android und Windows. Habitan is a habit tracker in the style of Atomic Habits for Android and Windows.">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>try{document.documentElement.lang=localStorage.lang||(navigator.language.startsWith("de")?"de":"en")}catch(e){}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z"/></symbol></svg>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top">Habitan</a>
+  <nav>
+    <a href="#wand"><span lang="de">Die Wand</span><span lang="en">The wall</span></a>
+    <a href="#methode"><span lang="de">Methode</span><span lang="en">Method</span></a>
+    <a href="#geraete"><span lang="de">Handy &amp; PC</span><span lang="en">Phone &amp; PC</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button>
+  </div>
+  <a class="btn sm" href="https://github.com/xGepic/HabitTracker/releases/latest">Download</a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <h1><span lang="de">Glasier dein erstes Habit.</span><span lang="en">Glaze your first habit.</span></h1>
+  <p class="lede">
+    <span lang="de">Habitan ist ein Gewohnheitstracker nach <i>Atomic Habits</i> für Android und Windows. Jeder Eintrag gießt Glasur in eine Kachel. Probier es aus, bevor du etwas installierst.</span>
+    <span lang="en">Habitan is a habit tracker in the style of <i>Atomic Habits</i> for Android and Windows. Every check-in pours glaze into a tile. Try it before you install anything.</span>
+  </p>
+
+  <form class="panel controls" onsubmit="return false">
+    <label for="name"><span lang="de">Gewohnheit</span><span lang="en">Habit</span></label>
+    <input id="name" type="text" maxlength="28" autocomplete="off" spellcheck="false">
+    <fieldset>
+      <legend><span lang="de">Richtung</span><span lang="en">Direction</span></legend>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="build" checked><span><span lang="de">Aufbauen</span><span lang="en">Build</span></span></label>
+        <label><input type="radio" name="mode" value="break"><span><span lang="de">Ablegen</span><span lang="en">Break</span></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span lang="de">Zeitraum</span><span lang="en">Period</span></legend>
+      <div class="seg">
+        <label><input type="radio" name="period" value="day" checked><span><span lang="de">Täglich</span><span lang="en">Daily</span></span></label>
+        <label><input type="radio" name="period" value="week"><span><span lang="de">Woche</span><span lang="en">Weekly</span></span></label>
+        <label><input type="radio" name="period" value="month"><span><span lang="de">Monat</span><span lang="en">Monthly</span></span></label>
+      </div>
+    </fieldset>
+    <button type="button" class="btn dark" data-tap><span lang="de">Eintragen · +1</span><span lang="en">Check in · +1</span></button>
+  </form>
+
+  <div class="stage">
+    <button type="button" class="tile slot" data-slot data-rx=".24" data-ry="-.4" data-lift=".15"></button>
+    <p class="prog" data-bind="progress" aria-live="polite"></p>
+  </div>
+
+  <div class="readout">
+    <p class="cap"><span lang="de">Serie</span><span lang="en">Streak</span></p>
+    <p class="num" data-bind="streak"></p>
+    <p class="unit"><span data-bind="unit"></span>. <span lang="de">Ein einzelner Aussetzer bricht sie nicht.</span><span lang="en">A single miss doesn't break it.</span></p>
+    <div class="dl">
+      <a class="btn" href="https://github.com/xGepic/HabitTracker/releases/latest">Android<small><span lang="de">APK herunterladen</span><span lang="en">Download the APK</span></small></a>
+      <a class="btn light" href="https://github.com/xGepic/HabitTracker/releases/latest">Windows<small><span lang="de">Herunterladen</span><span lang="en">Download</span></small></a>
+    </div>
+  </div>
+
+  <div class="kiln">
+    <p class="note"><span lang="de">Zwanzig Glasuren. Die Seite nimmt deine Farbe an. Alle Werte hier sind Beispiele.</span><span lang="en">Twenty glazes. The page takes on your colour. All values here are examples.</span></p>
+    <div class="pots" id="pots" role="radiogroup" aria-label="Glasur / Glaze"></div>
+  </div>
+</section>
+
+<section id="wand" class="sec wand">
+  <div class="wallbox">
+    <div class="wall" id="wall"></div>
+    <p class="legend" aria-hidden="true">0&nbsp;% <i></i><i></i><i></i><i></i><i></i> <span lang="de">Ziel</span><span lang="en">Goal</span></p>
+  </div>
+  <div class="copy">
+    <h2><span lang="de">Jeder Zeitraum eine Kachel. Zwölf Wochen eine Wand.</span><span lang="en">Every period is a tile. Twelve weeks make a wall.</span></h2>
+    <p>
+      <span lang="de">Unten rechts sitzt deine Kachel von eben: heute. Je voller eine Kachel, desto näher warst du am Ziel. Ein Zeitraum ist ein Tag, eine Woche oder ein Monat, ohne Fälligkeit. „3-mal pro Woche“ heißt: an drei beliebigen Tagen.</span>
+      <span lang="en">Bottom right sits the tile you just made: today. The fuller a tile, the closer you came to your goal. A period is a day, a week or a month, with no due date. “3 times a week” means any three days.</span>
+    </p>
+    <h3>Never miss twice</h3>
+    <p>
+      <span lang="de">Siehst du die eine leere Kachel vor fünf Tagen? Die Serie läuft weiter, und die Kachel danach trägt eine goldene Naht. Erst zwei verfehlte Zeiträume in Folge setzen die Serie zurück, so wie vor zwei Wochen. Einen einzelnen Aussetzer hebt Habitan nie hervor.</span>
+      <span lang="en">See the one empty tile five days ago? The streak carries on, and the tile after it wears a gold seam. Only two missed periods in a row reset the streak, as happened two weeks ago. Habitan never flags a single miss.</span>
+    </p>
+    <p class="fig"><b data-bind="buildStreak"></b> <span data-bind="unit"></span></p>
+  </div>
+</section>
+
+<section id="methode" class="sec methode">
+  <div class="copy">
+    <h2><span lang="de">Aufbauen. Oder ablegen.</span><span lang="en">Build. Or break.</span></h2>
+    <p>
+      <span lang="de">Eine Gewohnheit zum Ablegen wird nie mit Glasur gefüllt. Sie bekommt eine Kerbe pro Mal und bleibt in Ordnung, solange du in deinem Limit bleibst, zum Beispiel höchstens 2 Kaffee am Tag. Tipp die Kachel an und zähl einen.</span>
+      <span lang="en">A habit you want to break is never filled with glaze. It takes one notch per occurrence and stays fine as long as you keep within your limit, for example at most 2 coffees a day. Tap the tile and count one.</span>
+    </p>
+    <p class="prog" data-bind="breakProgress" aria-live="polite"></p>
+  </div>
+  <button type="button" class="tile slot" data-slot data-force="break" data-rx=".2" data-ry=".38" data-lift=".25"></button>
+  <dl class="more">
+    <div>
+      <dt><span lang="de">Wann und wo</span><span lang="en">When and where</span></dt>
+      <dd><span lang="de">Jede Gewohnheit bekommt einen Plan: „Ich werde 2 L Wasser trinken, <i>nach dem ersten Kaffee, am Schreibtisch</i>.“</span><span lang="en">Every habit gets a plan: “I will drink 2 L of water <i>after my first coffee, at my desk</i>.”</span></dd>
+    </div>
+    <div>
+      <dt>Scorecard</dt>
+      <dd><span lang="de">Liste auf, was du heute schon tust, und bewerte es als positiv, negativ oder neutral. Aus jedem Eintrag kann eine Gewohnheit werden.</span><span lang="en">List what you already do and rate each behaviour as positive, negative or neutral. Any entry can become a habit.</span></dd>
+    </div>
+    <div>
+      <dt><span lang="de">Schlechte Tage und Pausen</span><span lang="en">Bad days and pauses</span></dt>
+      <dd><span lang="de">An einem harten Tag reicht die Zwei-Minuten-Version: ein Glas statt zwei Liter. Eine Pause schützt die Serie im Urlaub.</span><span lang="en">On a hard day the two-minute version is enough: one glass in place of two litres. A pause protects the streak on holiday.</span></dd>
+    </div>
+  </dl>
+</section>
+
+<section id="geraete" class="sec geraete">
+  <div class="copy">
+    <h2><span lang="de">Handy und PC. Dazwischen nur dein OneDrive.</span><span lang="en">Phone and PC. Only your OneDrive in between.</span></h2>
+    <p>
+      <span lang="de">Tipp die Kachel am Handy an und sieh zu, wie der PC nachzieht. Der Abgleich läuft über deinen eigenen OneDrive-App-Ordner, ohne Rückfragen und ohne Konfliktmeldungen.</span>
+      <span lang="en">Tap the tile on the phone and watch the PC catch up. Sync runs through your own OneDrive app folder, with no prompts and no conflict messages.</span>
+    </p>
+    <ul>
+      <li><span lang="de">Kein Habitan-Konto und kein Server von uns.</span><span lang="en">No Habitan account and no server of ours.</span></li>
+      <li><span lang="de">Ohne Anmeldung läuft die App vollständig auf einem Gerät, auch offline.</span><span lang="en">Without signing in, the app works fully on one device, offline too.</span></li>
+      <li><span lang="de">Für den Abgleich meldest du dich mit deinem privaten Microsoft-Konto an.</span><span lang="en">To sync, you sign in with your personal Microsoft account.</span></li>
+    </ul>
+  </div>
+  <div class="devices">
+    <figure class="phone">
+      <div class="screen">
+        <b class="wm">Habitan</b>
+        <strong><span lang="de">Heute</span><span lang="en">Today</span></strong>
+        <div class="row live">
+          <button type="button" class="tile slot" data-slot data-rx=".1" data-ry="-.16" data-lift=".12"></button>
+          <span class="n"><b data-bind="name"></b><small data-bind="short"></small></span>
+          <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
+        </div>
+        <div class="row">
+          <span class="tile" style="--tg:#3F8A73;--p:66%"></span>
+          <span class="n"><b><span lang="de">Gym</span><span lang="en">Gym</span></b><small><span lang="de">2 / 3 diese Woche</span><span lang="en">2 / 3 this week</span></small></span>
+          <span class="st" style="color:#2f6a58"><b>9</b><small><span lang="de">Wochen</span><span lang="en">weeks</span></small></span>
+        </div>
+        <div class="row">
+          <span class="tile" data-mode="break"><i></i></span>
+          <span class="n"><b><span lang="de">Kaffee</span><span lang="en">Coffee</span></b><small><span lang="de">1 / 2 heute</span><span lang="en">1 / 2 today</span></small></span>
+          <span class="st" style="color:var(--ink)"><b>23</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
+        </div>
+      </div>
+      <figcaption>Android</figcaption>
+    </figure>
+    <p class="cloud"><span lang="de">dein OneDrive</span><span lang="en">your OneDrive</span></p>
+    <figure class="window">
+      <div class="screen">
+        <div class="bar"><b class="wm">Habitan</b><i></i><i></i><i></i></div>
+        <strong><span lang="de">Heute</span><span lang="en">Today</span></strong>
+        <div class="row live">
+          <span class="tile slot" data-twin data-rx=".1" data-ry=".16" data-lift=".12"></span>
+          <span class="n"><b data-bind="name"></b><small data-bind="short"></small></span>
+          <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
+        </div>
+        <div class="row">
+          <span class="tile" style="--tg:#3F8A73;--p:66%"></span>
+          <span class="n"><b><span lang="de">Gym</span><span lang="en">Gym</span></b><small><span lang="de">2 / 3 diese Woche</span><span lang="en">2 / 3 this week</span></small></span>
+          <span class="st" style="color:#2f6a58"><b>9</b><small><span lang="de">Wochen</span><span lang="en">weeks</span></small></span>
+        </div>
+        <div class="row">
+          <span class="tile" data-mode="break"><i></i></span>
+          <span class="n"><b><span lang="de">Kaffee</span><span lang="en">Coffee</span></b><small><span lang="de">1 / 2 heute</span><span lang="en">1 / 2 today</span></small></span>
+          <span class="st" style="color:var(--ink)"><b>23</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
+        </div>
+      </div>
+      <figcaption>Windows</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="download" class="sec download">
+  <button type="button" class="tile slot" data-slot data-rx=".22" data-ry="-.34" data-lift=".3"></button>
+  <div class="copy">
+    <h2><span lang="de">Deine Kachel wartet.</span><span lang="en">Your tile is waiting.</span></h2>
+    <p><span lang="de">Hol dir Habitan und fang heute an. Die Dateien liegen bei GitHub Releases.</span><span lang="en">Get Habitan and start today. The files are on GitHub Releases.</span></p>
+    <div class="dl">
+      <a class="btn light" href="https://github.com/xGepic/HabitTracker/releases/latest">Android<small><span lang="de">APK herunterladen</span><span lang="en">Download the APK</span></small></a>
+      <a class="btn deep" href="https://github.com/xGepic/HabitTracker/releases/latest">Windows<small><span lang="de">Herunterladen</span><span lang="en">Download</span></small></a>
+    </div>
+    <p class="fine">
+      <span lang="de">Android 7.0 oder neuer (arm64) · Windows 10 (1809) oder neuer. Die APK kommt nicht aus dem Play Store: Android fragt beim Installieren einmal, ob du Apps aus dieser Quelle erlauben willst.</span>
+      <span lang="en">Android 7.0 or later (arm64) · Windows 10 (1809) or later. The APK does not come from the Play Store: Android asks once during install whether to allow apps from this source.</span>
+    </p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <b class="wm">Habitan</b>
+  <p><span lang="de">Die Gewohnheiten und Zahlen auf dieser Seite sind Beispiele. <i>Atomic Habits</i> ist ein Buch von James Clear; Habitan steht in keiner Verbindung zu ihm.</span><span lang="en">The habits and figures on this page are examples. <i>Atomic Habits</i> is a book by James Clear; Habitan is not affiliated with him.</span></p>
+  <a href="https://github.com/xGepic/HabitTracker">GitHub</a>
+</footer>
+</body>
+</html>

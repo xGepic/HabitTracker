@@ -61,6 +61,7 @@ Alle Geräte brauchen dieselbe App-Version: Eine ältere Version kennt neuere Ar
 | [src/Habitan.App/](src/Habitan.App/) | Die MAUI-Hülle, die Blazor-Seiten und die OneDrive-Anmeldung. |
 | [tests/Habitan.Core.Tests/](tests/Habitan.Core.Tests/) | xUnit-Tests für Core, über dessen öffentliche Schnittstelle und mit einer gestellten Uhr. |
 | [design/](design/) | Der klickbare HTML-Prototyp. [design/index.html](design/index.html) im Browser öffnen. |
+| [website/](website/) | Die Website zur App: eine statische Seite ohne Build-Schritt, mit einer 3D-Kachel in WebGL. Lokal ansehen mit `python -m http.server` im Ordner. |
 | [spikes/OneDriveSpike/](spikes/OneDriveSpike/) | Wegwerf-App, die Anmeldung, Lesen und Schreiben bei OneDrive erprobt. |
 
 Jede Änderung wird als Operation gespeichert. Jedes Gerät schreibt seine eigene Operationsdatei in den OneDrive-Ordner der App und liest die der anderen. Zusammenführen ist damit eine Vereinigung, und es gibt nie eine Konfliktabfrage ([ADR 0002](docs/adr/0002-onedrive-sync-append-only-check-ins.md)).

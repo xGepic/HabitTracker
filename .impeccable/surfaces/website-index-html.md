@@ -1,0 +1,43 @@
+---
+version: 1
+slug: "website-index-html"
+primary_target: "website/index.html"
+related_targets: []
+---
+
+# Habitan website: landing page
+
+Scope: the public landing page for Habitan, one page, German and English with a language switch. Visitor mode: Persuade. Desktop and phone, equal weight.
+
+Audience and job: people who want a habit tracker and may know *Atomic Habits*. They must understand what Habitan is, feel that it looks far better than the usual tracker, and download it. Action: two direct downloads, Android APK and Windows installer. Proof: the page lets them use the app's own mechanism (pouring glaze into a tile) before installing. The four things to believe: it looks great, it follows the Atomic Habits method, it is private with no account, phone and PC are equals.
+
+Constraints:
+- Inherits the app's world from DESIGN.md (glaze, grout, cobalt accent, Figtree, oxblood for Break). The site may go bigger and must be real 3D (user's words: "etwas mehr" and "auf jeden Fall 3D").
+- All Habits shown are examples and are labelled as examples. No invented claims: no prices, user counts or ratings.
+- Reduced motion and devices without WebGL get a static tile that still pours.
+
+## Direction contract
+
+THESIS: The visitor glazes their first Habit before installing anything. One oversized ceramic tile in the middle of the page answers every choice live. This refuses the category page of a headline beside a phone mockup above three feature cards.
+
+OWN-WORLD: The whole page is a grout wall with the 26px grid, tinted by a thin wash of the glaze the visitor picked, so the page changes colour with them. One thick tile with a gloss bar, a meniscus and a dark side edge. The twenty kiln glazes are chunky square pots. Bisque panels hold controls. Cobalt is kept for the wordmark and the primary download. Break turns the tile into an oxblood outline with notches. Display type is Figtree 800 at 112px, ink.
+
+STORY: Name a Habit, pick a glaze, tap the tile and watch it fill. Scrolling sets that same tile into a wall of twelve weeks, where one missed tile does not break the Streak. The tile flips to Break. It then appears on a phone and in a window at once, synced through the visitor's own OneDrive with no account. The page ends on the two downloads.
+
+FIRST VIEWPORT: One centred headline line across the top ("Glasier dein erstes Habit."). Below it three parts: a bisque control panel on the left (name, Build or Break, daily, weekly or monthly), the 440px tile in the centre turned in 3D and filled to its Progress, and on the right the Streak numeral at 132px with the two download buttons under it, Android in cobalt and Windows in bisque. The twenty glaze pots run along the bottom edge. On a phone the order is headline, tile, pots, controls, downloads.
+
+FORM: The Kiln ("Der Brennofen"), position 4 of 7 on my ordered list. seed:01c275f9ac46d728. Signature interaction: tap the tile and glaze rises one Step with a settle on the pour easing `cubic-bezier(.16,1,.3,1)`; at the Goal the cobalt Met rim fires with a gloss sweep. Motion grammar: the tile is one object that never leaves the page. It tilts with the pointer, and scroll moves the camera around it (pull back to the wall, flip to Break, split onto two devices). Nothing else animates on its own.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions
+
+- 3D is WebGL with three.js, vendored in `website/vendor/` so the page loads nothing from a third party.
+- The site lives in `website/` as a static page with no build step.
+- Downloads point at the latest GitHub Release of the repository.
+- The chosen sketch is `.impeccable/mocks/decision/brennofen.html`; the build matches its arrangement.
+
+## Unresolved decisions
+
+- No GitHub Release exists yet, so the download buttons lead nowhere useful until one is published.
+- Hosting is not set up.
