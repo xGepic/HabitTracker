@@ -44,6 +44,30 @@ public class SyncServiceTests
     }
 
     [Fact]
+    public async Task Changes_from_a_newer_app_version_are_skipped_and_ask_for_an_update_until_the_file_is_readable_again()
+    {
+        var (phone, phoneSync) = Device("phone");
+        var (pc, pcSync) = Device("pc");
+        phone.CreateHabit(new NewHabit("Read", 20, "pages"));
+        await phoneSync.SyncNowAsync();
+        var file = await cloud.ReadAsync("phone");
+        await cloud.WriteAsync("phone", [.. file, new UnknownOp()]);
+
+        await pcSync.SyncNowAsync();
+
+        Assert.Equal((SyncState.Idle, true), (pcSync.State, pcSync.UpdateNeeded));
+        Assert.Equal("Read", pc.MainList().Single().Name);
+        Assert.DoesNotContain(await cloud.ReadAsync("pc"), op => op is UnknownOp);
+
+        await pcSync.SyncNowAsync(); // the unchanged file is not read again, and the hint stays
+        Assert.True(pcSync.UpdateNeeded);
+
+        await cloud.WriteAsync("phone", file);
+        await pcSync.SyncNowAsync();
+        Assert.False(pcSync.UpdateNeeded);
+    }
+
+    [Fact]
     public async Task Syncing_sends_this_devices_changes_and_shows_the_other_devices_changes()
     {
         var (phone, phoneSync) = Device("phone");

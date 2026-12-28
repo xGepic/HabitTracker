@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- The app icon's cobalt, in place of the template's .NET purple. -->
+    <color name="colorPrimary">#3D63D6</color>
+    <color name="colorPrimaryDark">#1F3889</color>
+    <color name="colorAccent">#3D63D6</color>
 </resources>

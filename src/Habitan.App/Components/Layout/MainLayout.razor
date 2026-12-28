@@ -160,11 +160,23 @@
         {
             SyncState.Offline => T("Offline. Changes are kept and sent when you're back online."),
             SyncState.Failed => T("Sync failed: {0}", Sync.Error),
+            _ when Sync.UpdateNeeded => T("Another device runs a newer version of Habitan. Update this one to get all of its changes."),
             _ => T("Last synced {0}", DateTime.Now.ToString("HH:mm")),
         });
     }
 
-    void OnStatus() => _ = InvokeAsync(StateHasChanged); // the pull banner and the rail's Sync now show the state
+    bool toldUpdate;
+
+    // The pull banner and the rail's Sync now show the state. A background sync that skipped a newer device's changes says so once per app start.
+    void OnStatus() => _ = InvokeAsync(() =>
+    {
+        if (Sync.UpdateNeeded && !toldUpdate)
+        {
+            toldUpdate = true;
+            ShowToast(T("Another device runs a newer version of Habitan. Update this one to get all of its changes."));
+        }
+        StateHasChanged();
+    });
 
     // The one place language and look follow the settings, whether Settings or another device changed them.
     (Accent, Language, Theme) applied;

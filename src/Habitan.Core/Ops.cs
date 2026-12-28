@@ -42,6 +42,12 @@ public abstract record Op(DateTime At)
     public virtual Guid? Tombstone() => null;
 }
 
+/// <summary>
+/// Stands in for an Op from a newer app version that this one can't read. Never stored or sent: sync drops it and
+/// the app asks for an update; once updated, the next app start reads the real Op.
+/// </summary>
+public sealed record UnknownOp() : Op(default(DateTime)) { public override Guid[] DiesWith() => []; }
+
 public sealed record HabitUpserted(DateTime At, Habit Habit) : Op(At) { public override Guid[] DiesWith() => [Habit.Id]; }
 /// <summary>Permanent removal: a tombstone, so the Habit and everything of it stay gone whatever arrives later.</summary>
 public sealed record HabitDeleted(DateTime At, Guid HabitId) : Op(At) { public override Guid[] DiesWith() => []; public override Guid? Tombstone() => HabitId; }

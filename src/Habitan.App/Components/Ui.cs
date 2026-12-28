@@ -123,6 +123,13 @@ public static class Ui
         set => Preferences.Default.Set("hide-done", value);
     }
 
+    /// <summary>Today shows its Habits as a grid of tiles, not a list. Per device, like <see cref="HideDone"/>.</summary>
+    public static bool Grid
+    {
+        get => Preferences.Default.Get("grid", false);
+        set => Preferences.Default.Set("grid", value);
+    }
+
 
     /// <summary>The five-step ramp: 0 is empty, 4 only when the Goal is reached.</summary>
     public static int Level(decimal intensity) => intensity <= 0 ? 0 : intensity >= 1 ? 4 : (int)Math.Ceiling(intensity * 3);

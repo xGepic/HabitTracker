@@ -34,8 +34,16 @@ public sealed class GraphRemoteStore(HttpClient http, Func<Task<string>> accessT
     {
         using var res = await SendAsync(HttpMethod.Get, FileUrl(device), notFoundIsEmpty: true);
         if (res.StatusCode == HttpStatusCode.NotFound) return [];
-        // shortcut: an Op type from a newer app version on another device fails the whole read; skip unknown Ops if devices update at different times.
-        return JsonSerializer.Deserialize(await res.Content.ReadAsStreamAsync(), OpJson.Default.ListOp) ?? [];
+        using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync());
+        var ops = new List<Op>();
+        if (doc.RootElement.ValueKind == JsonValueKind.Null) return ops;
+        foreach (var item in doc.RootElement.EnumerateArray())
+        {
+            // Read one by one, so an Op type from a newer app version costs only itself, not the whole file.
+            try { ops.Add(item.Deserialize(OpJson.Default.Op)!); }
+            catch (Exception e) when (e is JsonException or NotSupportedException) { ops.Add(new UnknownOp()); }
+        }
+        return ops;
     }
 
     // shortcut: a simple PUT, which Graph accepts up to 250 MB; years of one person's Ops stay far below that.

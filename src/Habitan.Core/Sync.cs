@@ -5,6 +5,7 @@ public interface IRemoteStore
 {
     /// <summary>Each device with a file, and that file's version: a value that changes whenever the file does.</summary>
     Task<IReadOnlyDictionary<string, string>> DevicesAsync();
+    /// <summary>The device's Ops, with an <see cref="UnknownOp"/> in place of each one this app version can't read.</summary>
     Task<IReadOnlyList<Op>> ReadAsync(string device);
     /// <summary>Replaces this device's file and returns its new version. Only ever called with the caller's own device id.</summary>
     Task<string> WriteAsync(string device, IReadOnlyList<Op> ops);
@@ -16,6 +17,8 @@ public sealed class SyncMemory
 {
     internal (string Version, int Count, Guid Last)? Uploaded;
     internal readonly Dictionary<string, string> Merged = [];
+    /// <summary>The devices whose file holds Ops this app version can't read: they run a newer one.</summary>
+    internal readonly HashSet<string> Newer = [];
 }
 
 /// <summary>
@@ -49,7 +52,9 @@ public static class SyncEngine
         foreach (var (other, version) in files)
         {
             if (other == device || seen.Merged.GetValueOrDefault(other) == version) continue;
-            added.AddRange((await remote.ReadAsync(other)).Where(op => known.Add(op.Id)));
+            var theirs = await remote.ReadAsync(other);
+            if (theirs.Any(op => op is UnknownOp)) seen.Newer.Add(other); else seen.Newer.Remove(other);
+            added.AddRange(theirs.Where(op => op is not UnknownOp && known.Add(op.Id)));
             read.Add((other, version));
         }
         local.AppendAll(added);

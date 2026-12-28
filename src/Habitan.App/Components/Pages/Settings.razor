@@ -34,6 +34,14 @@
             </div>
         </div>
         <div class="map">
+            <h2>@T("Habits on Today")</h2>
+            <p>@T("As a list with all details, or as a grid of tiles so more fit on the screen. Only on this device.")</p>
+            <div class="seg" role="radiogroup" aria-label="@T("Habits on Today")">
+                <label><input type="radio" name="grid" checked="@(!Ui.Grid)" @onchange="() => Ui.Grid = false"><span>@T("List")</span></label>
+                <label><input type="radio" name="grid" checked="@Ui.Grid" @onchange="() => Ui.Grid = true"><span>@T("Grid")</span></label>
+            </div>
+        </div>
+        <div class="map">
             <h2>@T("Done habits")</h2>
             <p>@T("Hide habits on Today once they are done, so only what is still open shows. Only on this device.")</p>
             <div class="seg" role="radiogroup" aria-label="@T("Done habits")">
@@ -55,6 +63,7 @@
             else
             {
                 <p><b>@T("Signed in as {0}", Account.UserName)</b><br><span role="status">@Status</span></p>
+                @if (Sync.UpdateNeeded) { <p class="s" role="status">@T("Another device runs a newer version of Habitan. Update this one to get all of its changes.")</p> }
                 <div class="btnrow">
                     <button class="ghost" disabled="@(busy || Sync.State == SyncState.Syncing)" @onclick="SyncNow">@T("Sync now")</button>
                     <button class="link" disabled="@busy" @onclick="SignOut">@T("Sign out")</button>

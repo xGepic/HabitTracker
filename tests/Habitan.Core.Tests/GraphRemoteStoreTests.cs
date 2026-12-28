@@ -56,6 +56,18 @@ public class GraphRemoteStoreTests
     }
 
     [Fact]
+    public async Task An_Op_type_from_a_newer_app_version_is_read_as_unknown_and_the_rest_of_the_file_is_kept()
+    {
+        await Store().WriteAsync("phone", [new AccentSet(new DateTime(2026, 12, 12), Accent.Jade)]);
+        graph.Files["ops-phone.json"] = graph.Files["ops-phone.json"].Replace("[", """[{"op":"from-the-future","At":"2026-12-12T00:00:00","Id":"6f1f0f7e-0000-0000-0000-000000000001"},""");
+
+        var read = await Store().ReadAsync("phone");
+
+        Assert.IsType<UnknownOp>(read[0]);
+        Assert.Equal(Accent.Jade, Assert.IsType<AccentSet>(read[1]).Accent);
+    }
+
+    [Fact]
     public async Task Other_files_in_the_app_folder_are_not_devices()
     {
         graph.Files["spike-Android-Pixel.txt"] = "hello";

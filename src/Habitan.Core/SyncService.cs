@@ -38,6 +38,8 @@ public sealed class SyncService
     public DateTime? LastSynced { get; private set; }
     /// <summary>Why the last sync didn't get through, for the settings screen.</summary>
     public string? Error { get; private set; }
+    /// <summary>Another device sent changes only a newer app version can read: they are skipped here until this one is updated.</summary>
+    public bool UpdateNeeded => seen.Newer.Count > 0;
     /// <summary>The debounced sync in flight, if any (tests await it).</summary>
     public Task Pending { get; private set; } = Task.CompletedTask;
 

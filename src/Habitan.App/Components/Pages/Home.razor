@@ -5,7 +5,7 @@
 @inject IJSRuntime JS
 
 <main class="main">
-    <section class="screen on" aria-labelledby="today-h">
+    <section class="screen on @(Ui.Grid ? "today-grid" : "")" aria-labelledby="today-h">
         <div class="appbar">Habitan</div>
         <div class="head">
             <div>

@@ -724,6 +724,63 @@ form.inline {
   opacity: .45
 }
 
+/* Grid view, a per-device setting: the same rows as cells with the tile on top, so more Habits fit on a phone screen.
+   Streak, plan and dots are left to the list and the details. */
+.today-grid .group:not(.dropgroup) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px
+}
+
+.today-grid .group .cap {
+  grid-column: 1 / -1;
+  margin-bottom: 0
+}
+
+.today-grid .row {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  margin: 0;
+  position: relative
+}
+
+.today-grid .row .open {
+  width: 100%;
+  padding: 0;
+  text-align: center
+}
+
+.today-grid .name {
+  font-size: 14px
+}
+
+.today-grid .meta {
+  font-size: 12px
+}
+
+.today-grid .row :is(.cue, .chips, .streak) {
+  display: none
+}
+
+.today-grid .row .grip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 6px
+}
+
+/* cells sit side by side, so the drop mark is at the side */
+.today-grid .row.sort-before {
+  box-shadow: -3px 0 0 var(--acc)
+}
+
+.today-grid .row.sort-after {
+  box-shadow: 3px 0 0 var(--acc)
+}
+
 .sort-before {
   box-shadow: 0 -3px 0 var(--acc)
 }
