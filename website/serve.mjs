@@ -16,6 +16,9 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
   }
+}).on('error', e => {
+  console.error(e.code === 'EADDRINUSE' ? `Port ${port} is taken. If the website already runs in another terminal, open http://localhost:${port}; otherwise close the program that holds the port.` : e.message);
+  process.exit(1);
 }).listen(port, '127.0.0.1', () => {
   console.log(`Habitan website: http://localhost:${port}  (Ctrl+C stops it)`);
   if (process.platform === 'win32' && !process.env.CI) exec(`start http://localhost:${port}`);
