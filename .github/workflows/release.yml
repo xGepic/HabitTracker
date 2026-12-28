@@ -1,0 +1,73 @@
+name: Release
+
+# Builds the signed APK and the Windows ZIP and publishes both as a GitHub Release.
+# The website's download buttons link to the newest release by these two file names:
+# Habitan.apk and Habitan-Windows.zip. Started by hand only, never on a push.
+#
+# Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# and ANDROID_KEY_PASSWORD if the key has a password of its own.
+# The keystore has to stay the same one for every release: Android refuses to
+# update an installed app with an APK that another key signed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      APP: src/Habitan.App
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          $version = (Select-Xml -Path "$env:APP/Habitan.App.csproj" -XPath '//ApplicationDisplayVersion').Node.InnerText
+          if (-not $version) { throw 'No ApplicationDisplayVersion in the csproj.' }
+          if (-not $env:KEYSTORE) { throw 'The secret ANDROID_KEYSTORE_BASE64 is missing.' }
+          if (git ls-remote --tags origin "refs/tags/v$version") {
+            throw "v$version is released already. Raise ApplicationDisplayVersion and ApplicationVersion in the csproj first."
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Workloads
+        run: dotnet workload install maui-android maui-windows
+
+      - name: Tests
+        run: dotnet test tests/Habitan.Core.Tests -c Release
+
+      # The Android workload names the SDK parts it builds with; this installs the ones the runner lacks.
+      - name: Android SDK
+        run: dotnet build $env:APP -t:InstallAndroidDependencies -f net11.0-android -p:AcceptAndroidSDKLicenses=True "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64"
+
+      - name: APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          $keystore = Join-Path $env:RUNNER_TEMP 'habitan.keystore'
+          [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:KEYSTORE))
+          dotnet publish $env:APP -f net11.0-android -c Release -o out/android -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" "-p:AndroidSigningKeyAlias=$env:KEY_ALIAS" -p:AndroidSigningStorePass=env:STORE_PASSWORD -p:AndroidSigningKeyPass=env:KEY_PASSWORD "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64"
+
+      # Self-contained, so the PC needs no .NET runtime installed.
+      - name: Windows
+        run: dotnet publish $env:APP -f net11.0-windows10.0.19041.0 -c Release -o out/windows -p:RuntimeIdentifierOverride=win-x64 --self-contained
+
+      - name: Release
+        run: |
+          Move-Item out/android/at.simanek.habitan-Signed.apk out/Habitan.apk
+          Compress-Archive out/windows/* out/Habitan-Windows.zip
+          gh release create "v$env:VERSION" out/Habitan.apk out/Habitan-Windows.zip --title "Habitan $env:VERSION" --target $env:GITHUB_SHA --generate-notes

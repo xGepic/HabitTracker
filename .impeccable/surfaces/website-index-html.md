@@ -43,5 +43,5 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 ## Unresolved decisions
 
 - No GitHub Release exists yet, so the download buttons lead nowhere useful until one is published. The page must not be hosted before then.
-- Every download button points at `/releases/latest`. Once the release's file names are fixed, the Android and Windows buttons each get a direct `releases/latest/download/<file>` link.
+- The Android and Windows buttons link straight to `releases/latest/download/Habitan.apk` and `Habitan-Windows.zip`, the two files `.github/workflows/release.yml` publishes; the nav button points at `/releases/latest`. The links are dead until that workflow has run once.
 - Hosting is not set up.
