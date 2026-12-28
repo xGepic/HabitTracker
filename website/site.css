@@ -809,7 +809,7 @@ h3 {
   color: var(--ink-2)
 }
 
-/* three small pieces of the app, as bisque slabs that lean back on the wall and stand up when you reach for them */
+/* three small pieces of the app, as bisque slabs set straight on the wall, each with a ceramic edge */
 .slab {
   display: grid;
   align-content: start;
@@ -817,22 +817,12 @@ h3 {
   padding: 12px;
   border-radius: 16px;
   background: var(--bisque);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 9px 0 color-mix(in srgb, var(--g) 25%, #AEB8B4), 0 30px 30px rgba(30, 42, 47, .2);
-  transform: perspective(1100px) rotateX(18deg) rotateY(var(--ry, 0deg));
-  transform-origin: 50% 100%;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 9px 0 color-mix(in srgb, var(--g) 25%, #AEB8B4), 0 22px 24px rgba(30, 42, 47, .13);
   transition: transform .6s var(--pour)
 }
 
-.more article:first-child .slab {
-  --ry: 8deg
-}
-
-.more article:last-child .slab {
-  --ry: -8deg
-}
-
 .more article:hover .slab {
-  transform: perspective(1100px) translateY(-4px)
+  transform: translateY(-4px)
 }
 
 .slab p {
@@ -1144,17 +1134,20 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   }
 }
 
-/* The close: the page commits to cobalt, the app's own voice. */
-.download {
+/* The close: one large cobalt tile set into the wall holds the downloads. Questions and notes follow on the wall itself. */
+.field {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(40px, 8vw, 130px);
   align-items: center;
+  padding: clamp(28px, 5vw, 72px);
+  border-radius: clamp(20px, 3vw, 36px);
   color: #fff;
-  background: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0/26px 26px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0/26px 26px, var(--acc)
+  background: linear-gradient(color-mix(in srgb, var(--acc) 92%, #fff), var(--acc) 30%, color-mix(in srgb, var(--acc) 78%, var(--acc-deep)));
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), 0 14px 0 var(--acc-deep), 0 44px 46px rgba(30, 42, 47, .2)
 }
 
-.download>.slot {
+.field>.slot {
   width: min(320px, 60vw);
   margin-left: clamp(0px, 4vw, 60px)
 }
@@ -1169,7 +1162,8 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
 }
 
 .download .fine {
-  font-size: 15px
+  font-size: 15px;
+  text-wrap: balance
 }
 
 /* what people ask before they download */
@@ -1178,7 +1172,7 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 34px clamp(28px, 4vw, 56px);
-  margin-top: clamp(40px, 8vh, 90px)
+  margin-top: clamp(64px, 12vh, 120px)
 }
 
 .faq dt {
@@ -1186,21 +1180,20 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   font-size: 19px;
   letter-spacing: -.01em;
   text-transform: none;
-  color: #fff
+  color: var(--ink)
 }
 
 .faq dd {
   font-size: 16px;
-  color: var(--acc-soft)
+  color: var(--ink-2)
 }
 
-/* the newest version's notes, on the cobalt field under the downloads: what is new in view, the rest behind the summary */
+/* the newest version's notes, under the questions: what is new in view, the rest behind the summary */
 .log {
-  grid-column: 1/-1;
-  margin-top: clamp(40px, 8vh, 90px);
+  margin-top: clamp(64px, 12vh, 120px);
   scroll-margin-top: 32px;
   font-size: 17px;
-  color: var(--acc-soft)
+  color: var(--ink-2)
 }
 
 .log h3 {
@@ -1212,19 +1205,18 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   font-size: clamp(1.750rem, 3vw, 2.400rem);
   letter-spacing: -.03em;
   line-height: 1.05;
-  color: #fff
+  color: var(--ink)
 }
 
 .log time {
   font-size: 17px;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--acc-soft)
+  color: var(--ink-2)
 }
 
 .log h4 {
-  margin-top: 28px;
-  color: var(--acc-soft)
+  margin-top: 28px
 }
 
 .log ul {
@@ -1251,11 +1243,12 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border: 1.500px solid rgba(255, 255, 255, .45);
   border-radius: 10px;
   list-style: none;
   font-weight: 700;
-  color: #fff;
+  color: var(--ink);
+  background: var(--bisque);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 4px 0 color-mix(in srgb, var(--g) 25%, #AEB8B4);
   cursor: pointer
 }
 
@@ -1264,7 +1257,12 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
 }
 
 .log summary:hover {
-  border-color: #fff
+  transform: translateY(-1px)
+}
+
+.log summary:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 1px 0 color-mix(in srgb, var(--g) 25%, #AEB8B4)
 }
 
 .log summary::after {
@@ -1289,21 +1287,17 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   column-gap: clamp(28px, 4vw, 56px)
 }
 
-.log li::before {
-  background: rgba(255, 255, 255, .5)
-}
-
 .log b {
   font-weight: 700;
-  color: #fff
+  color: var(--ink)
 }
 
-.download :focus-visible,
+.field :focus-visible,
 footer :focus-visible {
   outline-color: #fff
 }
 
-.download ::selection,
+.field ::selection,
 footer ::selection {
   background: #fff;
   color: var(--acc-deep)
@@ -1430,13 +1424,13 @@ footer nav {
 
   .wand,
   .methode,
-  .download {
+  .field {
     grid-template-columns: minmax(0, 1fr)
   }
 
   .wallbox,
   .methode>.slot,
-  .download>.slot {
+  .field>.slot {
     justify-self: center;
     margin-inline: 0
   }
@@ -1463,10 +1457,6 @@ footer nav {
   .more h3 {
     align-self: end;
     margin-top: 0
-  }
-
-  .more article:nth-child(n) .slab {
-    --ry: 0deg
   }
 
   .faq {
