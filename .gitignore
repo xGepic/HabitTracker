@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# The update notes handed out with a build: written per release, not part of the repo
+docs/changelog.md
