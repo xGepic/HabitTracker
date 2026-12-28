@@ -4,7 +4,7 @@ name: Release
 # The website's download buttons link to the newest release by these two file names:
 # Habitan.apk and Habitan-Windows.zip. Started by hand only, never on a push.
 #
-# Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 # and ANDROID_KEY_PASSWORD if the key has a password of its own.
 # The keystore has to stay the same one for every release: Android refuses to
 # update an installed app with an APK that another key signed.
@@ -55,12 +55,11 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           $keystore = Join-Path $env:RUNNER_TEMP 'habitan.keystore'
           [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:KEYSTORE))
-          dotnet publish $env:APP -f net11.0-android -c Release -o out/android -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" "-p:AndroidSigningKeyAlias=$env:KEY_ALIAS" -p:AndroidSigningStorePass=env:STORE_PASSWORD -p:AndroidSigningKeyPass=env:KEY_PASSWORD "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64"
+          dotnet publish $env:APP -f net11.0-android -c Release -o out/android -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" -p:AndroidSigningKeyAlias=habitan -p:AndroidSigningStorePass=env:STORE_PASSWORD -p:AndroidSigningKeyPass=env:KEY_PASSWORD "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64"
 
       # Self-contained, so the PC needs no .NET runtime installed.
       - name: Windows
