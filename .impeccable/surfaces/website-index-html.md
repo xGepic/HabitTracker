@@ -36,8 +36,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - The site lives in `website/` as a static page with no build step.
 - Downloads point at the latest GitHub Release of the repository.
 - The chosen sketch is `.impeccable/mocks/decision/brennofen.html`; the build matches its arrangement.
+- Four things belong to the site alone and are not part of DESIGN.md: grout tinted by the chosen glaze, the dark ceramic side edge on buttons and pots, the cobalt download field, and the Met rim drawn as a 3D frame.
+- On phones the tile's stage sticks to the top while pots and controls scroll beneath it.
 
 ## Unresolved decisions
 
-- No GitHub Release exists yet, so the download buttons lead nowhere useful until one is published.
+- No GitHub Release exists yet, so the download buttons lead nowhere useful until one is published. The page must not be hosted before then.
+- Every download button points at `/releases/latest`. Once the release's file names are fixed, the Android and Windows buttons each get a direct `releases/latest/download/<file>` link.
 - Hosting is not set up.

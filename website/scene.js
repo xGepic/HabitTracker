@@ -4,7 +4,7 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const D = .16, B = .022, FOV = 30;   // tile depth and bevel in tile widths, camera field of view
 const SUNK = '#DDE3E0', BISQUE = '#F7F9F8', INK = '#1E2A2F', BRK = '#8E2B2B', ACC = '#2747A8', GOLD = '#D9B145';
-const FIT = .88;   // the tile is drawn a little smaller than its slot, so the Met rim stays inside it
+const FIT = .88;   // turned and lifted, the tile projects about a tenth larger than it is drawn; this keeps it and its Met rim inside the slot's margins
 const col = h => new THREE.Color(h);
 const damp = (dt, k) => 1 - Math.exp(-dt * k);
 const sstep = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -36,21 +36,24 @@ const slab = (shape, depth, b) => smooth(new THREE.ExtrudeGeometry(shape, { dept
 const frame = (outer, inner, r, depth, b) => { const s = rr(outer, r); s.holes.push(rr(inner, r * inner / outer)); return slab(s, depth, b); };
 
 const tileGeo = slab(rr(1 - 2 * B, .12), D, B);
-const rimGeo = frame(1.16, 1.085, .165, D * .6, .012);     // the Met rim, a gap away from the tile
+const rimGeo = frame(1.14, 1.09, .165, D * .6, .012);     // the Met rim, a gap away from the tile
 const brkGeo = frame(.93, .83, .11, .03, .008);        // the Break outline, raised on the face
 const icoGeo = new THREE.PlaneGeometry(.4, .4);
 const notchGeo = new THREE.BoxGeometry(.05, .13, .03);
 const bar = new THREE.Shape(); bar.absarc(-.11, 0, .025, Math.PI / 2, Math.PI * 1.5); bar.absarc(.11, 0, .025, -Math.PI / 2, Math.PI / 2);
-const barGeo = new THREE.ShapeGeometry(bar, 8);   // the gloss highlight, top left on every glazed tile
+const barGeo = new THREE.ShapeGeometry(bar, 8);
+// The meniscus: a lip on the glaze line that stands higher at the tile's edges than in the middle.
+const lip = new THREE.Shape(); lip.moveTo(-.482, -.012); lip.lineTo(.482, -.012); lip.lineTo(.482, .042); lip.quadraticCurveTo(0, -.03, -.482, .042); lip.closePath();
+const lipGeo = new THREE.ShapeGeometry(lip, 20);   // the gloss highlight, top left on every glazed tile
 
-function dropTexture() {
+function iconTexture(fill, stroke) {   // the same paths as the #drop and #cup symbols in index.html
   const c = document.createElement('canvas'); c.width = c.height = 256;
-  const x = c.getContext('2d'); x.scale(256 / 24, 256 / 24); x.fillStyle = '#fff';
-  x.fill(new Path2D('M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z'));
+  const x = c.getContext('2d'); x.scale(256 / 24, 256 / 24); x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 2;
+  x.fill(new Path2D(fill)); if (stroke) x.stroke(new Path2D(stroke));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-function makeTile(tex) {
+function makeTile(tex, cup) {
   const g = new THREE.Group(), clip = new THREE.Plane(), clipUp = new THREE.Plane();
   const phys = o => new THREE.MeshPhysicalMaterial({ roughness: .2, clearcoat: 1, clearcoatRoughness: .03, ...o });
   const decal = o => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, ...o });
@@ -64,24 +67,26 @@ function makeTile(tex) {
   const notches = [0, 1, 2].map(i => { const n = add(notchGeo, brk.material, D / 2 + .015); n.position.x = -.3 + i * .09; n.position.y = .27; return n; });
   const icoHi = add(icoGeo, decal({ clippingPlanes: [clip] }), face, false);      // the icon where glaze covers it
   const icoLo = add(icoGeo, decal({ clippingPlanes: [clipUp] }), face, false);    // and above the glaze
-  const icoBrk = add(icoGeo, decal({ color: col(BRK) }), face, false);
+  const icoBrk = add(icoGeo, decal({ color: col(BRK), map: cup }), face, false);
+  const meniscus = add(lipGeo, phys({}), D / 2 * 1.06 + .001, false);
   const gloss = add(barGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: .5, depthWrite: false, toneMapped: false }), face, false);
   gloss.position.x = -.265; gloss.position.y = .385;
   const t = {
     g, level: 0, vel: 0, rimS: 0,
     // v: what to show {mode, level, occ, over, met}; G: the glaze colour; onG: ink that reads on the glaze
-    update(v, G, onG, dt) {
+    update(v, G, onG, dt, rimCol) {
       t.vel += ((v.level - t.level) * 90 - t.vel * 11) * dt; t.level += t.vel * dt;   // a spring: the pour overshoots, then settles
       const build = v.mode !== 'break';
       body.material.color.copy(build ? col(SUNK).lerp(G, .18) : col(BISQUE).lerp(col(BRK), v.over ? .16 : 0));
       glaze.material.color.copy(G); glaze.visible = build && t.level > .004;
       t.rimS += ((v.met ? 1 : 0) - t.rimS) * damp(dt, 9);
-      rim.visible = t.rimS > .02; rim.scale.setScalar(.85 + .15 * t.rimS);   // the rim fires out from under the tile
+      rim.visible = t.rimS > .02; rim.scale.setScalar(.85 + .15 * t.rimS); rim.material.color.copy(rimCol);   // the rim fires out from under the tile
       brk.visible = icoBrk.visible = !build; notches.forEach((n, i) => n.visible = !build && i < v.occ);
       icoHi.visible = icoLo.visible = gloss.visible = build;
       icoHi.material.color.set(onG); icoLo.material.color.copy(G).lerp(col(INK), .4);
       g.updateMatrixWorld();
       const y = -.52 + t.level * 1.04;
+      meniscus.visible = glaze.visible && t.level > .06 && t.level < .96; meniscus.position.y = y; meniscus.material.color.copy(G);
       clip.setComponents(0, -1, 0, y).applyMatrix4(g.matrixWorld); clipUp.setComponents(0, 1, 0, -y).applyMatrix4(g.matrixWorld);
     }
   };
@@ -124,7 +129,8 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
     seam.scale.setScalar(cell); seam.position.copy(cellPos(MENDED)).z = cell * (D + .02);
   }
 
-  const tex = dropTexture(), main = makeTile(tex), twin = makeTile(tex);
+  const drop = iconTexture('M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z'), cup = iconTexture('M5 7h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z', 'M16 9.5h1.3a2.6 2.6 0 0 1 0 5.2H16');
+  const main = makeTile(drop, cup), twin = makeTile(drop, cup), accent = col(ACC), bisque = col(BISQUE);
   scene.add(main.g, twin.g);
 
   let W = 1, H = 1;
@@ -140,13 +146,13 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
   }
   addEventListener('resize', resize); resize();
 
-  const ptr = new THREE.Vector2(-.4, -.5), tp = ptr.clone();
+  const ptr = new THREE.Vector2(-.6, -.7), tp = ptr.clone();   // until the pointer moves, the highlight rests top left, by the gloss bar
   addEventListener('pointermove', e => ptr.set(e.clientX / W * 2 - 1, e.clientY / H * 2 - 1));
 
   // Where a slot wants the tile: centre, size, rotation, and which Direction it shows.
   function target(el) {
     const r = el.getBoundingClientRect(), d = el.dataset, onWall = 'wall' in d, s = r.width * (onWall ? 1 : FIT);
-    const o = { s, cy: r.top + r.height / 2, rx: +d.rx || 0, ry: +d.ry || 0, mode: d.force || state.mode, tilt: onWall ? 0 : 1,
+    const o = { s, cy: r.top + r.height / 2, rx: +d.rx || 0, ry: +d.ry || 0, mode: d.force || state.mode, tilt: onWall ? 0 : 1, light: 'rim' in d ? 1 : 0,
       p: new THREE.Vector3(r.left + r.width / 2 - W / 2, H / 2 - (r.top + r.height / 2), s * (D / 2 + (+d.lift || 0))) };
     if (onWall) {   // today's tile sits in the wall, so it takes the wall's transform
       o.p.set(o.p.x - wall.position.x, o.p.y - wall.position.y, s * D / 2).applyMatrix4(wall.matrixWorld);
@@ -161,7 +167,6 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
   renderer.setAnimationLoop(now => {
     const dt = Math.min((now - last) / 1000, .033); last = now;
     tp.lerp(ptr, damp(dt, 5)); G.lerp(col(state.glaze), damp(dt, 6));
-    lamp.position.set(tp.x * W * .6, -tp.y * H * .6, cam.position.z * .5);
 
     // the wall turns a little as it passes; it is lifted so no corner dips behind the page
     const wr = wallEl.getBoundingClientRect(), wy = wr.top + wr.height / 2;
@@ -171,10 +176,10 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
     wall.updateMatrixWorld();
     WALL.forEach((s, i) => cells.setColorAt(i, col(SUNK).lerp(G, s / 4))); cells.instanceColor.needsUpdate = true;
 
-    // between two slots the tile flies; near a slot it stays put and scrolls with the page
+    // the tile stays in its slot and scrolls with the page; it flies on just before the next slot enters the viewport and has landed once that slot is in view
     const ts = slots.map(target);
     let i = 0; while (i < ts.length - 2 && ts[i + 1].cy <= H / 2) i++;
-    const u = i + sstep(.3, .7, (H / 2 - ts[i].cy) / (ts[i + 1].cy - ts[i].cy));
+    const u = i + sstep(0, 1, (H * 1.25 - ts[i + 1].cy) / (H * .4));
     uS += (u - uS) * damp(dt, 7);
     const a = Math.min(Math.floor(uS), ts.length - 2), f = uS - a, A = ts[a], Z = ts[a + 1], arc = Math.sin(f * Math.PI);
     const lerp = k => A[k] + (Z[k] - A[k]) * f;
@@ -196,8 +201,13 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
     main.g.scale.setScalar(lerp('s') * (1 - .05 * press));   // wall cells and today's tile share one size, so no FIT there
     const tilt = lerp('tilt');
     main.g.rotation.set(lerp('rx') + tp.y * .14 * tilt, lerp('ry') + tp.x * .2 * tilt + arc * .5 + spin + Math.sin(sweep * Math.PI) * .45, 0);
-    main.update(v, G, state.onGlaze, dt);
-    lamp.intensity = 1.1 * Math.min(1, main.g.scale.x / 260);   // dimmed while the tile is small, so the lamp never washes out the wall's ramp
+    main.update(v, G, state.onGlaze, dt, accent.clone().lerp(bisque, lerp('light')));   // on the cobalt field the rim turns bisque
+    // the lamp sits where the camera would see it mirrored in the tile's face, nudged by the pointer: a highlight that is always on the glaze
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(main.g.quaternion), eye = cam.position.clone().sub(main.g.position).normalize();
+    const reach = main.g.scale.x * 2.2;   // the lamp's distance follows the tile's size, so the glint keeps its proportion on a small tile
+    lamp.position.copy(n).multiplyScalar(2 * n.dot(eye)).sub(eye).multiplyScalar(reach).add(main.g.position);
+    lamp.position.x += tp.x * reach * .6; lamp.position.y -= tp.y * reach * .6;
+    lamp.intensity = .08 * Math.min(1, main.g.scale.x / 260);   // dimmed while the tile is small, so the lamp never washes out the wall's ramp
 
     // the PC's tile catches up a moment after the phone's
     const key = JSON.stringify(v);
@@ -207,7 +217,7 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
     if (twin.g.visible) {
       twin.g.position.copy(tw.p); twin.g.scale.setScalar(tw.s * wgt);
       twin.g.rotation.set(tw.rx + tp.y * .14, tw.ry + tp.x * .2, 0);
-      twin.update(twinV, G, state.onGlaze, dt);
+      twin.update(twinV, G, state.onGlaze, dt, accent);
     }
     renderer.render(scene, cam);
   });

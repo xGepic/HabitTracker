@@ -299,7 +299,7 @@ dt {
   justify-items: center;
   column-gap: 40px;
   min-height: calc(100svh - 72px);
-  padding: 0 var(--pad) 28px
+  padding: 0 var(--pad) 20px
 }
 
 h1 {
@@ -314,7 +314,7 @@ h1 {
 
 .lede {
   grid-area: l;
-  max-width: 62ch;
+  max-width: 90ch;
   margin-top: 14px;
   font-size: clamp(17px, 1.400vw, 20px);
   text-align: center;
@@ -406,13 +406,13 @@ h1 {
   grid-area: t;
   display: grid;
   justify-items: center;
-  gap: 30px;
+  gap: 50px;
   width: 100%;
-  padding: 22px 0 10px
+  padding: 44px 0 0
 }
 
 .stage .slot {
-  width: min(380px, 100%, 40svh)
+  width: min(450px, 100%, 48svh)
 }
 
 .prog {
@@ -455,8 +455,8 @@ h1 {
   width: 100%;
   display: grid;
   justify-items: center;
-  gap: 22px;
-  margin-top: 8px
+  gap: 16px;
+  margin-top: 14px
 }
 
 .note {
@@ -512,13 +512,15 @@ h1 {
 /* ---------- the tile (CSS form: static tiles, and every slot when WebGL is off) ---------- */
 .tile {
   --tg: var(--g);
+  --tw: color-mix(in srgb, var(--tg) 18%, var(--sunk));
   --p: 0%;
   position: relative;
   display: block;
   flex: none;
   aspect-ratio: 1;
   border-radius: 14%;
-  background: linear-gradient(to top, var(--tg) var(--p), color-mix(in srgb, var(--tg) 18%, var(--sunk)) var(--p));
+  /* the first layer is the meniscus: the glaze stands higher at the tile's edges than in the middle */
+  background: radial-gradient(ellipse 62% min(4.5%, 100% - var(--p)) at 50% calc(100% - var(--p)), var(--tw) 97%, transparent), linear-gradient(to top, var(--tg) var(--p), var(--tw) var(--p));
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(30, 42, 47, .08), 0 1px 2px rgba(30, 42, 47, .12);
   transition: --p .55s var(--pour)
 }
@@ -541,11 +543,12 @@ h1 {
   top: 31%;
   width: 38%;
   height: 38%;
-  fill: color-mix(in srgb, var(--tg) 62%, var(--ink))
+  fill: currentColor;
+  color: color-mix(in srgb, var(--tg) 62%, var(--ink))
 }
 
 .tile.hi .ico {
-  fill: var(--on-g)
+  color: var(--on-g)
 }
 
 .tile>i {
@@ -586,15 +589,25 @@ h1 {
 }
 
 .tile[data-mode="break"] .ico {
-  fill: var(--brk)
+  color: var(--brk)
 }
 
 .tile.met::after {
   content: "";
   position: absolute;
-  inset: -9%;
+  inset: -7%;
   border: var(--bw, 3px) solid var(--acc);
   border-radius: 17%
+}
+
+/* on the cobalt field the rim is bisque, or it would vanish */
+.download .tile.met::after {
+  border-color: var(--bisque)
+}
+
+/* without WebGL the PC's tile also pours a moment after the phone's */
+.window .slot {
+  transition-delay: .65s
 }
 
 .stage .tile,
@@ -608,8 +621,17 @@ html:not(.gl) .stage .slot {
   box-shadow: inset 0 4px 0 rgba(255, 255, 255, .6), 10px 6px 0 var(--side, var(--g-ink)), 20px 12px 0 var(--side, var(--g-ink)), 30px 18px 0 var(--side, var(--g-ink)), 90px 70px 60px rgba(30, 42, 47, .3)
 }
 
+/* the rim frames the whole block, side wall included */
+html:not(.gl) .stage .tile.met::after {
+  inset: -7% calc(-7% - 30px) calc(-7% - 18px) -7%
+}
+
 html:not(.gl) .stage {
-  gap: 60px
+  gap: 70px
+}
+
+html:not(.gl) .stage .slot {
+  width: min(380px, 100%, 40svh)
 }
 
 /* WebGL on: the slot keeps its place, its click and its focus ring; the 3D tile is drawn over it. */
@@ -1036,6 +1058,38 @@ footer a {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "h" "l" "t" "k" "c" "r";
     row-gap: 8px
+  }
+
+  /* the tile stays in view while the pots and controls scroll beneath it */
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    gap: 26px;
+    width: auto;
+    justify-self: stretch;
+    margin: 0 calc(-1 * var(--pad)) 18px;
+    padding: 40px var(--pad) 14px;
+    /* the wall's own grid; site.js keeps it in register with the page's */
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0/26px 26px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0/26px 26px, var(--grout)
+  }
+
+  .stage .slot {
+    width: min(320px, 86%, 37svh)
+  }
+
+  /* narrower without WebGL: the CSS side wall and rim need the room */
+  html:not(.gl) .stage .slot {
+    width: min(280px, 72%, 34svh)
+  }
+
+  /* focus and scroll-into-view never land beneath the stuck stage */
+  .hero :is(input, label, a, [data-tap]) {
+    scroll-margin-top: calc(min(320px, 86vw, 37svh) + 120px)
+  }
+
+  html:not(.gl) .stage {
+    gap: 44px
   }
 
   .controls,

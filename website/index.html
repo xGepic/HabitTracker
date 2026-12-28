@@ -13,7 +13,7 @@
 <script type="module" src="site.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z"/></symbol><symbol id="cup" viewBox="0 0 24 24"><path d="M5 7h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.3a2.6 2.6 0 0 1 0 5.2H16" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <header class="nav">
@@ -33,8 +33,8 @@
 <section class="hero">
   <h1><span lang="de">Glasier dein erstes Habit.</span><span lang="en">Glaze your first habit.</span></h1>
   <p class="lede">
-    <span lang="de">Habitan ist ein Gewohnheitstracker nach <i>Atomic Habits</i> für Android und Windows. Jeder Eintrag gießt Glasur in eine Kachel. Probier es aus, bevor du etwas installierst.</span>
-    <span lang="en">Habitan is a habit tracker in the style of <i>Atomic Habits</i> for Android and Windows. Every check-in pours glaze into a tile. Try it before you install anything.</span>
+    <span lang="de">Ein Gewohnheitstracker nach <i>Atomic Habits</i> für Android und Windows. Probier ihn gleich hier aus.</span>
+    <span lang="en">A habit tracker in the style of <i>Atomic Habits</i> for Android and Windows. Try it right here.</span>
   </p>
 
   <form class="panel controls" onsubmit="return false">
@@ -59,8 +59,8 @@
   </form>
 
   <div class="stage">
-    <button type="button" class="tile slot" data-slot data-rx=".24" data-ry="-.4" data-lift=".15"></button>
-    <p class="prog" data-bind="progress" aria-live="polite"></p>
+    <button type="button" class="tile slot" data-slot data-rx=".28" data-ry="-.5" data-lift=".15"></button>
+    <p class="prog" data-bind="caption" aria-live="polite"></p>
   </div>
 
   <div class="readout">
@@ -154,7 +154,7 @@
           <span class="st" style="color:#2f6a58"><b>9</b><small><span lang="de">Wochen</span><span lang="en">weeks</span></small></span>
         </div>
         <div class="row">
-          <span class="tile" data-mode="break"><i></i></span>
+          <span class="tile met" data-mode="break"><i></i></span>
           <span class="n"><b><span lang="de">Kaffee</span><span lang="en">Coffee</span></b><small><span lang="de">1 / 2 heute</span><span lang="en">1 / 2 today</span></small></span>
           <span class="st" style="color:var(--ink)"><b>23</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
         </div>
@@ -177,7 +177,7 @@
           <span class="st" style="color:#2f6a58"><b>9</b><small><span lang="de">Wochen</span><span lang="en">weeks</span></small></span>
         </div>
         <div class="row">
-          <span class="tile" data-mode="break"><i></i></span>
+          <span class="tile met" data-mode="break"><i></i></span>
           <span class="n"><b><span lang="de">Kaffee</span><span lang="en">Coffee</span></b><small><span lang="de">1 / 2 heute</span><span lang="en">1 / 2 today</span></small></span>
           <span class="st" style="color:var(--ink)"><b>23</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
         </div>
@@ -188,7 +188,7 @@
 </section>
 
 <section id="download" class="sec download">
-  <button type="button" class="tile slot" data-slot data-rx=".22" data-ry="-.34" data-lift=".3"></button>
+  <button type="button" class="tile slot" data-slot data-rim data-rx=".22" data-ry="-.34" data-lift=".3"></button>
   <div class="copy">
     <h2><span lang="de">Deine Kachel wartet.</span><span lang="en">Your tile is waiting.</span></h2>
     <p><span lang="de">Hol dir Habitan und fang heute an. Die Dateien liegen bei GitHub Releases.</span><span lang="en">Get Habitan and start today. The files are on GitHub Releases.</span></p>

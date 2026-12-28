@@ -9,28 +9,27 @@ const GLAZES = [['#3D6E9E', 'Schiefer', 'Slate'], ['#4F55A8', 'Indigo', 'Indigo'
   ['#F0D264', 'Gelb', 'Yellow'], ['#BFD873', 'Limette', 'Lime'], ['#8FD9B4', 'Minze', 'Mint'], ['#86D3D8', 'Aqua', 'Aqua'], ['#D4C3A5', 'Sand', 'Sand']];
 
 const T = {
-  de: { name: '2 L Wasser', unit: { day: 'Tage in Folge', week: 'Wochen in Folge', month: 'Monate in Folge' }, short: { day: 'Tage', week: 'Wochen', month: 'Monate' },
-    now: { day: 'heute', week: 'diese Woche', month: 'diesen Monat' }, steps: 'Schritte', met: 'Ziel erreicht', most: 'von höchstens', over: 'über dem Limit',
+  de: { name: '2 L Wasser', coffee: 'Kaffee', unit: { day: 'Tage in Folge', week: 'Wochen in Folge', month: 'Monate in Folge' }, short: { day: 'Tage', week: 'Wochen', month: 'Monate' },
+    now: { day: 'heute', week: 'diese Woche', month: 'diesen Monat' }, met: 'Ziel erreicht', most: 'von höchstens', over: 'über dem Limit',
     pour: 'Eintragen', title: 'Habitan: Gewohnheiten als glasierte Kacheln' },
-  en: { name: '2 L water', unit: { day: 'days in a row', week: 'weeks in a row', month: 'months in a row' }, short: { day: 'days', week: 'weeks', month: 'months' },
-    now: { day: 'today', week: 'this week', month: 'this month' }, steps: 'steps', met: 'goal met', most: 'of at most', over: 'over the limit',
+  en: { name: '2 L water', coffee: 'Coffee', unit: { day: 'days in a row', week: 'weeks in a row', month: 'months in a row' }, short: { day: 'days', week: 'weeks', month: 'months' },
+    now: { day: 'today', week: 'this week', month: 'this month' }, met: 'goal met', most: 'of at most', over: 'over the limit',
     pour: 'Check in', title: 'Habitan: habits as glazed tiles' }
 };
 
 // Example values: a Build Habit at 5 of 8 Steps with a Streak of 12, a Break Habit at 1 of at most 2.
 export const state = { name: null, mode: 'build', period: 'day', glaze: GLAZES[0][0], steps: 5, goal: 8, streak: 12, occ: 1, limit: 2, clean: 41, taps: 0 };
 
-// One Check-in on a tile showing `mode`. A Met Build tile starts the next Period; a Break tile over its Limit starts over.
+// One Check-in on a tile showing `mode`: one Step, or one occurrence. Nothing resets: like the app, it counts on past the Goal or the Limit.
 export function tap(s, mode) {
-  if (mode === 'break') { s.occ = s.occ > s.limit ? 0 : s.occ + 1; return; }
-  if (s.steps >= s.goal) { s.steps = 0; return; }
-  if (++s.steps === s.goal) s.streak++;
+  if (mode === 'break') s.occ++;
+  else if (++s.steps === s.goal) s.streak++;
 }
 
 // What a tile showing `mode` looks like right now.
 export const view = mode => mode === 'break'
   ? { mode, level: 0, occ: state.occ, over: state.occ > state.limit, met: state.occ <= state.limit }
-  : { mode, level: state.steps / state.goal, occ: 0, over: false, met: state.steps >= state.goal };
+  : { mode, level: Math.min(1, state.steps / state.goal), occ: 0, over: false, met: state.steps >= state.goal };
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -62,19 +61,28 @@ for (const el of slots) el.innerHTML = '<svg class="ico" aria-hidden="true"><use
 $('[data-twin]').setAttribute('aria-hidden', 'true');
 const nameInput = $('#name');
 
+let booted = false;
+// The untouched example is water to Build and coffee to Break.
+const syncName = () => { if (!state.name) nameInput.value = T[html.lang][state.mode === 'break' ? 'coffee' : 'name']; };
+
 function render() {
   const t = T[html.lang] ?? T.en, now = t.now[state.period], b = view('build'), k = view('break');
-  const buildText = `${state.steps} / ${state.goal} ${t.steps} ${now}${b.met ? ' · ' + t.met : ''}`;
+  // The example Habit counts in its own unit, a Step of 0.25 L; a Habit the visitor named counts plain Steps.
+  const amount = state.name ? `${state.steps} / ${state.goal}` : `${(state.steps * .25).toLocaleString(html.lang)} / 2 L`;
+  const buildText = `${amount} ${now}${b.met ? ' · ' + t.met : ''}`;
   const breakText = `${state.occ} ${t.most} ${state.limit} ${now}${k.over ? ' · ' + t.over : ''}`;
-  const brk = state.mode === 'break';
+  const brk = state.mode === 'break', name = state.name || (brk ? t.coffee : t.name);
   const text = {
-    name: state.name || t.name, unit: t.unit[state.period], unitShort: t.short[state.period],
+    name, unit: t.unit[state.period], unitShort: t.short[state.period],
     streak: brk ? (k.over ? 0 : state.clean) : state.streak, buildStreak: state.streak,
-    progress: brk ? breakText : buildText, breakProgress: breakText,
-    short: brk ? `${state.occ} / ${state.limit} ${now}` : `${state.steps} / ${state.goal} ${now}`
+    progress: brk ? breakText : buildText, breakProgress: breakText, caption: `${name} · ${brk ? breakText : buildText}`,
+    short: brk ? `${state.occ} / ${state.limit} ${now}` : `${amount} ${now}`
   };
-  for (const el of $$('[data-bind]')) el.textContent = text[el.dataset.bind];
-  if (!state.name) nameInput.placeholder = t.name;
+  for (const el of $$('[data-bind]')) {
+    const s = text[el.dataset.bind], set = () => el.textContent = s;
+    booted && el.closest('.window') ? setTimeout(set, 650) : set();   // the PC catches up a moment later, text and tile together
+  }
+  booted = true;
 
   for (const el of slots) {
     const v = view(el.dataset.force || state.mode);
@@ -84,6 +92,7 @@ function render() {
     el.classList.toggle('hi', v.level >= .5);
     el.style.setProperty('--p', v.level * 100 + '%');
     $$('i', el).forEach((n, i) => n.hidden = i >= v.occ);
+    $('use', el).setAttribute('href', v.mode === 'break' ? '#cup' : '#drop');
     $('.sr', el).textContent = `${t.pour}: ${v.mode === 'break' ? breakText : buildText}`;
   }
 
@@ -99,14 +108,14 @@ function setLang(l) {
   html.lang = l;
   try { localStorage.lang = l; } catch { /* private mode: the choice lasts for this visit */ }
   for (const b of $$('.lang button')) b.setAttribute('aria-pressed', b.dataset.lang === l);
-  if (!state.name) nameInput.value = T[l].name;
+  syncName();
   render();
 }
 
 nameInput.addEventListener('input', () => { state.name = nameInput.value.trim(); render(); });
 addEventListener('change', e => {
   const { name, value } = e.target;
-  if (name === 'mode' || name === 'period' || name === 'glaze') { state[name] = value; render(); }
+  if (name === 'mode' || name === 'period' || name === 'glaze') { state[name] = value; syncName(); render(); }
 });
 addEventListener('click', e => {
   const lang = e.target.closest('[data-lang]'), hit = e.target.closest('button.slot,[data-tap]');
@@ -119,9 +128,21 @@ setLang(html.lang === 'de' ? 'de' : 'en');
 if (location.hostname === 'localhost') {
   const s = { steps: 7, goal: 8, streak: 1, occ: 2, limit: 2 };
   tap(s, 'build'); console.assert(s.steps === 8 && s.streak === 2, 'the eighth Step makes it Met');
-  tap(s, 'build'); console.assert(s.steps === 0 && s.streak === 2, 'a Met tile starts the next Period');
-  tap(s, 'break'); console.assert(s.occ === 3, 'a third occurrence is over the Limit');
-  tap(s, 'break'); console.assert(s.occ === 0, 'over the Limit starts over');
+  tap(s, 'build'); console.assert(s.steps === 9 && s.streak === 2, 'past the Goal it counts on and the Streak grows once');
+  tap(s, 'break'); console.assert(s.occ === 3, 'a third occurrence is over the Limit, and nothing resets');
+}
+
+// On phones the stage sticks and paints the wall's grid over what scrolls beneath; this keeps its lines in register with the page's.
+const stage = $('.stage'), register = () => {
+  const r = stage.getBoundingClientRect();
+  stage.style.backgroundPosition = `${-r.left - scrollX}px ${-r.top - scrollY}px`;
+};
+addEventListener('scroll', register, { passive: true });
+new ResizeObserver(register).observe(document.body);   // also fires when fonts or the language move the stage
+
+// On a Windows PC the Windows download leads.
+if (/Windows/.test(navigator.userAgent)) for (const dl of $$('.dl')) {
+  const [a, w] = dl.children; dl.prepend(w); [a.className, w.className] = [w.className, a.className];
 }
 
 // The 3D kiln. Reduced motion or no WebGL keeps the CSS tiles, which still pour.
