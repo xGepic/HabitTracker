@@ -1,0 +1,4 @@
+# Platform code keeps the app's root namespace, as the MAUI template does: Android derives its class names from it,
+# so moving MainActivity to Habitan.App.Platforms.Android would rename the launcher activity on installed phones.
+[*.cs]
+dotnet_style_namespace_match_folder = false

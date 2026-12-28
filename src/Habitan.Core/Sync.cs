@@ -43,7 +43,7 @@ public static class SyncEngine
         if (seen.Uploaded is not { } up || (up.Count, up.Last) != (count, last) || files.GetValueOrDefault(device) != up.Version)
         {
             // shortcut: rewrites this device's whole file when it has new Ops; fine for years of Check-ins, append or chunk if uploads get slow.
-            seen.Uploaded = (await remote.WriteAsync(device, own.Select(o => o with { Device = device }).ToList()), count, last);
+            seen.Uploaded = (await remote.WriteAsync(device, [.. own.Select(o => o with { Device = device })]), count, last);
         }
 
         var known = ops.Select(o => o.Id).ToHashSet();

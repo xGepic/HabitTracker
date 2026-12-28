@@ -16,6 +16,7 @@ public partial class TranslationTests
 
     [GeneratedRegex(@"\bT\(""((?:[^""\\]|\\.)*)""")] private static partial Regex UiText();
     [GeneratedRegex(@"Exception\(""((?:[^""\\]|\\.)*)""\)")] private static partial Regex CoreMessage();
+    [GeneratedRegex(@"\{\d+\}")] private static partial Regex Hole();
 
     static IEnumerable<string> Texts() =>
         Directory.EnumerateFiles(Path.Combine(Root, "src", "Habitan.App", "Components"), "*.*", SearchOption.AllDirectories)
@@ -38,7 +39,7 @@ public partial class TranslationTests
     [Fact]
     public void Translations_keep_every_placeholder()
     {
-        static string Holes(string s) => string.Join(",", Regex.Matches(s, @"\{\d+\}").Select(m => m.Value).Order());
+        static string Holes(string s) => string.Join(",", Hole().Matches(s).Select(m => m.Value).Order());
         Assert.Empty(German.Texts.Where(kv => Holes(kv.Key) != Holes(kv.Value)).Select(kv => kv.Key));
     }
 }

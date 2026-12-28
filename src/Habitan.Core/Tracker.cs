@@ -122,8 +122,8 @@ public sealed class Tracker
     // ---- Challenges and graduation (tickets 55, 56) ----
 
     /// <summary>Habits whose Challenge has ended and that wait on Today for the user to archive them or keep going.</summary>
-    public IReadOnlyList<ChallengeResult> FinishedChallenges() => habits.Values.Where(h => h.Archived == null && h.Ends < Today)
-        .OrderBy(h => h.Ends).Select(h => HistoryOf(h).Result()).ToList();
+    public IReadOnlyList<ChallengeResult> FinishedChallenges() => [.. habits.Values.Where(h => h.Archived == null && h.Ends < Today)
+        .OrderBy(h => h.Ends).Select(h => HistoryOf(h).Result())];
 
     /// <summary>A running Challenge's current Period and its number of Periods, counted from the Start's ("day 12 of 30"); null without an end.</summary>
     public (int Current, int Total)? ChallengeProgress(Guid id)
@@ -166,8 +166,8 @@ public sealed class Tracker
     }
 
     /// <summary>Archived Habits, most recently archived first.</summary>
-    public IReadOnlyList<ArchivedHabit> ArchivedHabits() => habits.Values.Where(h => h.Archived != null)
-        .OrderByDescending(h => h.Archived).Select(h => new ArchivedHabit(h, checkIns.Count(c => c.HabitId == h.Id))).ToList();
+    public IReadOnlyList<ArchivedHabit> ArchivedHabits() => [.. habits.Values.Where(h => h.Archived != null)
+        .OrderByDescending(h => h.Archived).Select(h => new ArchivedHabit(h, checkIns.Count(c => c.HabitId == h.Id)))];
 
     /// <summary>Logs a Check-in on <paramref name="on"/> (default today): one Step, or <paramref name="amount"/> if given.</summary>
     public Guid LogCheckIn(Guid habitId, decimal? amount = null, string? note = null, DateOnly? on = null)
@@ -199,7 +199,7 @@ public sealed class Tracker
     public IReadOnlyList<CheckIn> CheckIns(Guid habitId, DateOnly day)
     {
         var p = habits[habitId].Period;
-        return InPeriod(habitId, Periods.Start(p, day), Periods.End(p, day)).OrderBy(c => c.RecordedAt).ToList();
+        return [.. InPeriod(habitId, Periods.Start(p, day), Periods.End(p, day)).OrderBy(c => c.RecordedAt)];
     }
 
     IEnumerable<CheckIn> InPeriod(Guid habitId, DateOnly start, DateOnly end) =>
@@ -209,20 +209,20 @@ public sealed class Tracker
     /// Every Habit with its Progress for the Period containing <paramref name="day"/> (default today):
     /// ungrouped Habits first, then each Group in order, Habits in their own order within it.
     /// </summary>
-    public IReadOnlyList<HabitProgress> MainList(DateOnly? day = null) => habits.Values.Where(h => h.Archived == null && !(h.Ends < Today))
+    public IReadOnlyList<HabitProgress> MainList(DateOnly? day = null) => [.. habits.Values.Where(h => h.Archived == null && !(h.Ends < Today))
         .OrderBy(h => GroupOf(h) is { } g ? groups[g].Order : -1).ThenBy(h => h.Order).ThenBy(h => h.Created)
-        .Select(h => Progress(h, day ?? Today)).ToList();
+        .Select(h => Progress(h, day ?? Today))];
 
     /// <summary>Today's open work: active Build Habits not yet Met in their current Period, daily first, in main-list order.</summary>
-    public IReadOnlyList<HabitProgress> StillToDo() => MainList()
-        .Where(p => !p.IsBreak && p.State is not (PeriodState.Met or PeriodState.Paused)).OrderBy(p => p.Habit.Period).ToList();
+    public IReadOnlyList<HabitProgress> StillToDo() => [.. MainList()
+        .Where(p => !p.IsBreak && p.State is not (PeriodState.Met or PeriodState.Paused)).OrderBy(p => p.Habit.Period)];
 
     /// <summary>The bell's count: <see cref="StillToDo"/>, plus today's Mood until it is picked (ticket 29).</summary>
     public int OpenToday() => StillToDo().Count + (MoodOn(Today) == null ? 1 : 0);
 
     // ---- Groups ----
 
-    public IReadOnlyList<Group> Groups() => groups.Values.OrderBy(g => g.Order).ToList();
+    public IReadOnlyList<Group> Groups() => [.. groups.Values.OrderBy(g => g.Order)];
 
     public Guid CreateGroup(string name)
     {
@@ -258,12 +258,12 @@ public sealed class Tracker
     }
 
     /// <summary>Moves <paramref name="item"/> to <paramref name="index"/> and yields each item whose order changes, with its new order.</summary>
-    static IEnumerable<(T, int)> MoveTo<T>(IReadOnlyList<T> ordered, T item, int index, Func<T, int, bool> hasOrder)
+    static List<(T, int)> MoveTo<T>(IReadOnlyList<T> ordered, T item, int index, Func<T, int, bool> hasOrder)
     {
         var list = ordered.ToList();
         list.Remove(item);
         list.Insert(Math.Clamp(index, 0, list.Count), item);
-        return list.Select((x, i) => (x, i)).Where(p => !hasOrder(p.x, p.i)).ToList();
+        return [.. list.Select((x, i) => (x, i)).Where(p => !hasOrder(p.x, p.i))];
     }
 
     static string GroupName(string name) =>
@@ -271,7 +271,7 @@ public sealed class Tracker
 
     // ---- Scorecard ----
 
-    public IReadOnlyList<ScorecardEntry> Scorecard() => entries.Values.OrderBy(e => e.Order).ToList();
+    public IReadOnlyList<ScorecardEntry> Scorecard() => [.. entries.Values.OrderBy(e => e.Order)];
 
     public Guid AddEntry(string text, Rating rating = Rating.Neutral)
     {
@@ -307,8 +307,8 @@ public sealed class Tracker
 
     /// <summary>Newest day first; within a day, the latest written first. A search keeps entries containing it, ignoring case.</summary>
     public IReadOnlyList<JournalEntry> Journal(string? search = null) =>
-        journal.Values.Where(e => string.IsNullOrWhiteSpace(search) || e.Text.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase))
-            .OrderByDescending(e => e.Date).ThenByDescending(e => e.Written).ToList();
+        [.. journal.Values.Where(e => string.IsNullOrWhiteSpace(search) || e.Text.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(e => e.Date).ThenByDescending(e => e.Written)];
 
     public Guid WriteJournal(string text, DateOnly? on = null)
     {
@@ -342,7 +342,7 @@ public sealed class Tracker
             if (days[true].Count() >= 3 && days[false].Count() >= 3)
                 rows.Add(new HabitMood(h, days[true].Average(), days[true].Count(), days[false].Average(), days[false].Count()));
         }
-        return rows.OrderByDescending(r => r.With - r.Without).ToList();
+        return [.. rows.OrderByDescending(r => r.With - r.Without)];
     }
 
     public Mood? MoodOn(DateOnly day) => moods.TryGetValue(day, out var m) ? m : null;
@@ -443,7 +443,7 @@ public sealed class Tracker
 
     /// <summary>The Pauses that apply to a Habit, its own and those for every Habit, earliest first.</summary>
     public IReadOnlyList<Pause> Pauses(Guid habitId) =>
-        pauses.Values.Where(p => p.HabitId == null || p.HabitId == habitId).OrderBy(p => p.From).ToList();
+        [.. pauses.Values.Where(p => p.HabitId == null || p.HabitId == habitId).OrderBy(p => p.From)];
 
     // ---- Review ----
 
@@ -467,11 +467,11 @@ public sealed class Tracker
     }
 
     /// <summary>The average Mood per weekday, Monday first.</summary>
-    public IReadOnlyList<WeekdayMood> MoodByWeekday() => Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).Select(d =>
+    public IReadOnlyList<WeekdayMood> MoodByWeekday() => [.. Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).Select(d =>
     {
         var days = moods.Where(m => m.Key.DayOfWeek == d).Select(m => (double)m.Value).ToList();
         return new WeekdayMood(d, days.Count == 0 ? null : days.Average(), days.Count);
-    }).ToList();
+    })];
 
     /// <summary>Raised after each change made on this device (not on <see cref="Reload"/>), so sync can follow it.</summary>
     public event Action? Changed;

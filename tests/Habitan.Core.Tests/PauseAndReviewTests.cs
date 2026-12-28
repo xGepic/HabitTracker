@@ -70,7 +70,7 @@ public class PauseAndReviewTests
     [Fact]
     public void Paused_Periods_are_left_out_of_the_overall_heat_map()
     {
-        var read = Daily("Read", 1);
+        Daily("Read", 1);
         var run = Daily("Run", 2);                                     // Thu only, so Fri is a miss
         T.Pause(run, Sat.AddDays(-1), Sat.AddDays(-1));
         var friday = T.OverallHeatMap(Period.Day, Sat.AddDays(-1))[0];
@@ -84,7 +84,7 @@ public class PauseAndReviewTests
     {
         var read = Daily("Read", 5);                                   // Mon 7
         foreach (var d in new[] { 4, 3, 2, 1 }) T.LogCheckIn(read, on: Sat.AddDays(-d)); // Mon-Fri all Met
-        var run = Daily("Run", 5);                                     // Mon only
+        Daily("Run", 5);                                               // Mon only
         T.SetMood(Mon, Mood.Great);
         T.SetMood(Sat, Mood.Okay);
 

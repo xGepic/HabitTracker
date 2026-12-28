@@ -29,5 +29,6 @@ public abstract class SyncedPage : ComponentBase, IDisposable
     {
         Sync.Merged -= OnMerged;
         Changes.Changed -= OnMerged;
+        GC.SuppressFinalize(this);
     }
 }

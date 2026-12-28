@@ -19,11 +19,11 @@ sealed class HabitHistory
     public HabitHistory(Habit habit, IEnumerable<GoalVersion> goals, IEnumerable<CheckIn> checkIns, IEnumerable<Pause> pauses,
         IReadOnlySet<DateOnly> badDays, DateOnly today)
     {
-        this.pauses = pauses.ToList();
+        this.pauses = [.. pauses];
         this.badDays = badDays;
-        var ins = this.checkIns = checkIns.ToList();
+        var ins = this.checkIns = [.. checkIns];
         (Habit, this.today) = (habit, today);
-        versions = goals.OrderBy(g => g.From).ToList();
+        versions = [.. goals.OrderBy(g => g.From)];
         sums = ins.GroupBy(c => Periods.Start(habit.Period, c.Date)).ToDictionary(g => g.Key, g => g.Sum(c => c.Amount));
         Start = ins.Select(c => c.Date).Append(habit.Created).Min();
     }
@@ -124,9 +124,9 @@ sealed class HabitHistory
     {
         var current = Periods.Start(Habit.Period, today);
         var mended = Walked().Mended;
-        return All().Select(p => new HeatCell(p.PeriodStart,
+        return [.. All().Select(p => new HeatCell(p.PeriodStart,
             p.IsBreak ? (p.Progress > p.Amount ? 0 : 1) : Math.Min(p.Progress / p.Amount, 1),
             p.IsBreak && p.Progress > p.Amount, p.PeriodStart == current, p.State,
-            mended.Contains(p.PeriodStart), p.Stretched, p.Eased)).ToList();
+            mended.Contains(p.PeriodStart), p.Stretched, p.Eased))];
     }
 }

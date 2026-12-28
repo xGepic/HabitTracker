@@ -33,7 +33,7 @@ public sealed class InMemoryRemoteStore : IRemoteStore
 public sealed class MemoryOpLog : IOpLog
 {
     readonly List<Op> ops = [];
-    public IEnumerable<Op> Load() => ops.ToList();
+    public IEnumerable<Op> Load() => [.. ops];
     public void Append(Op op) => ops.Add(op);
     public void AppendAll(IReadOnlyCollection<Op> added) => ops.AddRange(added);
     public void Remove(IReadOnlyCollection<Guid> ids) => ops.RemoveAll(o => ids.Contains(o.Id));

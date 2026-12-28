@@ -10,7 +10,7 @@ public class OverallHeatMapTests
     static DateOnly Dec(int d) => new(2026, 12, d);
     void Day(int d) => clock.Now = new DateTime(2026, 12, d, 9, 0, 0);
     Guid Daily(string name) => tracker.CreateHabit(new NewHabit(name, 1, "time"));
-    decimal?[] Shares(Period p = Period.Day, int from = 1) => tracker.OverallHeatMap(p, Dec(from)).Select(c => c.Share).ToArray();
+    decimal?[] Shares(Period p = Period.Day, int from = 1) => [.. tracker.OverallHeatMap(p, Dec(from)).Select(c => c.Share)];
 
     [Fact]
     public void A_cell_is_the_share_of_eligible_habits_with_that_period_that_were_met()

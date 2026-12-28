@@ -324,7 +324,6 @@ public static class German
         ["Everything Met so far"] = "Bisher alles erreicht",
         ["By weekday"] = "Nach Wochentag",
         ["{0} days"] = "{0} Tage",
-        ["Week of {0}"] = "Woche vom {0}",
         ["Previous week"] = "Vorige Woche",
         ["Next week"] = "Nächste Woche",
         ["week before {0}"] = "Woche davor {0}",
@@ -332,7 +331,6 @@ public static class German
         // Stats and milestones
         ["Best streak"] = "Längste Serie",
         ["All time"] = "Insgesamt",
-        ["{0} Check-ins"] = "{0} Check-ins",
         ["This month"] = "Diesen Monat",
         ["last month {0}"] = "letzten Monat {0}",
         ["{2}: {0} {1} in a row"] = "{2}: {0} {1} in Folge",

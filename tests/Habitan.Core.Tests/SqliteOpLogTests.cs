@@ -11,7 +11,7 @@ public class SqliteOpLogTests(Xunit.Abstractions.ITestOutputHelper output)
         var path = Path.Combine(Path.GetTempPath(), $"habitan-{Guid.NewGuid():N}.db");
         try
         {
-            new SqliteOpLog(path); // creates the table
+            _ = new SqliteOpLog(path); // creates the table
             using (var db = new SqliteConnection($"Data Source={path};Pooling=False"))
             {
                 db.Open();

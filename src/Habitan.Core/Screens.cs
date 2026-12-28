@@ -29,7 +29,7 @@ public sealed class TodayList
     /// The Rows to list. With <see cref="HideDone"/>, without the Build Habits that are Met or Paused: what the bell doesn't
     /// count either. The one the last tap just Met stays until the next tap, so its glow is seen and a slip can be untapped.
     /// </summary>
-    public IReadOnlyList<HabitProgress> Shown => HideDone ? Rows.Where(r => !IsDone(r) || firing.Contains(r.Id)).ToList() : Rows;
+    public IReadOnlyList<HabitProgress> Shown => HideDone ? [.. Rows.Where(r => !IsDone(r) || firing.Contains(r.Id))] : Rows;
 
     static bool IsDone(HabitProgress r) => !r.IsBreak && r.State is PeriodState.Met or PeriodState.Paused;
 

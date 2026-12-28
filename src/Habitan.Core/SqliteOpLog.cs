@@ -80,7 +80,7 @@ public sealed class SqliteOpLog : IOpLog
         using var cmd = db.CreateCommand();
         // secure_delete overwrites the freed space, so deleted text isn't left readable in the file.
         cmd.CommandText = "PRAGMA secure_delete = ON; DELETE FROM ops WHERE json_extract(json, '$.Id') IN (SELECT value FROM json_each($ids))";
-        cmd.Parameters.AddWithValue("$ids", JsonSerializer.Serialize(ids.Select(i => i.ToString()).ToList(), OpJson.Default.ListString));
+        cmd.Parameters.AddWithValue("$ids", JsonSerializer.Serialize([.. ids.Select(i => i.ToString())], OpJson.Default.ListString));
         cmd.ExecuteNonQuery();
     }
 

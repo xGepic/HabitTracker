@@ -49,7 +49,7 @@ public sealed class GraphRemoteStore(HttpClient http, Func<Task<string>> accessT
     // shortcut: a simple PUT, which Graph accepts up to 250 MB; years of one person's Ops stay far below that.
     public async Task<string> WriteAsync(string device, IReadOnlyList<Op> ops)
     {
-        var json = JsonSerializer.Serialize(ops.ToList(), OpJson.Default.ListOp);
+        var json = JsonSerializer.Serialize([.. ops], OpJson.Default.ListOp);
         using var res = await SendAsync(HttpMethod.Put, FileUrl(device), content: new StringContent(json, Encoding.UTF8, "application/json"));
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         return Version(doc.RootElement);

@@ -8,7 +8,7 @@ public class ScorecardTests
 
     public ScorecardTests() => tracker = new Tracker(clock, log);
 
-    IEnumerable<(string, Rating)> Entries(Tracker t) => t.Scorecard().Select(e => (e.Text, e.Rating));
+    static IEnumerable<(string, Rating)> Entries(Tracker t) => t.Scorecard().Select(e => (e.Text, e.Rating));
 
     [Fact]
     public void Entries_can_be_added_rated_edited_reordered_and_deleted()
