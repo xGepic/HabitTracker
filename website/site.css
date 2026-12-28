@@ -139,7 +139,8 @@ fieldset {
 .cap,
 legend,
 figcaption,
-dt {
+dt,
+.log h4 {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -808,20 +809,23 @@ h3 {
   color: var(--ink-2)
 }
 
-.geraete ul {
+.geraete ul,
+.log ul {
   list-style: none;
   margin-top: 22px;
   display: grid;
   gap: 10px
 }
 
-.geraete li {
+.geraete li,
+.log li {
   padding-left: 26px;
   position: relative;
   font-weight: 500
 }
 
-.geraete li::before {
+.geraete li::before,
+.log li::before {
   content: "";
   position: absolute;
   left: 0;
@@ -1019,6 +1023,57 @@ html[data-mode="break"] :is(.hero .num, .stage .prog, .row.live .st) {
   font-size: 15px
 }
 
+/* the newest version's notes, on the cobalt field under the downloads */
+.log {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: clamp(36px, 6vw, 96px);
+  margin-top: clamp(40px, 8vh, 90px);
+  scroll-margin-top: 32px;
+  font-size: 17px;
+  color: var(--acc-soft)
+}
+
+.log h3 {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 0;
+  font-size: clamp(1.750rem, 3vw, 2.400rem);
+  letter-spacing: -.03em;
+  line-height: 1.05;
+  color: #fff
+}
+
+.log time {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--acc-soft)
+}
+
+.log h4 {
+  margin-top: 32px;
+  color: var(--acc-soft)
+}
+
+.log ul {
+  margin-top: 12px
+}
+
+.log li::before {
+  background: rgba(255, 255, 255, .5)
+}
+
+.log b {
+  font-weight: 700;
+  color: #fff
+}
+
 .download :focus-visible,
 footer :focus-visible {
   outline-color: #fff
@@ -1132,6 +1187,10 @@ footer a {
 @media (max-width:760px) {
   .nav nav {
     display: none
+  }
+
+  .log {
+    grid-template-columns: minmax(0, 1fr)
   }
 
   .devices {

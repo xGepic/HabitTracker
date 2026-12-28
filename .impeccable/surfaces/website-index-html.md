@@ -38,6 +38,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - The chosen sketch is `.impeccable/mocks/decision/brennofen.html`; the build matches its arrangement.
 - Four things belong to the site alone and are not part of DESIGN.md: grout tinted by the chosen glaze, the dark ceramic side edge on buttons and pots, the cobalt download field, and the Met rim drawn as a 3D frame.
 - On phones the tile's stage sticks to the top while the controls scroll beneath it.
+- The cobalt close also carries the newest version's update notes, under the downloads (`#neu`, nav link "Updates"): grouped as New, Changed, Removed and Good to know, in both languages. For a release the block in `index.html` is replaced; `docs/changelog.md` holds the German text. The owner asked for the log on 28 December 2026.
 - The visitor types nothing: four example Habits (water daily, gym weekly, saving monthly, coffee to Break) are clicked through, each with its own icon, unit and glaze. Six of the app's twenty glazes are offered, in the control panel; the strip of twenty pots is gone. The owner asked for both on 28 December 2026.
 
 ## Unresolved decisions
