@@ -11,7 +11,7 @@
 <script>try{document.documentElement.lang=localStorage.lang||(navigator.language.startsWith("de")?"de":"en")}catch(e){}</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z"/></symbol><symbol id="cup" viewBox="0 0 24 24"><path d="M5 7h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.3a2.6 2.6 0 0 1 0 5.2H16" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z"/></symbol><symbol id="cup" viewBox="0 0 24 24"><path d="M5 7h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.3a2.6 2.6 0 0 1 0 5.2H16" fill="none" stroke="currentColor" stroke-width="2"/></symbol><symbol id="gym" viewBox="0 0 24 24"><path d="M7 10.8h10v2.4H7z"/><path d="M6.2 6.5H7a1.2 1.2 0 0 1 1.2 1.2v8.6A1.2 1.2 0 0 1 7 17.5h-.8A1.2 1.2 0 0 1 5 16.3V7.7a1.2 1.2 0 0 1 1.2-1.2z"/><path d="M2.8 9h.4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-.4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path d="M17 6.5h.8A1.2 1.2 0 0 1 19 7.7v8.6a1.2 1.2 0 0 1-1.2 1.2H17a1.2 1.2 0 0 1-1.2-1.2V7.7A1.2 1.2 0 0 1 17 6.5z"/><path d="M20.8 9h.4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-.4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/></symbol><symbol id="purse" viewBox="0 0 24 24"><path d="M6.5 3.8h10a1 1 0 0 1 1 1v.7h-12v-.7a1 1 0 0 1 1-1z"/><path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM18.4 13.5a1.6 1.6 0 1 0-3.2 0 1.6 1.6 0 0 0 3.2 0z"/></symbol></svg>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <header class="nav">
@@ -36,24 +36,16 @@
   </p>
 
   <form class="panel controls">
-    <label for="name"><span lang="de">Gewohnheit</span><span lang="en">Habit</span></label>
-    <input id="name" type="text" maxlength="28" autocomplete="off" spellcheck="false">
     <fieldset>
-      <legend><span lang="de">Richtung</span><span lang="en">Direction</span></legend>
-      <div class="seg">
-        <label><input type="radio" name="mode" value="build" checked><span><span lang="de">Aufbauen</span><span lang="en">Build</span></span></label>
-        <label><input type="radio" name="mode" value="break"><span><span lang="de">Ablegen</span><span lang="en">Break</span></span></label>
-      </div>
+      <legend><span lang="de">Beispiel wählen</span><span lang="en">Pick an example</span></legend>
+      <div class="seg habits" id="habits"></div>
     </fieldset>
     <fieldset>
-      <legend><span lang="de">Zeitraum</span><span lang="en">Period</span></legend>
-      <div class="seg">
-        <label><input type="radio" name="period" value="day" checked><span><span lang="de">Täglich</span><span lang="en">Daily</span></span></label>
-        <label><input type="radio" name="period" value="week"><span><span lang="de">Woche</span><span lang="en">Weekly</span></span></label>
-        <label><input type="radio" name="period" value="month"><span><span lang="de">Monat</span><span lang="en">Monthly</span></span></label>
-      </div>
+      <legend><span lang="de">Glasur</span><span lang="en">Glaze</span></legend>
+      <div class="pots" id="pots"></div>
+      <p class="note"><span lang="de">Sechs der zwanzig Glasuren aus der App.</span><span lang="en">Six of the app's twenty glazes.</span></p>
     </fieldset>
-    <button type="button" class="btn dark" data-tap><span lang="de">Eintragen · +1</span><span lang="en">Check in · +1</span></button>
+    <button type="button" class="btn dark" data-tap><span lang="de">Eintragen</span><span lang="en">Check in</span> · <span data-bind="step"></span></button>
   </form>
 
   <div class="stage">
@@ -69,11 +61,6 @@
       <a class="btn" href="https://github.com/xGepic/HabitTracker/releases/latest">Android<small><span lang="de">APK herunterladen</span><span lang="en">Download the APK</span></small></a>
       <a class="btn light" href="https://github.com/xGepic/HabitTracker/releases/latest">Windows<small><span lang="de">Herunterladen</span><span lang="en">Download</span></small></a>
     </div>
-  </div>
-
-  <div class="kiln">
-    <p class="note"><span lang="de">Zwanzig Glasuren. Die Seite nimmt deine Farbe an. Alle Werte hier sind Beispiele.</span><span lang="en">Twenty glazes. The page takes on your colour. All values here are examples.</span></p>
-    <div class="pots" id="pots" role="radiogroup" aria-label="Glasur / Glaze"></div>
   </div>
 </section>
 
@@ -93,7 +80,7 @@
       <span lang="de">Siehst du die eine leere Kachel vor fünf Tagen? Die Serie läuft weiter, und die Kachel danach trägt eine goldene Naht. Erst zwei verfehlte Zeiträume in Folge setzen die Serie zurück, so wie vor zwei Wochen. Einen einzelnen Aussetzer hebt Habitan nie hervor.</span>
       <span lang="en">See the one empty tile five days ago? The streak carries on, and the tile after it wears a gold seam. Only two missed periods in a row reset the streak, as happened two weeks ago. Habitan never flags a single miss.</span>
     </p>
-    <p class="fig"><b data-bind="buildStreak"></b> <span data-bind="unit"></span></p>
+    <p class="fig"><b data-bind="buildStreak"></b> <span data-bind="buildUnit"></span></p>
   </div>
 </section>
 
@@ -147,13 +134,13 @@
           <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
         </div>
         <div class="row">
-          <span class="tile" style="--tg:#3F8A73;--p:66%"></span>
-          <span class="n"><b><span lang="de">Gym</span><span lang="en">Gym</span></b><small><span lang="de">2 / 3 diese Woche</span><span lang="en">2 / 3 this week</span></small></span>
-          <span class="st" style="color:#2f6a58"><b>9</b><small><span lang="de">Wochen</span><span lang="en">weeks</span></small></span>
+          <span class="tile hi" style="--tg:#6E4A7E;--p:75%"></span>
+          <span class="n"><b><span lang="de">Lesen</span><span lang="en">Reading</span></b><small><span lang="de">15 / 20 Seiten heute</span><span lang="en">15 / 20 pages today</span></small></span>
+          <span class="st" style="color:#5b3d68"><b>9</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
         </div>
         <div class="row">
-          <span class="tile met" data-mode="break"><i></i></span>
-          <span class="n"><b><span lang="de">Kaffee</span><span lang="en">Coffee</span></b><small><span lang="de">1 / 2 heute</span><span lang="en">1 / 2 today</span></small></span>
+          <span class="tile met" data-mode="break"></span>
+          <span class="n"><b><span lang="de">Süßes</span><span lang="en">Sweets</span></b><small><span lang="de">0 / 1 heute</span><span lang="en">0 / 1 today</span></small></span>
           <span class="st" style="color:var(--ink)"><b>23</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
         </div>
       </div>
@@ -170,13 +157,13 @@
           <span class="st"><b data-bind="streak"></b><small data-bind="unitShort"></small></span>
         </div>
         <div class="row">
-          <span class="tile" style="--tg:#3F8A73;--p:66%"></span>
-          <span class="n"><b><span lang="de">Gym</span><span lang="en">Gym</span></b><small><span lang="de">2 / 3 diese Woche</span><span lang="en">2 / 3 this week</span></small></span>
-          <span class="st" style="color:#2f6a58"><b>9</b><small><span lang="de">Wochen</span><span lang="en">weeks</span></small></span>
+          <span class="tile hi" style="--tg:#6E4A7E;--p:75%"></span>
+          <span class="n"><b><span lang="de">Lesen</span><span lang="en">Reading</span></b><small><span lang="de">15 / 20 Seiten heute</span><span lang="en">15 / 20 pages today</span></small></span>
+          <span class="st" style="color:#5b3d68"><b>9</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
         </div>
         <div class="row">
-          <span class="tile met" data-mode="break"><i></i></span>
-          <span class="n"><b><span lang="de">Kaffee</span><span lang="en">Coffee</span></b><small><span lang="de">1 / 2 heute</span><span lang="en">1 / 2 today</span></small></span>
+          <span class="tile met" data-mode="break"></span>
+          <span class="n"><b><span lang="de">Süßes</span><span lang="en">Sweets</span></b><small><span lang="de">0 / 1 heute</span><span lang="en">0 / 1 today</span></small></span>
           <span class="st" style="color:var(--ink)"><b>23</b><small><span lang="de">Tage</span><span lang="en">days</span></small></span>
         </div>
       </div>

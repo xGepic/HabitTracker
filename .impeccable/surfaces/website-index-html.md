@@ -22,9 +22,9 @@ THESIS: The visitor glazes their first Habit before installing anything. One ove
 
 OWN-WORLD: The whole page is a grout wall with the 26px grid, tinted by a thin wash of the glaze the visitor picked, so the page changes colour with them. One thick tile with a gloss bar, a meniscus and a dark side edge. The twenty kiln glazes are chunky square pots. Bisque panels hold controls. Cobalt is kept for the wordmark and the primary download. Break turns the tile into an oxblood outline with notches. Display type is Figtree 800 at 112px, ink.
 
-STORY: Name a Habit, pick a glaze, tap the tile and watch it fill. Scrolling sets that same tile into a wall of twelve weeks, where one missed tile does not break the Streak. The tile flips to Break. It then appears on a phone and in a window at once, synced through the visitor's own OneDrive with no account. The page ends on the two downloads.
+STORY: Pick an example Habit, pick a glaze, tap the tile and watch it fill. Scrolling sets that same tile into a wall of twelve weeks, where one missed tile does not break the Streak. The tile flips to Break. It then appears on a phone and in a window at once, synced through the visitor's own OneDrive with no account. The page ends on the two downloads.
 
-FIRST VIEWPORT: One centred headline line across the top ("Glasier dein erstes Habit."). Below it three parts: a bisque control panel on the left (name, Build or Break, daily, weekly or monthly), the 440px tile in the centre turned in 3D and filled to its Progress, and on the right the Streak numeral at 132px with the two download buttons under it, Android in cobalt and Windows in bisque. The twenty glaze pots run along the bottom edge. On a phone the order is headline, tile, pots, controls, downloads.
+FIRST VIEWPORT: One centred headline line across the top ("Glasier dein erstes Habit."). Below it three parts: a bisque control panel on the left (four example Habits to click through, six glazes, the check-in button), the 440px tile in the centre turned in 3D and filled to its Progress, and on the right the Streak numeral at 132px with the two download buttons under it, Android in cobalt and Windows in bisque. On a phone the order is headline, tile, controls, downloads.
 
 FORM: The Kiln ("Der Brennofen"), position 4 of 7 on my ordered list. seed:01c275f9ac46d728. Signature interaction: tap the tile and glaze rises one Step with a settle on the pour easing `cubic-bezier(.16,1,.3,1)`; at the Goal the cobalt Met rim fires with a gloss sweep. Motion grammar: the tile is one object that never leaves the page. It tilts with the pointer, and scroll moves the camera around it (pull back to the wall, flip to Break, split onto two devices). Nothing else animates on its own.
 
@@ -37,7 +37,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Downloads point at the latest GitHub Release of the repository.
 - The chosen sketch is `.impeccable/mocks/decision/brennofen.html`; the build matches its arrangement.
 - Four things belong to the site alone and are not part of DESIGN.md: grout tinted by the chosen glaze, the dark ceramic side edge on buttons and pots, the cobalt download field, and the Met rim drawn as a 3D frame.
-- On phones the tile's stage sticks to the top while pots and controls scroll beneath it.
+- On phones the tile's stage sticks to the top while the controls scroll beneath it.
+- The visitor types nothing: four example Habits (water daily, gym weekly, saving monthly, coffee to Break) are clicked through, each with its own icon, unit and glaze. Six of the app's twenty glazes are offered, in the control panel; the strip of twenty pots is gone. The owner asked for both on 28 December 2026.
 
 ## Unresolved decisions
 

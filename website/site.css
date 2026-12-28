@@ -138,7 +138,6 @@ fieldset {
 
 .cap,
 legend,
-.controls>label,
 figcaption,
 dt {
   font-size: 13px;
@@ -294,12 +293,12 @@ dt {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, 330px);
-  grid-template-areas: "h h h" "l l l" "c t r" "k k k";
+  grid-template-areas: "h h h" "l l l" "c t r";
   align-items: center;
   justify-items: center;
   column-gap: 40px;
   min-height: calc(100svh - 72px);
-  padding: 0 var(--pad) 20px
+  padding: 0 var(--pad) 56px
 }
 
 h1 {
@@ -336,30 +335,12 @@ h1 {
   gap: 8px
 }
 
-.controls fieldset,
-.controls input[type="text"] {
-  margin-bottom: 12px
+.controls fieldset {
+  margin-bottom: 14px
 }
 
 .controls legend {
   margin-bottom: 8px
-}
-
-.controls input[type="text"] {
-  width: 100%;
-  background: #fff;
-  border: 2px solid var(--edge);
-  border-radius: 10px;
-  padding: 10px 13px;
-  font-size: 22px;
-  font-weight: 700;
-  caret-color: var(--acc)
-}
-
-.controls input[type="text"]:focus {
-  outline: 0;
-  border-color: var(--acc);
-  box-shadow: 0 0 0 4px var(--acc-soft)
 }
 
 .seg {
@@ -400,6 +381,41 @@ h1 {
 .seg input:focus-visible+span {
   outline: 3px solid var(--acc);
   outline-offset: 2px
+}
+
+/* the Habits to click through: a row each, with its icon, its name and what it asks */
+.habits {
+  flex-direction: column;
+  gap: 2px
+}
+
+.habits label>span {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  text-align: left
+}
+
+.habits svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor
+}
+
+.habits small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2)
+}
+
+.habits input:checked+span svg {
+  color: var(--g-ink)
+}
+
+.habits [data-mode="break"] input:checked+span svg {
+  color: var(--brk)
 }
 
 .stage {
@@ -450,28 +466,18 @@ h1 {
   gap: 20px
 }
 
-.kiln {
-  grid-area: k;
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  margin-top: 14px
-}
-
 .note {
-  font-size: 15px;
+  margin-top: 2px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--ink-2);
-  text-align: center
+  color: var(--ink-2)
 }
 
 .pots {
   display: grid;
-  grid-template-columns: repeat(20, minmax(0, 50px));
-  gap: 12px;
-  justify-content: center;
-  width: 100%
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 0 8px
 }
 
 .pots label {
@@ -489,24 +495,24 @@ h1 {
 .pots span {
   display: block;
   aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--c);
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 5px 0 color-mix(in srgb, var(--c) 62%, var(--ink)), 0 9px 10px rgba(30, 42, 47, .16);
   transition: transform .3s var(--pour)
 }
 
 .pots label:hover span {
-  transform: translateY(-4px)
+  transform: translateY(-2px)
 }
 
 .pots input:checked+span {
-  transform: translateY(-10px);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 0 0 3px var(--grout), 0 0 0 6px var(--ink), 0 15px 12px rgba(30, 42, 47, .2)
+  transform: translateY(-3px);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 0 0 2px var(--bisque), 0 0 0 5px var(--ink), 0 10px 10px rgba(30, 42, 47, .18)
 }
 
 .pots input:focus-visible+span {
   outline: 3px solid var(--acc);
-  outline-offset: 8px
+  outline-offset: 7px
 }
 
 /* ---------- the tile (CSS form: static tiles, and every slot when WebGL is off) ---------- */
@@ -1056,11 +1062,11 @@ footer a {
 @media (max-width:1040px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "h" "l" "t" "k" "c" "r";
+    grid-template-areas: "h" "l" "t" "c" "r";
     row-gap: 8px
   }
 
-  /* the tile stays in view while the pots and controls scroll beneath it */
+  /* the tile stays in view while the controls scroll beneath it */
   .stage {
     position: sticky;
     top: 0;
@@ -1095,14 +1101,6 @@ footer a {
   .controls,
   .readout {
     max-width: 440px
-  }
-
-  .kiln {
-    margin: 0 0 28px
-  }
-
-  .pots {
-    grid-template-columns: repeat(10, minmax(0, 50px))
   }
 
   .readout {
@@ -1158,11 +1156,6 @@ footer a {
 }
 
 @media (max-width:560px) {
-  .pots {
-    grid-template-columns: repeat(5, minmax(0, 56px));
-    gap: 14px
-  }
-
   .download .dl {
     grid-template-columns: minmax(0, 1fr)
   }

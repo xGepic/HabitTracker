@@ -46,17 +46,17 @@ const barGeo = new THREE.ShapeGeometry(bar, 8);
 const lip = new THREE.Shape(); lip.moveTo(-.482, -.012); lip.lineTo(.482, -.012); lip.lineTo(.482, .042); lip.quadraticCurveTo(0, -.03, -.482, .042); lip.closePath();
 const lipGeo = new THREE.ShapeGeometry(lip, 20);   // the gloss highlight, top left on every glazed tile
 
-function iconTexture(fill, stroke) {   // the same paths as the #drop and #cup symbols in index.html
+function iconTexture(symbol) {   // drawn from the page's own icon symbol, so both forms of the tile show the same paths
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const x = c.getContext('2d'); x.scale(256 / 24, 256 / 24); x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 2;
-  x.fill(new Path2D(fill)); if (stroke) x.stroke(new Path2D(stroke));
+  for (const p of symbol.querySelectorAll('path')) { const d = new Path2D(p.getAttribute('d')); p.hasAttribute('stroke') ? x.stroke(d) : x.fill(d); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-function makeTile(tex, cup) {
+function makeTile(icons) {
   const g = new THREE.Group(), clip = new THREE.Plane(), clipUp = new THREE.Plane();
   const phys = o => new THREE.MeshPhysicalMaterial({ roughness: .2, clearcoat: 1, clearcoatRoughness: .03, ...o });
-  const decal = o => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, ...o });
+  const decal = o => new THREE.MeshBasicMaterial({ map: icons.drop, transparent: true, depthWrite: false, toneMapped: false, ...o });
   const add = (geo, mat, z = 0, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.z = z; m.castShadow = shadow; g.add(m); return m; };
   const face = D / 2 + .008;
   const body = add(tileGeo, phys({ roughness: .62, clearcoat: .3, clearcoatRoughness: .4 }));
@@ -67,13 +67,13 @@ function makeTile(tex, cup) {
   const notches = [0, 1, 2].map(i => { const n = add(notchGeo, brk.material, D / 2 + .015); n.position.x = -.3 + i * .09; n.position.y = .27; return n; });
   const icoHi = add(icoGeo, decal({ clippingPlanes: [clip] }), face, false);      // the icon where glaze covers it
   const icoLo = add(icoGeo, decal({ clippingPlanes: [clipUp] }), face, false);    // and above the glaze
-  const icoBrk = add(icoGeo, decal({ color: col(BRK), map: cup }), face, false);
+  const icoBrk = add(icoGeo, decal({ color: col(BRK) }), face, false);
   const meniscus = add(lipGeo, phys({}), D / 2 * 1.06 + .001, false);
   const gloss = add(barGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: .5, depthWrite: false, toneMapped: false }), face, false);
   gloss.position.x = -.265; gloss.position.y = .385;
   const t = {
     g, level: 0, vel: 0, rimS: 0,
-    // v: what to show {mode, level, occ, over, met}; G: the glaze colour; onG: ink that reads on the glaze
+    // v: what to show {mode, icon, level, occ, over, met}; G: the glaze colour; onG: ink that reads on the glaze
     update(v, G, onG, dt, rimCol) {
       t.vel += ((v.level - t.level) * 90 - t.vel * 11) * dt; t.level += t.vel * dt;   // a spring: the pour overshoots, then settles
       const build = v.mode !== 'break';
@@ -83,6 +83,7 @@ function makeTile(tex, cup) {
       rim.visible = t.rimS > .02; rim.scale.setScalar(.85 + .15 * t.rimS); rim.material.color.copy(rimCol);   // the rim fires out from under the tile
       brk.visible = icoBrk.visible = !build; notches.forEach((n, i) => n.visible = !build && i < v.occ);
       icoHi.visible = icoLo.visible = gloss.visible = build;
+      icoHi.material.map = icoLo.material.map = icoBrk.material.map = icons[v.icon];
       icoHi.material.color.set(onG); icoLo.material.color.copy(G).lerp(col(INK), .4);
       g.updateMatrixWorld();
       const y = -.52 + t.level * 1.04;
@@ -129,8 +130,8 @@ export function start({ canvas, state, view, slots, twinEl, wallEl, WALL, MENDED
     seam.scale.setScalar(cell); seam.position.copy(cellPos(MENDED)).z = cell * (D + .02);
   }
 
-  const drop = iconTexture('M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z'), cup = iconTexture('M5 7h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z', 'M16 9.5h1.3a2.6 2.6 0 0 1 0 5.2H16');
-  const main = makeTile(drop, cup), twin = makeTile(drop, cup), accent = col(ACC), bisque = col(BISQUE);
+  const icons = Object.fromEntries([...document.querySelectorAll('symbol')].map(sym => [sym.id, iconTexture(sym)]));
+  const main = makeTile(icons), twin = makeTile(icons), accent = col(ACC), bisque = col(BISQUE);
   scene.add(main.g, twin.g);
 
   let W = 1, H = 1;
