@@ -32,6 +32,11 @@ jobs:
           $version = (Select-Xml -Path "$env:APP/Habitan.App.csproj" -XPath '//ApplicationDisplayVersion').Node.InnerText
           if (-not $version) { throw 'No ApplicationDisplayVersion in the csproj.' }
           if (-not $env:KEYSTORE) { throw 'The secret ANDROID_KEYSTORE_BASE64 is missing.' }
+          try { $bytes = [Convert]::FromBase64String($env:KEYSTORE).Length } catch {
+            $foreign = ($env:KEYSTORE -replace '[A-Za-z0-9+/=\s]').Length
+            throw "The secret ANDROID_KEYSTORE_BASE64 is not Base64: it has $($env:KEYSTORE.Length) characters, $foreign of them outside the Base64 alphabet. A keystore of 2.7 kB gives about 3660 characters."
+          }
+          "Keystore: $bytes bytes"
           if (git ls-remote --tags origin "refs/tags/v$version") {
             throw "v$version is released already. Raise ApplicationDisplayVersion and ApplicationVersion in the csproj first."
           }
