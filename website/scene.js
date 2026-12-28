@@ -1,5 +1,5 @@
 // Habitan website: the 3D kiln. One ceramic tile follows the page's slots as you scroll. 1 world unit = 1 CSS px at z = 0.
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const D = .16, B = .022, FOV = 30;   // tile depth and bevel in tile widths, camera field of view

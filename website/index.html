@@ -9,8 +9,6 @@
 <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script>try{document.documentElement.lang=localStorage.lang||(navigator.language.startsWith("de")?"de":"en")}catch(e){}</script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="site.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.6 6-11z"/></symbol><symbol id="cup" viewBox="0 0 24 24"><path d="M5 7h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.3a2.6 2.6 0 0 1 0 5.2H16" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
@@ -37,7 +35,7 @@
     <span lang="en">A habit tracker in the style of <i>Atomic Habits</i> for Android and Windows. Try it right here.</span>
   </p>
 
-  <form class="panel controls" onsubmit="return false">
+  <form class="panel controls">
     <label for="name"><span lang="de">Gewohnheit</span><span lang="en">Habit</span></label>
     <input id="name" type="text" maxlength="28" autocomplete="off" spellcheck="false">
     <fieldset>
@@ -209,5 +207,6 @@
   <p><span lang="de">Die Gewohnheiten und Zahlen auf dieser Seite sind Beispiele. <i>Atomic Habits</i> ist ein Buch von James Clear; Habitan steht in keiner Verbindung zu ihm.</span><span lang="en">The habits and figures on this page are examples. <i>Atomic Habits</i> is a book by James Clear; Habitan is not affiliated with him.</span></p>
   <a href="https://github.com/xGepic/HabitTracker">GitHub</a>
 </footer>
+<script type="module" src="site.js"></script>
 </body>
 </html>

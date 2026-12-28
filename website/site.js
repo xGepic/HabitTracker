@@ -113,6 +113,7 @@ function setLang(l) {
 }
 
 nameInput.addEventListener('input', () => { state.name = nameInput.value.trim(); render(); });
+addEventListener('submit', e => e.preventDefault());   // Enter in the name field sends nothing anywhere
 addEventListener('change', e => {
   const { name, value } = e.target;
   if (name === 'mode' || name === 'period' || name === 'glaze') { state[name] = value; syncName(); render(); }
