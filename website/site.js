@@ -180,12 +180,11 @@ if (/Windows/.test(navigator.userAgent)) for (const dl of $$('.dl')) {
   const [a, w] = dl.children; dl.prepend(w); [a.className, w.className] = [w.className, a.className];
 }
 
-// The 3D kiln. Reduced motion or no WebGL keeps the CSS tiles, which fill the same way.
-const canGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && canGL()) {
+// The 3D kiln, where boot.js has chosen it ("gl", which sets the layout). Otherwise the CSS tiles stay, which fill the same way.
+// "lit" hands the look over from the CSS tiles to the 3D ones, once they are drawn.
+if (html.classList.contains('gl')) {
   Promise.all([import('./scene.js'), document.fonts.ready]).then(([m]) => {
-    html.classList.add('gl');
-    try { m.start({ canvas: $('#gl'), state, view, slots: $$('[data-slot]'), twinEl: $('[data-twin]'), wallEl, WALL, MENDED }); }
-    catch (e) { html.classList.remove('gl'); throw e; }
-  }).catch(e => console.warn('3D is off, the CSS tiles stay:', e));
+    m.start({ canvas: $('#gl'), state, view, slots: $$('[data-slot]'), twinEl: $('[data-twin]'), wallEl, WALL, MENDED });
+    requestAnimationFrame(() => html.classList.add('lit'));   // after the scene's first frame
+  }).catch(e => { html.classList.remove('gl'); console.warn('3D is off, the CSS tiles stay:', e); });   // rare: the layout changes once
 }

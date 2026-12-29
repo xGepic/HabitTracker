@@ -277,8 +277,8 @@ dt,
 
 /* ---------- hero: the kiln ---------- */
 /* On a wide screen the hero stays put while the visitor scrolls through its Check-ins; site.js reads how far. --top is what a host page pins above the site.
-   A screen too low for the whole hero leaves it unpinned, and the Check-ins come while it scrolls away. */
-@media (min-width:1041px) and (min-height:720px) {
+   A screen too low for the whole hero, or a touch screen, leaves it unpinned, and the Check-ins come while it scrolls away. */
+@media (min-width:1041px) and (min-height:720px) and (pointer:fine) {
   .pin {
     height: calc(100svh * 3.4)
   }
@@ -597,13 +597,13 @@ h1 {
   --bw: 7px
 }
 
-html:not(.gl) .stage .slot {
+html:not(.lit) .stage .slot {
   transform: perspective(1400px) rotateX(14deg) rotateY(-22deg);
   box-shadow: inset 0 4px 0 rgba(255, 255, 255, .6), 10px 6px 0 var(--side, var(--g-ink)), 20px 12px 0 var(--side, var(--g-ink)), 30px 18px 0 var(--side, var(--g-ink)), 90px 70px 60px rgba(30, 42, 47, .3)
 }
 
 /* the rim frames the whole block, side wall included */
-html:not(.gl) .stage .tile.met::after {
+html:not(.lit) .stage .tile.met::after {
   inset: -7% calc(-7% - 30px) calc(-7% - 18px) -7%
 }
 
@@ -615,15 +615,15 @@ html:not(.gl) .stage .slot {
   width: min(380px, 100%, 40svh)
 }
 
-/* WebGL on: the slot keeps its place; the 3D tile is drawn over it. */
-.gl .slot {
+/* WebGL on and drawn: the slot keeps its place; the 3D tile is drawn over it. */
+.lit .slot {
   background: none !important;
   box-shadow: none !important
 }
 
-.gl .slot::before,
-.gl .slot::after,
-.gl .slot>:not(.sr) {
+.lit .slot::before,
+.lit .slot::after,
+.lit .slot>:not(.sr) {
   opacity: 0
 }
 
@@ -693,7 +693,7 @@ h3 {
   border-radius: 18%
 }
 
-.gl .wall>i {
+.lit .wall>i {
   visibility: hidden
 }
 
@@ -1366,6 +1366,13 @@ footer nav {
 
   .stage .slot {
     width: min(320px, 86%, 37svh)
+  }
+
+  /* under a finger nothing sticks: the page scrolls as one piece */
+  @media (pointer:coarse) {
+    .stage {
+      position: static
+    }
   }
 
   /* narrower without WebGL: the CSS side wall and rim need the room */
