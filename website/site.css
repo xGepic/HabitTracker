@@ -161,6 +161,21 @@ dt,
   display: block
 }
 
+/* With WebGL a tile is only ever the 3D one, and it fades in: a CSS tile shown first would jump to another pose. */
+#gl {
+  opacity: 0;
+  transition: opacity .6s
+}
+
+.lit #gl {
+  opacity: 1
+}
+
+.gl:not(.lit) .slot,
+.gl:not(.lit) .wall>i {
+  visibility: hidden
+}
+
 /* ---------- buttons: a glazed key with a ceramic edge ---------- */
 .btn {
   --e: 7px;
