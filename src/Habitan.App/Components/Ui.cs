@@ -46,9 +46,6 @@ public static class Ui
 
     public static string Num(decimal n) => Math.Round(n, 2).ToString("0.##", Culture);
 
-    public static decimal? ParseAmount(string? s) =>
-        decimal.TryParse(s?.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : null;
-
     public static string Adjective(Period p) => p switch { Period.Day => T("Daily"), Period.Week => T("Weekly"), _ => T("Monthly") };
 
     public static string StreakUnit(Period p, int n) => (p, n == 1) switch

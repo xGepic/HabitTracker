@@ -121,7 +121,7 @@
                 {
                     <span class="tile full" style="--c:var(--g-@form.Glaze);--p:60%"><span class="glaze"></span><svg class="i" aria-hidden="true"><use href="#i-@form.Icon" /></svg></span>
                 }
-                <h2>@(editingId == null ? T("New habit") : T("Edit {0}", form.Name))</h2>
+                <h2>@(form.IsNew ? T("New habit") : T("Edit {0}", form.Name))</h2>
             </div>
             <label class="field"><span>@T("Name")</span><input class="input" @bind="form.Name" placeholder="@T("e.g. Drink water")"></label>
             <div class="field">
@@ -129,7 +129,7 @@
                 <div class="seg">
                     @foreach (var d in Enum.GetValues<Direction>())
                     {
-                        <label><input type="radio" name="dir" checked="@(form.Direction == d)" disabled="@(editingId != null)" @onchange="() => form.Direction = d"><span>@Ui.Name(d)</span></label>
+                        <label><input type="radio" name="dir" checked="@(form.Direction == d)" disabled="@(!form.IsNew)" @onchange="() => form.Direction = d"><span>@Ui.Name(d)</span></label>
                     }
                 </div>
                 <small>@T("Build: reach a Goal. Break: stay within a Limit. This can't be changed later.")</small>
@@ -139,21 +139,21 @@
                 <div class="seg">
                     @foreach (var p in Enum.GetValues<Period>())
                     {
-                        <label><input type="radio" name="per" checked="@(form.Period == p)" disabled="@(editingId != null)" @onchange="() => form.Period = p"><span>@Ui.Adjective(p)</span></label>
+                        <label><input type="radio" name="per" checked="@(form.Period == p)" disabled="@(!form.IsNew)" @onchange="() => form.Period = p"><span>@Ui.Adjective(p)</span></label>
                     }
                 </div>
                 <small>@T("Any time within the Period counts. This can't be changed later.")</small>
             </div>
             <div class="pair">
                 <label class="field"><span>@(form.Direction == Direction.Break ? T("Limit per {0}", Ui.StreakUnit(form.Period, 1)) : T("Goal per {0}", Ui.StreakUnit(form.Period, 1)))</span><input class="input" inputmode="decimal" @bind="form.Amount"></label>
-                <label class="field"><span>@T("Unit")</span><input class="input" @bind:get="form.Unit" @bind:set="SetUnit"></label>
+                <label class="field"><span>@T("Unit")</span><input class="input" @bind="form.Unit"></label>
             </div>
-            @if (Converting)
+            @if (form.Converting)
             {
                 @* Ticket 57: asked this way round, the usual answers are whole numbers (1 km is 1000 m, 1 h is 60 min). *@
-                <label class="field"><span>@T("1 {0} is how many {1}?", form.Unit.Trim(), unitWas)</span><input class="input" inputmode="decimal" @bind:get="per" @bind:set="Convert" placeholder="@T("Optional")"><small>@T("Optional. Converts the Check-ins so far, the Goal or Limit and the Step. Empty: only the name of the Unit changes.")</small></label>
+                <label class="field"><span>@T("1 {0} is how many {1}?", form.Unit.Trim(), form.UnitWas)</span><input class="input" inputmode="decimal" @bind="form.Per" placeholder="@T("Optional")"><small>@T("Optional. Converts the Check-ins so far, the Goal or Limit and the Step. Empty: only the name of the Unit changes.")</small></label>
             }
-            @if (editingId != null)
+            @if (!form.IsNew)
             {
                 <p class="field"><small>@T("A changed {0} applies from the current Period on; earlier Periods keep theirs.", form.Direction == Direction.Break ? T("Limit") : T("Goal"))</small></p>
             }
@@ -204,7 +204,7 @@
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Tile)" @onchange="() => form.Style = DisplayStyle.Tile"><span><span class="tile" style="--p:60%"><span class="glaze"></span></span>@T("Tile")</span></label>
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Ring)" @onchange="() => form.Style = DisplayStyle.Ring"><span><span class="tile dish" style="--p:60%"></span>@T("Ring")</span></label>
                     <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Dots)" @onchange="() => form.Style = DisplayStyle.Dots"><span><span class="chips" style="margin:9px 0"><i class="on"></i><i class="on"></i><i></i></span>@T("Dots")</span></label>
-                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Check)" disabled="@(!Checkable)" @onchange="() => form.Style = DisplayStyle.Check"><span><span class="tile full" style="--p:100%"><span class="glaze"></span><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span>@T("Check")</span></label>
+                    <label><input type="radio" name="sty" checked="@(form.Style == DisplayStyle.Check)" disabled="@(!form.Checkable)" @onchange="() => form.Style = DisplayStyle.Check"><span><span class="tile full" style="--p:100%"><span class="glaze"></span><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span>@T("Check")</span></label>
                 </div>
                 <small>@T("A check is for habits done with one tap: a Goal of 1.")</small>
             </div>
@@ -322,7 +322,7 @@
             @if (pauseError != null) { <p class="field err" role="alert">@pauseError</p> }
         </div>
         <div class="actions section">
-            <button class="ghost" @onclick="() => OpenEditor(d)"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg>@T("Edit")</button>
+            <button class="ghost" @onclick="() => OpenEditor(d.Id)"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg>@T("Edit")</button>
             <button class="ghost" aria-label="@T("Move {0} up", d.Name)" disabled="@(index == 0)" @onclick="() => Move(d.Id, index - 1)">↑ @T("Move up")</button>
             <button class="ghost" aria-label="@T("Move {0} down", d.Name)" disabled="@(index == siblings.Count - 1)" @onclick="() => Move(d.Id, index + 1)">↓ @T("Move down")</button>
             <button class="ghost" @onclick="() => ArchiveHabit(d.Habit)"><svg class="i" aria-hidden="true"><use href="#i-archive" /></svg>@T("Archive")</button>
@@ -375,7 +375,7 @@
         list = new TodayList(Tracker) { HideDone = Ui.HideDone };
         (pauseFrom, pauseTo) = (Tracker.Today, Tracker.Today.AddDays(6));
         base.OnInitialized();
-        if (Draft is { } entry) OpenDraft(Tracker.DraftHabitFrom(entry));
+        if (Draft is { } entry) OpenEditor(null, Tracker.DraftHabitFrom(entry)); // a Scorecard entry turned into a Habit
         else if (Groups) OpenGroups();
     }
 
@@ -493,7 +493,7 @@
     void AddFromSheet()
     {
         if (sheet == null) return;
-        var amount = Ui.ParseAmount(sheetAmount);
+        var amount = Amounts.Parse(sheetAmount);
         if (amount is not > 0)
         {
             error = T("Enter an amount greater than 0.");
@@ -508,34 +508,19 @@
     enum Side { Detail, Editor, Groups }
     Side mode;
     bool sideOpen;
-    Guid? detailId, editingId, confirmDelete;
+    Guid? detailId, confirmDelete;
     string? error, newGroup;
-    HabitForm form = new();
+    HabitEditor form = null!; // a new one each time the editor opens
 
     // Wide screens always show a detail pane, as in the prototype; phones only when opened.
     HabitProgress? Detail => rows.FirstOrDefault(r => r.Id == detailId) ?? rows.FirstOrDefault();
 
     void OpenDetail(Guid id) => (detailId, mode, sideOpen) = (id, Side.Detail, true);
 
-    void OpenEditor(HabitProgress? h)
+    void OpenEditor(Guid? id, NewHabit? draft = null)
     {
-        (editingId, error, mode, sideOpen) = (h?.Id, null, Side.Editor, true);
-        (unitWas, per, unconverted) = (h == null ? "" : Ui.Unit(h.Unit), "", null);
-        form = h == null ? new HabitForm() : new HabitForm
-        {
-            Name = h.Name, Direction = h.Habit.Direction, Period = h.Habit.Period, Amount = Ui.Num(h.Amount), Unit = Ui.Unit(h.Unit),
-            Step = Ui.Num(h.Habit.Step), Cue = h.Habit.Cue, Icon = h.Habit.Icon, Style = h.Habit.Style,
-            Place = h.Habit.Place, Small = h.Habit.Small is { } sm ? Ui.Num(sm) : "", Stretch = h.Stretch is { } st ? Ui.Num(st) : "",
-            Ends = h.Habit.Ends,
-            Glaze = h.IsBreak ? Glazes.Kiln[0] : h.Habit.Glaze, Group = h.Habit.GroupId?.ToString() ?? "",
-        };
-    }
-
-    // A Scorecard entry turned into a Habit: the editor opens with its name and Direction filled in.
-    void OpenDraft(NewHabit n)
-    {
-        OpenEditor(null);
-        (form.Name, form.Direction, form.Amount, form.Unit) = (n.Name, n.Direction, Ui.Num(n.Amount), Ui.Unit(n.Unit));
+        (error, mode, sideOpen) = (null, Side.Editor, true);
+        form = new HabitEditor(Tracker, Ui.Culture, Ui.Unit, id, draft);
     }
 
     void ArchiveHabit(Habit h)
@@ -554,40 +539,8 @@
         ShowToast(T("{0} graduated to the Hall of Fame.", h.Name));
     }
 
-    /// <summary>An optional amount: null when blank, -1 when it isn't a number.</summary>
-    static decimal? Optional(string s) => string.IsNullOrWhiteSpace(s) ? null : Ui.ParseAmount(s) is { } v and >= 0 ? v : -1;
-
     string FormPlan() => string.Join(' ', new[] { form.Cue, form.Place }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } plan ? plan : "…";
 
-
-    /// <summary>What a tap can tick off: the same rule as <see cref="HabitProgress.IsCheckbox"/>, on the form.</summary>
-    bool Checkable => form.Direction == Direction.Build && Ui.ParseAmount(form.Amount) == 1;
-
-    // ---- converting the Unit (ticket 57): the amount fields follow the conversion, so what is saved is what is shown ----
-    string unitWas = "", per = "";
-    (string Amount, string Step, string Small, string Stretch)? unconverted;
-
-    /// <summary>An existing Habit whose Unit was retyped.</summary>
-    bool Converting => editingId != null && !string.IsNullOrWhiteSpace(form.Unit) && form.Unit.Trim() != unitWas;
-
-    /// <summary>What one old unit is in new ones; null without a usable answer.</summary>
-    decimal? Factor => Converting && Ui.ParseAmount(per) is { } n and > 0 ? 1 / n : null;
-
-    void SetUnit(string? unit)
-    {
-        form.Unit = unit ?? "";
-        if (!Converting) Convert(""); // back to the old Unit: the amounts go back too
-    }
-
-    void Convert(string? answer)
-    {
-        per = answer ?? "";
-        var from = unconverted ??= (form.Amount, form.Step, form.Small, form.Stretch); // always from the amounts as they were, so retyping doesn't add up rounding
-        var factor = Factor ?? 1;
-        string To(string s) => Ui.ParseAmount(s) is { } v ? (v * factor).ToString("0.############################", Ui.Culture) : s;
-        (form.Amount, form.Step, form.Small, form.Stretch) = (To(from.Amount), To(from.Step), To(from.Small), To(from.Stretch));
-        if (Factor == null) unconverted = null;
-    }
 
     void OpenGroups() => (mode, sideOpen, error, confirmDelete) = (Side.Groups, true, null, null);
 
@@ -595,22 +548,11 @@
 
     void Save()
     {
-        var amount = Ui.ParseAmount(form.Amount);
-        var step = Ui.ParseAmount(form.Step);
-        if (amount == null || step == null) { error = T("Goal, Limit and Step must be numbers."); return; }
-        var build = form.Direction == Direction.Build;
-        var (small, stretch) = (build && form.Period == Period.Day ? Optional(form.Small) : null, build ? Optional(form.Stretch) : null);
-        if (small < 0 || stretch < 0) { error = T("The two-minute version and stretch goal must be numbers."); return; }
-        if (Converting && Factor == null && !string.IsNullOrWhiteSpace(per)) { error = T("A conversion must be greater than 0."); return; }
-        var h = new NewHabit(form.Name, amount.Value, form.Unit, step.Value, form.Direction, form.Period,
-            form.Cue, form.Icon, form.Glaze, form.Style, Guid.TryParse(form.Group, out var g) ? g : null,
-            form.Place, small, stretch, form.Ends);
         try
         {
-            if (editingId is { } id) Tracker.EditHabit(id, h, Factor);
-            else editingId = Tracker.CreateHabit(h);
+            var id = form.Save();
             Refresh();
-            OpenDetail(editingId.Value);
+            OpenDetail(id);
             sideOpen = false;
         }
         catch (ArgumentException e) { error = T(e.Message); }
@@ -726,24 +668,5 @@
         try { Tracker.RenameGroup(id, name ?? ""); error = null; }
         catch (ArgumentException e) { error = T(e.Message); }
         Refresh();
-    }
-
-    sealed class HabitForm
-    {
-        public string Name { get; set; } = "";
-        public Direction Direction { get; set; }
-        public Period Period { get; set; }
-        public string Amount { get; set; } = "1";
-        public string Unit { get; set; } = Ui.Unit("time"); // German by default: a new Habit gets "Mal"
-        public string Step { get; set; } = "1";
-        public string? Cue { get; set; }
-        public string? Place { get; set; }
-        public string Small { get; set; } = "";
-        public string Stretch { get; set; } = "";
-        public DateOnly? Ends { get; set; }
-        public string Icon { get; set; } = "flame";
-        public string Glaze { get; set; } = Glazes.Kiln[0];
-        public DisplayStyle Style { get; set; }
-        public string Group { get; set; } = "";
     }
 }

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Habitan.Core;
 
 /// <summary>
@@ -164,4 +166,131 @@ public sealed class JournalDraft
     }
 
     void ShowSaved() => Marked = shown = tracker.MoodOn(Day);
+}
+
+/// <summary>Amounts as the user types them.</summary>
+public static class Amounts
+{
+    /// <summary>A typed amount, with a comma or a point as the decimal mark; null when it isn't a number.</summary>
+    public static decimal? Parse(string? s) =>
+        decimal.TryParse(s?.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : null;
+}
+
+/// <summary>
+/// The Habit editor, for one new Habit or one edit: the fields as typed, the conversion when an existing Habit's Unit is
+/// retyped (ticket 57), and the save. The page only renders this; it makes a new one each time the editor opens.
+/// </summary>
+public sealed class HabitEditor
+{
+    readonly Tracker tracker;
+    readonly CultureInfo culture;
+    Guid? id;
+    string unit, per = "";
+    (string Amount, string Step, string Small, string Stretch)? unconverted;
+
+    /// <param name="culture">How amounts are written in the fields.</param>
+    /// <param name="shown">A Unit as the screens show it: the app's own default units are translated.</param>
+    /// <param name="habitId">The Habit to edit; null for a new one.</param>
+    /// <param name="draft">What a new Habit starts from, e.g. <see cref="Tracker.DraftHabitFrom"/>.</param>
+    public HabitEditor(Tracker tracker, CultureInfo culture, Func<string, string> shown, Guid? habitId = null, NewHabit? draft = null)
+    {
+        (this.tracker, this.culture, id) = (tracker, culture, habitId);
+        var h = draft ?? new NewHabit("", 1, "time");
+        if (habitId is { } existing)
+        {
+            // The Goal in force now, not the shown day's: a past day has its own, and a Bad day eases it.
+            var (old, goal) = (tracker.ProgressOn(existing, tracker.Today).Habit, tracker.GoalNow(existing));
+            h = new NewHabit(old.Name, goal.Amount, old.Unit, old.Step, old.Direction, old.Period, old.Cue, old.Icon,
+                old.Direction == Direction.Break ? Glazes.Kiln[0] : old.Glaze, old.Style, old.GroupId, old.Place, old.Small, goal.Stretch, old.Ends);
+            UnitWas = shown(old.Unit);
+        }
+        (Name, Direction, Period, Amount, unit, Step) = (h.Name, h.Direction, h.Period, Show(h.Amount), shown(h.Unit), Show(h.Step));
+        (Cue, Place, Small, Stretch, Ends) = (h.Cue, h.Place, h.Small is { } sm ? Show(sm) : "", h.Stretch is { } st ? Show(st) : "", h.Ends);
+        (Icon, Glaze, Style, Group) = (h.Icon, h.Glaze, h.Style, h.GroupId?.ToString() ?? "");
+    }
+
+    /// <summary>True until the Habit is saved for the first time. An existing Habit keeps its Direction and Period.</summary>
+    public bool IsNew => id == null;
+
+    public string Name { get; set; }
+    public Direction Direction { get; set; }
+    public Period Period { get; set; }
+    /// <summary>The Goal or Limit.</summary>
+    public string Amount { get; set; }
+    public string Step { get; set; }
+    public string? Cue { get; set; }
+    public string? Place { get; set; }
+    public string Small { get; set; }
+    public string Stretch { get; set; }
+    public DateOnly? Ends { get; set; }
+    public string Icon { get; set; }
+    public string Glaze { get; set; }
+    public DisplayStyle Style { get; set; }
+    /// <summary>The Group's id as text, as a select holds it; empty for none.</summary>
+    public string Group { get; set; }
+
+    public string Unit
+    {
+        get => unit;
+        set
+        {
+            unit = value ?? "";
+            if (!Converting) Per = ""; // back to the old Unit: the amounts go back too
+        }
+    }
+
+    /// <summary>The Unit the Habit had when the editor opened; empty for a new Habit.</summary>
+    public string UnitWas { get; } = "";
+
+    /// <summary>An existing Habit whose Unit was retyped: the editor asks for <see cref="Per"/>.</summary>
+    public bool Converting => id != null && !string.IsNullOrWhiteSpace(unit) && unit.Trim() != UnitWas;
+
+    /// <summary>
+    /// The answer to "1 new unit is how many old ones?". The amount fields follow it, so what is saved is what is shown.
+    /// Empty or unusable: only the name of the Unit changes.
+    /// </summary>
+    public string Per
+    {
+        get => per;
+        set
+        {
+            per = value ?? "";
+            var from = unconverted ??= (Amount, Step, Small, Stretch); // always from the amounts as they were, so retyping doesn't add up rounding
+            var factor = Factor ?? 1;
+            string To(string s) => Amounts.Parse(s) is { } v ? Show(v * factor) : s;
+            (Amount, Step, Small, Stretch) = (To(from.Amount), To(from.Step), To(from.Small), To(from.Stretch));
+            if (Factor == null) unconverted = null;
+        }
+    }
+
+    /// <summary>What one old unit is in new ones; null without a usable answer.</summary>
+    decimal? Factor => Converting && Amounts.Parse(per) is { } n and > 0 ? 1 / n : null;
+
+    /// <summary>What a tap can tick off: the same rule as <see cref="HabitProgress.IsCheckbox"/>, on the fields.</summary>
+    public bool Checkable => Direction == Direction.Build && Amounts.Parse(Amount) == 1;
+
+    /// <summary>
+    /// Creates the Habit, or edits it, and returns its id. Throws an ArgumentException that says what is wrong, its own
+    /// or the Tracker's; the fields stay as they are.
+    /// </summary>
+    public Guid Save()
+    {
+        var (amount, step) = (Amounts.Parse(Amount), Amounts.Parse(Step));
+        if (amount == null || step == null) throw new ArgumentException("Goal, Limit and Step must be numbers.");
+        var build = Direction == Direction.Build;
+        var (small, stretch) = (build && Period == Period.Day ? Optional(Small) : null, build ? Optional(Stretch) : null);
+        if (small < 0 || stretch < 0) throw new ArgumentException("The two-minute version and stretch goal must be numbers.");
+        if (Converting && Factor == null && !string.IsNullOrWhiteSpace(per)) throw new ArgumentException("A conversion must be greater than 0.");
+        var h = new NewHabit(Name, amount.Value, unit, step.Value, Direction, Period, Cue, Icon, Glaze, Style,
+            Guid.TryParse(Group, out var g) ? g : null, Place, small, stretch, Ends);
+        if (id is { } existing) tracker.EditHabit(existing, h, Factor);
+        else id = tracker.CreateHabit(h);
+        return id.Value;
+    }
+
+    /// <summary>An optional amount: null when blank, -1 when it isn't a number.</summary>
+    static decimal? Optional(string s) => string.IsNullOrWhiteSpace(s) ? null : Amounts.Parse(s) is { } v and >= 0 ? v : -1;
+
+    // Every digit, not rounded for display: a save must not change an amount the user didn't touch.
+    string Show(decimal n) => n.ToString("0.############################", culture);
 }

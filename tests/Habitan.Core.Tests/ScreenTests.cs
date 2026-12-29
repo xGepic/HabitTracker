@@ -143,4 +143,106 @@ public class ScreenTests
         draft.Pick(Sat.AddDays(-2));
         Assert.Equal(Mood.Awful, draft.Marked);
     }
+
+    // ---- Habit editor ----
+
+    HabitEditor Editor(Guid? id = null, NewHabit? draft = null, string culture = "") =>
+        new(T, System.Globalization.CultureInfo.GetCultureInfo(culture), u => u == "time" ? "Mal" : u, id, draft);
+
+    [Fact]
+    public void A_new_Habit_starts_from_the_defaults_and_takes_a_comma_as_the_decimal_mark()
+    {
+        var e = Editor();
+        Assert.True(e.IsNew);
+        Assert.Equal(("1", "Mal", "1"), (e.Amount, e.Unit, e.Step));
+
+        (e.Name, e.Amount, e.Unit, e.Step) = ("Water", "1,5", "L", "0,25");
+        var id = e.Save();
+
+        Assert.False(e.IsNew);
+        var p = T.ProgressOn(id, Sat);
+        Assert.Equal(("Water", 1.5m, "L", 0.25m), (p.Name, p.Amount, p.Unit, p.Habit.Step));
+    }
+
+    [Fact]
+    public void A_Scorecard_entry_opens_as_a_draft()
+    {
+        var e = Editor(draft: T.DraftHabitFrom(T.AddEntry("Check phone on waking", Rating.Negative)));
+        Assert.Equal(("Check phone on waking", Direction.Break, "0"), (e.Name, e.Direction, e.Amount));
+    }
+
+    [Fact]
+    public void What_is_not_a_number_is_said_and_nothing_is_saved()
+    {
+        var e = Editor();
+        (e.Name, e.Amount) = ("Read", "a few");
+        Assert.Equal("Goal, Limit and Step must be numbers.", Assert.Throws<ArgumentException>(() => e.Save()).Message);
+
+        (e.Amount, e.Stretch) = ("2", "more");
+        Assert.Equal("The two-minute version and stretch goal must be numbers.", Assert.Throws<ArgumentException>(() => e.Save()).Message);
+
+        e.Name = " ";
+        e.Stretch = "";
+        Assert.Equal("A Habit needs a name.", Assert.Throws<ArgumentException>(() => e.Save()).Message); // the Tracker's own
+        Assert.Empty(T.MainList());
+        Assert.Equal("2", e.Amount);
+    }
+
+    [Fact]
+    public void Only_a_Build_Habit_with_a_Goal_of_1_can_be_a_Check()
+    {
+        var e = Editor();
+        Assert.True(e.Checkable);
+        e.Amount = "2";
+        Assert.False(e.Checkable);
+        (e.Amount, e.Direction) = ("1", Direction.Break);
+        Assert.False(e.Checkable);
+    }
+
+    [Fact]
+    public void An_edit_opens_with_the_Goal_in_force_now_even_on_a_Bad_day()
+    {
+        var water = T.CreateHabit(new NewHabit("Water", 2, "L", 0.125m, Small: 0.25m, Stretch: 3));
+        T.SetBadDay(Sat, true);
+        Assert.Equal(0.25m, T.ProgressOn(water, Sat).Amount); // eased: what Today shows
+
+        var e = Editor(water, culture: "de-AT");
+        Assert.Equal(("2", "0,125", "0,25", "3"), (e.Amount, e.Step, e.Small, e.Stretch)); // every digit, in the language's notation
+        e.Name = "Drink water";
+        e.Save();
+
+        T.SetBadDay(Sat, false);
+        var p = T.ProgressOn(water, Sat);
+        Assert.Equal(("Drink water", 2m, 0.125m), (p.Name, p.Amount, p.Habit.Step));
+    }
+
+    [Fact]
+    public void Retyping_the_Unit_converts_the_amounts_and_the_history()
+    {
+        var run = T.CreateHabit(new NewHabit("Run", 5000, "m", 500));
+        T.LogCheckIn(run, 2000);
+        var e = Editor(run);
+        Assert.False(e.Converting);
+
+        e.Unit = "km";
+        Assert.True(e.Converting);
+        Assert.Equal("m", e.UnitWas);
+        Assert.Equal("5000", e.Amount); // no answer yet: only the name of the Unit changes
+
+        e.Per = "100";
+        e.Per = "1000"; // a corrected answer converts from the amounts as they were
+        Assert.Equal(("5", "0.5"), (e.Amount, e.Step));
+
+        e.Unit = "m"; // back to the old Unit: the amounts go back too
+        Assert.Equal(("5000", "500", ""), (e.Amount, e.Step, e.Per));
+
+        e.Unit = "km";
+        e.Per = "0";
+        Assert.Equal("A conversion must be greater than 0.", Assert.Throws<ArgumentException>(() => e.Save()).Message);
+        e.Per = "1000";
+        e.Save();
+
+        var p = T.ProgressOn(run, Sat);
+        Assert.Equal(("km", 5m, 2m, 0.5m), (p.Unit, p.Amount, p.Progress, p.Habit.Step));
+    }
 }

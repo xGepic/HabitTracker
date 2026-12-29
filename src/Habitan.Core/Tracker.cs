@@ -86,11 +86,14 @@ public sealed class Tracker
         if (rescale <= 0) throw new ArgumentException("A conversion must be greater than 0.");
         var habit = Validated(h, id, old.Created, h.GroupId == GroupOf(old) ? old.Order : NextOrder(h.GroupId)) with { Archived = old.Archived, Graduated = old.Graduated };
         if (rescale is { } factor && factor != 1) Record(new HabitRescaled(clock.Now, id, factor));
-        var version = HistoryOf(old).VersionAt(Periods.Start(old.Period, Today)); // not Progress: a Bad day eases its Amount
+        var version = GoalNow(id);
         if (habit != old) Record(new HabitUpserted(clock.Now, habit));
         if (h.Amount != version.Amount || Stretch(h) != version.Stretch)
             Record(new GoalVersionAdded(clock.Now, new GoalVersion(id, h.Amount, Periods.Start(h.Period, Today), Stretch(h))));
     }
+
+    /// <summary>The Goal or Limit in force in the current Period. Not Progress: a Bad day eases its Amount.</summary>
+    internal GoalVersion GoalNow(Guid habitId) => HistoryOf(habits[habitId]).VersionAt(Periods.Start(habits[habitId].Period, Today));
 
     Habit Validated(NewHabit h, Guid id, DateOnly created, int order)
     {
