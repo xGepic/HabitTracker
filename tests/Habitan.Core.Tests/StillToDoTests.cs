@@ -20,7 +20,8 @@ public class StillToDoTests
         T.LogCheckIn(gym);                          // 1 of 3 this week
         T.Archive(bed);                             // archived: not listed
 
-        Assert.Equal(["Water", "Gym"], T.StillToDo().Select(p => p.Habit.Name));
-        Assert.Equal(0.5m, T.StillToDo()[0].Progress);
+        var open = new TodayList(T).Open;
+        Assert.Equal(["Water", "Gym"], open.Select(p => p.Habit.Name));
+        Assert.Equal(0.5m, open[0].Progress);
     }
 }

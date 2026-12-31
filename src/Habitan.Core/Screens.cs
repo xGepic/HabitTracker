@@ -28,10 +28,16 @@ public sealed class TodayList
     public bool HideDone { get; set; }
 
     /// <summary>
-    /// The Rows to list. With <see cref="HideDone"/>, without the Build Habits that are Met or Paused: what the bell doesn't
-    /// count either. The one the last tap just Met stays until the next tap, so its glow is seen and a slip can be untapped.
+    /// The Rows the Habits page lists. With <see cref="HideDone"/>, without the Build Habits that are Met or Paused. The one
+    /// the last tap just Met stays until the next tap, so its glow is seen and a slip can be untapped.
     /// </summary>
     public IReadOnlyList<HabitProgress> Shown => HideDone ? [.. Rows.Where(r => !IsDone(r) || firing.Contains(r.Id))] : Rows;
+
+    /// <summary>
+    /// What the Today page lists as still to do: the Build Habits not yet Met in their current Period, daily first. A Break
+    /// Habit has nothing to do and a Paused one isn't due. The one the last tap just Met stays, as in <see cref="Shown"/>.
+    /// </summary>
+    public IReadOnlyList<HabitProgress> Open => [.. Rows.Where(r => !r.IsBreak && (!IsDone(r) || firing.Contains(r.Id))).OrderBy(r => r.Habit.Period)];
 
     static bool IsDone(HabitProgress r) => !r.IsBreak && r.State is PeriodState.Met or PeriodState.Paused;
 
@@ -100,7 +106,7 @@ public sealed class TodayList
     }
 }
 
-/// <summary>Streak milestones (ticket 44): one rule for every place a Check-in is logged, Today and the bell.</summary>
+/// <summary>Streak milestones (ticket 44): one rule for every place a Check-in is logged.</summary>
 public static class Milestones
 {
     public static readonly int[] Streaks = [7, 30, 100, 365];
@@ -149,7 +155,7 @@ public sealed class JournalDraft
     /// <summary>True when the button would save only the Mood: there is no text, but the marked face differs from the saved one.</summary>
     public bool SavesMoodOnly => string.IsNullOrWhiteSpace(Text) && MoodChanged;
 
-    /// <summary>After a change made elsewhere (the bell, a sync): follow the saved Mood, unless a face is marked here.</summary>
+    /// <summary>After a change made elsewhere (the Today page, a sync): follow the saved Mood, unless a face is marked here.</summary>
     public void Refresh()
     {
         if (Marked == shown) ShowSaved();
@@ -191,11 +197,10 @@ public sealed class HabitEditor
     /// <param name="culture">How amounts are written in the fields.</param>
     /// <param name="shown">A Unit as the screens show it: the app's own default units are translated.</param>
     /// <param name="habitId">The Habit to edit; null for a new one.</param>
-    /// <param name="draft">What a new Habit starts from, e.g. <see cref="Tracker.DraftHabitFrom"/>.</param>
-    public HabitEditor(Tracker tracker, CultureInfo culture, Func<string, string> shown, Guid? habitId = null, NewHabit? draft = null)
+    public HabitEditor(Tracker tracker, CultureInfo culture, Func<string, string> shown, Guid? habitId = null)
     {
         (this.tracker, this.culture, id) = (tracker, culture, habitId);
-        var h = draft ?? new NewHabit("", 1, "time");
+        var h = new NewHabit("", 1, "time");
         if (habitId is { } existing)
         {
             // The Goal in force now, not the shown day's: a past day has its own, and a Bad day eases it.

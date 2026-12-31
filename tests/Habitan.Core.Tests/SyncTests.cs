@@ -38,7 +38,6 @@ public class SyncTests
         t.MainList().Select(h => $"{h.Name} {h.Amount} {h.Progress} {h.Habit.GroupId}")
             .Concat(t.ArchivedHabits().Select(h => $"archived {h.Habit.Name}"))
             .Concat(t.Groups().Select(g => $"group {g.Name} {g.Order}"))
-            .Concat(t.Scorecard().Select(e => $"entry {e.Text} {e.Rating} {e.Order}"))
             .Concat(t.Journal().Select(j => $"journal {j.Date} {j.Text}"))
             .Concat(t.Moods().OrderBy(m => m.Key).Select(m => $"mood {m.Key} {m.Value}"))
             .Append($"accent {t.Accent}")
@@ -112,26 +111,36 @@ public class SyncTests
     }
 
     [Fact]
-    public async Task Groups_scorecard_and_settings_take_the_latest_write_and_deletes_stick()
+    public async Task Groups_and_settings_take_the_latest_write_and_deletes_stick()
     {
         var water = await SharedHabit();
         var morning = a.T.CreateGroup("Morning"); Later();
-        a.T.AddEntry("Evening walk", Rating.Positive); Later();
         await SyncBoth();
 
         a.T.SetAccent(Accent.Jade); Later();
         b.T.SetAccent(Accent.Amber); Later();
         b.T.RenameGroup(morning, "Mornings"); Later();
         a.T.DeleteGroup(morning); Later();               // a delete beats a later-synced rename
-        b.T.EditEntry(b.T.Scorecard().Single().Id, "Evening walk", Rating.Neutral); Later();
         a.T.Archive(water); Later();
         await SyncBoth();
 
         Assert.Equal(Accent.Amber, a.T.Accent);
         Assert.Empty(a.T.Groups());
-        Assert.Equal(Rating.Neutral, a.T.Scorecard().Single().Rating);
         Assert.Single(b.T.ArchivedHabits());
         Assert.Equal(Snapshot(a.T), Snapshot(b.T));
+    }
+
+    [Fact]
+    public async Task Scorecard_entries_from_before_it_was_removed_are_deleted_for_good_on_every_device()
+    {
+        // As a version that still had the Scorecard left it.
+        a.Log.Append(new EntryUpserted(clock.Now, new ScorecardEntry(Guid.NewGuid(), "Phone in bed", Rating.Negative, 0)) { Device = "A" }); Later();
+        await SyncBoth();
+        await SyncBoth();
+
+        Assert.DoesNotContain(a.Log.Load(), o => o is EntryUpserted);
+        Assert.DoesNotContain(b.Log.Load(), o => o is EntryUpserted);
+        Assert.Contains(a.Log.Load(), o => o is EntryDeleted); // the tombstone stays, so it can't come back
     }
 
     [Fact]

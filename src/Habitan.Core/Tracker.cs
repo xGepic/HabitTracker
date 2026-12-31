@@ -8,7 +8,6 @@ public sealed class Tracker
     readonly string device;
     readonly Dictionary<Guid, Habit> habits = [];
     readonly Dictionary<Guid, Group> groups = [];
-    readonly Dictionary<Guid, ScorecardEntry> entries = [];
     readonly List<GoalVersion> goals = [];
     readonly List<CheckIn> checkIns = []; // in recording order, so ties on RecordedAt go to the later one
     readonly HashSet<Guid> live = [];
@@ -33,12 +32,15 @@ public sealed class Tracker
     // shortcut: trusts each device's clock; a device with a clock far off could win or lose edits it shouldn't.
     public void Reload()
     {
-        habits.Clear(); groups.Clear(); entries.Clear(); goals.Clear(); checkIns.Clear();
+        habits.Clear(); groups.Clear(); goals.Clear(); checkIns.Clear();
         live.Clear(); journal.Clear(); tombstones.Clear(); moods.Clear(); pauses.Clear(); badDays.Clear();
         (Accent, Language, Theme) = (default, Language.German, Theme.Dark); // the defaults until the user chooses
         var ops = log.Load().OrderBy(o => o.At).ThenBy(o => o.Device, StringComparer.Ordinal).ToList();
         foreach (var op in ops) Apply(op);
         Purge(ops); // also removes deleted data that arrived from another device
+        // The Scorecard is gone: whatever a log still holds of it, also from a device on an older version, is deleted for good everywhere.
+        foreach (var id in ops.OfType<EntryUpserted>().Select(e => e.Entry.Id).Where(id => !tombstones.Contains(id)).Distinct().ToList())
+            Record(new EntryDeleted(clock.Now, id));
     }
 
     /// <summary>Removes every Op holding data that a tombstone deleted, keeping the tombstones sync needs.</summary>
@@ -216,13 +218,6 @@ public sealed class Tracker
         .OrderBy(h => GroupOf(h) is { } g ? groups[g].Order : -1).ThenBy(h => h.Order).ThenBy(h => h.Created)
         .Select(h => Progress(h, day ?? Today))];
 
-    /// <summary>Today's open work: active Build Habits not yet Met in their current Period, daily first, in main-list order.</summary>
-    public IReadOnlyList<HabitProgress> StillToDo() => [.. MainList()
-        .Where(p => !p.IsBreak && p.State is not (PeriodState.Met or PeriodState.Paused)).OrderBy(p => p.Habit.Period)];
-
-    /// <summary>The bell's count: <see cref="StillToDo"/>, plus today's Mood until it is picked (ticket 29).</summary>
-    public int OpenToday() => StillToDo().Count + (MoodOn(Today) == null ? 1 : 0);
-
     // ---- Groups ----
 
     public IReadOnlyList<Group> Groups() => [.. groups.Values.OrderBy(g => g.Order)];
@@ -271,40 +266,6 @@ public sealed class Tracker
 
     static string GroupName(string name) =>
         string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A Group needs a name.") : name.Trim();
-
-    // ---- Scorecard ----
-
-    public IReadOnlyList<ScorecardEntry> Scorecard() => [.. entries.Values.OrderBy(e => e.Order)];
-
-    public Guid AddEntry(string text, Rating rating = Rating.Neutral)
-    {
-        var e = new ScorecardEntry(Guid.NewGuid(), EntryText(text), rating, entries.Count == 0 ? 0 : entries.Values.Max(x => x.Order) + 1);
-        Record(new EntryUpserted(clock.Now, e));
-        return e.Id;
-    }
-
-    public void EditEntry(Guid id, string text, Rating rating) =>
-        Record(new EntryUpserted(clock.Now, entries[id] with { Text = EntryText(text), Rating = rating }));
-
-    public void MoveEntry(Guid id, int index)
-    {
-        foreach (var (e, i) in MoveTo(Scorecard(), entries[id], index, (e, o) => e.Order == o))
-            Record(new EntryUpserted(clock.Now, e with { Order = i }));
-    }
-
-    public void DeleteEntry(Guid id)
-    {
-        if (entries.ContainsKey(id)) Record(new EntryDeleted(clock.Now, id));
-    }
-
-    /// <summary>A new Habit for the editor to finish: a negative entry becomes a Break Habit, the others Build. The entry stays.</summary>
-    public NewHabit DraftHabitFrom(Guid entryId)
-    {
-        var e = entries[entryId];
-        return e.Rating == Rating.Negative
-            ? new NewHabit(e.Text, 0, "times", Direction: Direction.Break)
-            : new NewHabit(e.Text, 1, "time");
-    }
 
     // ---- Journal ----
 
@@ -362,9 +323,6 @@ public sealed class Tracker
 
     static string JournalText(string text) =>
         string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("A Journal entry needs some text.") : text.Trim();
-
-    static string EntryText(string text) =>
-        string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("A Scorecard entry needs some text.") : text.Trim();
 
     /// <summary>The Habit's Group, or null if it has none or its Group was deleted.</summary>
     Guid? GroupOf(Habit h) => h.GroupId is { } g && groups.ContainsKey(g) ? g : null;
@@ -512,8 +470,6 @@ public sealed class Tracker
                 break;
             case GroupUpserted g: groups[g.Group.Id] = g.Group; break;
             case GroupDeleted g: groups.Remove(g.GroupId); break;
-            case EntryUpserted e: entries[e.Entry.Id] = e.Entry; break;
-            case EntryDeleted e: entries.Remove(e.EntryId); break;
             case AccentSet a: Accent = a.Accent; break;
             case LanguageSet l: Language = l.Language; break;
             case ThemeSet t: Theme = t.Theme; break;

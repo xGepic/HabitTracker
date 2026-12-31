@@ -28,9 +28,11 @@
                 <HeatWall Cells="Cells(period)" Period="period" Today="Tracker.Today" Glaze="var(--acc)" LegendEnd="100%" />
             </div>
         }
-        @* Mood by weekday (ticket 39). The Mood over time is a graph on the Journal page. *@
+        @* The Mood over time, as on the Journal page, and by weekday (ticket 39). *@
         <div class="map">
             <h2>@T("Mood")</h2>
+            <h3>@T("Last 12 weeks")</h3>
+            <MoodGraph Moods="Tracker.Moods()" Today="Tracker.Today" />
             <h3>@T("By weekday")</h3>
             <div class="wkmood">
                 @foreach (var w in weekdays)

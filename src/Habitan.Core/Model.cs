@@ -83,7 +83,7 @@ public enum Theme { Light, Dark, Automatic }
 
 public enum Rating { Positive, Neutral, Negative }
 
-/// <summary>An existing behaviour on the Scorecard, honestly rated.</summary>
+/// <summary>An entry of the Scorecard, which the app no longer has. Kept so a log written before still reads; <see cref="Tracker.Reload"/> deletes them.</summary>
 public sealed record ScorecardEntry(Guid Id, string Text, Rating Rating, int Order);
 
 public sealed record ArchivedHabit(Habit Habit, int CheckIns);

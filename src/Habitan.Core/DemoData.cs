@@ -23,11 +23,6 @@ public static class DemoData
         var coffee = t.CreateHabit(new NewHabit("Kaffee", 2, "Tassen", Direction: Direction.Break, Icon: "coffee"));
         var save = t.CreateHabit(new NewHabit("Sparen", 200, "€", Step: 50, Period: Period.Month, Icon: "wallet", Glaze: "moss"));
 
-        t.AddEntry("Wecker sofort ausmachen", Rating.Positive);
-        t.AddEntry("Handy im Bett", Rating.Negative);
-        t.AddEntry("Kaffee nach 15 Uhr", Rating.Negative);
-        t.AddEntry("Zähne putzen", Rating.Neutral);
-
         string[] notes = ["Heute fiel es leicht.", "Müde, aber durchgezogen.", "Guter Lauf am Fluss.", "Zu viel Kaffee im Büro.",
             "Endlich das Buch fertig.", "Stressiger Tag, trotzdem kurz meditiert.", "Sonntag: alles in Ruhe."];
 

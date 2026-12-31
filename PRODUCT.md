@@ -18,7 +18,7 @@ One person, the owner. They track their own habits *Atomic Habits*-style on an A
 
 ## Product Purpose
 
-A personal habit tracker for daily, weekly and monthly Habits, both Build and Break. It has never-miss-twice Streaks, Habit Stack cues, a Scorecard and heat maps, and syncs through OneDrive with no effort from the user. Success means it replaces Table Habit, which works fine but doesn't look good. Full scope: docs/spec-v1.md. Vocabulary: GLOSSARY.md.
+A personal habit tracker for daily, weekly and monthly Habits, both Build and Break. It has never-miss-twice Streaks, Habit Stack cues and heat maps, and syncs through OneDrive with no effort from the user. Success means it replaces Table Habit, which works fine but doesn't look good. Full scope: docs/spec-v1.md. Vocabulary: GLOSSARY.md.
 
 ## Positioning
 
@@ -26,7 +26,7 @@ It is built around the *Atomic Habits* method rather than generic task-ticking:
 - Habits have Periods with no due dates.
 - Habits can be built or broken.
 - Streaks forgive a single miss, and single misses are never flagged.
-- Habit Stacks and a Scorecard are built in.
+- Habit Stacks are built in.
 
 Amounts log in one tap.
 

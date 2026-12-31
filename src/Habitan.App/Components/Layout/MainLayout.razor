@@ -6,13 +6,9 @@
 @inject SyncService Sync
 @inject OneDriveAccount Account
 
-<div class="app" data-screen="@(Path == "" ? "today" : null)">
+<div class="app" data-screen="@(Path == "habits" ? "habits" : null)">
     <nav class="rail" aria-label="@T("Main")">
         <div class="brand">Habitan</div>
-        @{ var todo = Tracker.StillToDo(); var noMood = Tracker.MoodOn(Tracker.Today) == null; var open = Tracker.OpenToday(); }
-        <button class="bell" aria-expanded="@todoOpen" aria-label="@T("Still to do today: {0}", open)" @onclick="() => todoOpen = !todoOpen">
-            <svg class="i" aria-hidden="true"><use href="#i-bell" /></svg>@if (open > 0) { <span class="badge" aria-hidden="true">@open</span> }
-        </button>
         @foreach (var (path, icon, label) in Tabs)
         {
             <button class="tab" aria-current="@(Current(path) ? "page" : null)" @onclick="() => Nav.NavigateTo(path)"><svg class="i" aria-hidden="true"><use href="#i-@icon" /></svg>@label</button>
@@ -26,103 +22,29 @@
     </nav>
     @Body
 </div>
-@if (todoOpen)
-{
-    <div class="todo-scrim" @onclick="() => todoOpen = false"></div>
-    <div class="todo" role="dialog" aria-labelledby="todo-h">
-        <h2 class="cap" id="todo-h">@T("Still to do today")</h2>
-        @if (noMood)
-        {
-            @* Ticket 29: today's Mood is one open item until it is picked. *@
-            <div class="tmood">
-                <span class="t">@T("How was today?")</span>
-                <div class="moods" role="group" aria-label="@T("Mood")">
-                    @foreach (var m in Faces)
-                    {
-                        <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(Tracker.Today, m)">@Face(m)</button>
-                    }
-                </div>
-            </div>
-        }
-        @if (open == 0)
-        {
-            <p class="s">@T("Nothing left for today.")</p>
-        }
-        @if (todo.Count > 0)
-        {
-            <div class="list">
-                @foreach (var p in todo)
-                {
-                    <div class="li" @key="p.Habit.Id">
-                        <button class="open" @onclick="() => OpenHabit(p.Habit.Id)">
-                            <div class="tile small" style="--c:@Ui.Glaze(p.Habit);--p:@Ui.Pct(p)"><span class="glaze"></span></div>
-                            <div class="grow"><div class="t">@p.Habit.Name</div><div class="s">@Ui.Meta(p, Tracker.Today)</div></div>
-                        </button>
-                        @if (p.IsCheckbox)
-                        {
-                            @* Ticket 28: a checkbox Habit is logged right here; the panel stays open. *@
-                            <button class="iconbtn" aria-label="@T("Mark {0} done", p.Habit.Name)" @onclick="() => CheckOff(p)"><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></button>
-                        }
-                    </div>
-                }
-            </div>
-        }
-    </div>
-}
-<div class="toast @(toast != null ? "on" : "")" role="status"><span>@toast</span></div>
+<Toast @ref="toast" />
 <div class="ptr" aria-hidden="true">@(pulled && Sync.State == SyncState.Syncing ? T("Syncing…") : T("Release to sync"))</div>
 
 @code {
     static (string Path, string Icon, string Label)[] Tabs =>
     [
-        ("", "calendar-days", T("Today")), ("maps", "grid-3x3", T("Heat maps")), ("scorecard", "clipboard-list", T("Scorecard")),
+        ("", "calendar-days", T("Today")), ("habits", "clipboard-list", T("Habits")), ("maps", "grid-3x3", T("Heat maps")),
         ("journal", "book-open", T("Journal")), ("settings", "settings", T("Settings")),
     ];
 
-    bool todoOpen;
-
-    // ---- a milestone reached from the bell (ticket 44) shows here, as Today shows its own; so does how a Sync now went ----
-    string? toast;
-    CancellationTokenSource? toastTimer;
-
-    void CheckOff(HabitProgress p)
-    {
-        var milestone = Milestones.Log(Tracker, p.Habit.Id);
-        if (milestone is { } m) ShowToast(T("{2}: {0} {1} in a row", m, Ui.StreakUnit(p.Habit.Period, m), p.Habit.Name));
-    }
-
-    async void ShowToast(string text)
-    {
-        toast = text;
-        StateHasChanged();
-        toastTimer?.Cancel();
-        toastTimer = new CancellationTokenSource();
-        try
-        {
-            await Task.Delay(4000, toastTimer.Token);
-            toast = null;
-            StateHasChanged();
-        }
-        catch (TaskCanceledException) { }
-    }
-
-    void OpenHabit(Guid id)
-    {
-        todoOpen = false;
-        Nav.NavigateTo($"?open={id}");
-    }
+    Toast? toast; // how a Sync now went
 
     string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
 
-    // The archive and Info live under Settings, so Settings stays lit there.
-    bool Current(string path) => Path == path || (path == "settings" && Path is "archive" or "info");
+    // The archive lives under Settings, so Settings stays lit there.
+    bool Current(string path) => Path == path || (path == "settings" && Path == "archive");
 
     protected override void OnInitialized()
     {
         Ui.SetLanguage(Tracker.Language); // before any page renders
         Nav.LocationChanged += OnLocationChanged;
         Sync.Merged += OnChanged;
-        Tracker.Changed += OnChanged; // the bell's count follows every Check-in
+        Tracker.Changed += OnChanged;
         Sync.StatusChanged += OnStatus;
         Connectivity.Current.ConnectivityChanged += OnConnectivity;
     }
@@ -156,7 +78,7 @@
     async Task SyncNow()
     {
         await StartSyncAsync();
-        ShowToast(Sync.State switch
+        toast?.Show(Sync.State switch
         {
             SyncState.Offline => T("Offline. Changes are kept and sent when you're back online."),
             SyncState.Failed => T("Sync failed: {0}", Sync.Error),
@@ -173,7 +95,7 @@
         if (Sync.UpdateNeeded && !toldUpdate)
         {
             toldUpdate = true;
-            ShowToast(T("Another device runs a newer version of Habitan. Update this one to get all of its changes."));
+            toast?.Show(T("Another device runs a newer version of Habitan. Update this one to get all of its changes."));
         }
         StateHasChanged();
     });

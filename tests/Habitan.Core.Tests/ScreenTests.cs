@@ -8,18 +8,26 @@ public class ScreenTests
     Tracker? tracker;
     static readonly DateOnly Sat = new(2026, 12, 12);
 
-    // ---- bell ----
+    // ---- Today: what is still to do ----
 
     [Fact]
-    public void The_bell_counts_open_Habits_and_a_missing_Mood()
+    public void A_Habit_a_tap_just_Met_stays_open_until_the_next_tap_so_it_can_be_untapped()
     {
-        T.CreateHabit(new NewHabit("Read", 1, "time"));
-        Assert.Equal(2, T.OpenToday());
-        T.SetMood(Sat, Mood.Good);
-        Assert.Equal(1, T.OpenToday());
+        var read = T.CreateHabit(new NewHabit("Read", 1, "time"));
+        T.CreateHabit(new NewHabit("Water", 2, "L"));
+        var list = new TodayList(T);
+
+        list.Tap(list.Open[0]);
+        Assert.Equal(["Read", "Water"], list.Open.Select(r => r.Name)); // Met, and still there
+        list.Tap(list.Open[0]);                                         // a checkbox: the second tap unchecks it
+        Assert.Equal(0, T.ProgressOn(read, Sat).Progress);
+
+        list.Tap(list.Open[0]);
+        list.Tap(list.Open[1]);
+        Assert.Equal(["Water"], list.Open.Select(r => r.Name));
     }
 
-    // ---- Today ----
+    // ---- Habits ----
 
     [Fact]
     public void A_tap_that_reaches_the_Goal_fires_once_and_Undo_takes_it_back()
@@ -146,8 +154,8 @@ public class ScreenTests
 
     // ---- Habit editor ----
 
-    HabitEditor Editor(Guid? id = null, NewHabit? draft = null, string culture = "") =>
-        new(T, System.Globalization.CultureInfo.GetCultureInfo(culture), u => u == "time" ? "Mal" : u, id, draft);
+    HabitEditor Editor(Guid? id = null, string culture = "") =>
+        new(T, System.Globalization.CultureInfo.GetCultureInfo(culture), u => u == "time" ? "Mal" : u, id);
 
     [Fact]
     public void A_new_Habit_starts_from_the_defaults_and_takes_a_comma_as_the_decimal_mark()
@@ -162,13 +170,6 @@ public class ScreenTests
         Assert.False(e.IsNew);
         var p = T.ProgressOn(id, Sat);
         Assert.Equal(("Water", 1.5m, "L", 0.25m), (p.Name, p.Amount, p.Unit, p.Habit.Step));
-    }
-
-    [Fact]
-    public void A_Scorecard_entry_opens_as_a_draft()
-    {
-        var e = Editor(draft: T.DraftHabitFrom(T.AddEntry("Check phone on waking", Rating.Negative)));
-        Assert.Equal(("Check phone on waking", Direction.Break, "0"), (e.Name, e.Direction, e.Amount));
     }
 
     [Fact]

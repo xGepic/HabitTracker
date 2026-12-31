@@ -1,4 +1,4 @@
-@page "/"
+@page "/habits"
 @inject NavigationManager Nav
 @inherits SyncedPage
 @inject Tracker Tracker
@@ -177,7 +177,7 @@
             <label class="field">
                 <span>@T("Challenge until")</span>
                 <input class="input" type="date" min="@Tracker.Today.ToString("yyyy-MM-dd")" @bind="form.Ends">
-                <small>@T("Optional. After this day the habit leaves Today and shows its result.") <button type="button" class="link" @onclick="() => form.Ends = Tracker.Today.AddDays(29)">@T("30 days")</button></small>
+                <small>@T("Optional. After this day the habit leaves the list and shows its result.") <button type="button" class="link" @onclick="() => form.Ends = Tracker.Today.AddDays(29)">@T("30 days")</button></small>
             </label>
             <div class="field" id="e-glaze">
                 <span>@T("Colour")</span>
@@ -221,7 +221,7 @@
     }
     else if (mode == Side.Groups)
     {
-        <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Today")</button>
+        <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Habits")</button>
         <h2>@T("Groups")</h2>
         <p class="sub" style="margin-bottom:18px">@T("Deleting a Group keeps its Habits; they become ungrouped.")</p>
         <div class="list" data-sort-list="groups">
@@ -253,7 +253,7 @@
         var (stats, siblings) = (Tracker.Stats(d.Id), rows.Where(r => r.Habit.GroupId == d.Habit.GroupId).ToList());
         var index = siblings.FindIndex(r => r.Id == d.Id);
         var checkIns = Tracker.CheckIns(d.Id, Day);
-        <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Today")</button>
+        <button class="back" @onclick="CloseSide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left" /></svg>@T("Habits")</button>
         <div class="dhead">
             <div class="@Ui.TileClass(d)" style="--c:@Ui.Glaze(d.Habit);--p:@Ui.Pct(d)"><TileInner H="d" Notches="false" /></div>
             <div><h2>@d.Name</h2><div class="dmeta">@Ui.Name(d.Habit.Direction), @Ui.Adjective(d.Habit.Period).ToLower(Ui.Culture)<br>@(d.IsBreak ? T("Limit") : T("Goal")) @Ui.Num(d.Amount) @Ui.Unit(d.Unit), @T("Step") @Ui.Num(d.Habit.Step) @Ui.Unit(d.Unit)@if (d.Stretch is { } st)
@@ -351,10 +351,7 @@
 
 <KilnFiring />
 
-<div class="toast @(toast != null ? "on" : "")" role="status">
-    <span>@toast</span>
-    @if (undoable) { <button @onclick="UndoLast"><svg class="i" aria-hidden="true" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button> }
-</div>
+<Toast @ref="toast" />
 
 @code {
     TodayList list = null!;
@@ -364,7 +361,6 @@
     DateOnly today => list.Today;
     DateOnly Day => list.Day;
 
-    [SupplyParameterFromQuery] public Guid? Draft { get; set; }
     [SupplyParameterFromQuery] public bool Groups { get; set; }
     [SupplyParameterFromQuery] public Guid? Open { get; set; }
 
@@ -375,16 +371,15 @@
         list = new TodayList(Tracker) { HideDone = Ui.HideDone };
         (pauseFrom, pauseTo) = (Tracker.Today, Tracker.Today.AddDays(6));
         base.OnInitialized();
-        if (Draft is { } entry) OpenEditor(null, Tracker.DraftHabitFrom(entry)); // a Scorecard entry turned into a Habit
-        else if (Groups) OpenGroups();
+        if (Groups) OpenGroups();
     }
 
-    // The bell links here with ?open=<habit>, also while Today is showing, so this runs on every navigation.
+    // The Today page links here with ?open=<habit>.
     protected override void OnParametersSet()
     {
         if (Open is not { } id) return;
         if (rows.Any(r => r.Id == id)) OpenDetail(id);
-        Nav.NavigateTo("", replace: true); // drop the query, so tapping the same Habit again opens it again
+        Nav.NavigateTo("habits", replace: true); // drop the query, so a back step doesn't open it again
     }
 
     void Refresh() => list.Refresh();
@@ -427,42 +422,14 @@
         if (e.Key == "Enter" && e.ShiftKey) { held = true; OpenSheet(h); }
     }
 
-    void Logged(HabitProgress h, decimal? amount)
-    {
-        var (n, unit) = (Ui.Num(amount ?? h.Habit.Step), Ui.Unit(h.Unit));
-        ShowToast(list.Milestone is { } m ? T("{2}: {0} {1} in a row", m, Ui.StreakUnit(h.Habit.Period, m), h.Name) // ticket 44
-            : h.IsBreak ? T("{2}: logged {0} {1}", n, unit, h.Name) : T("{2}: added {0} {1}", n, unit, h.Name), undoable: true);
-    }
-
-    void UndoLast()
-    {
-        list.Undo();
-        toast = null;
-    }
+    void Logged(HabitProgress h, decimal? amount) => toast.Show(Ui.Logged(h, amount, list.Milestone), list.Undo);
 
     string TapLabel(HabitProgress h) => h.IsCheckbox
         ? (h.State == PeriodState.Met ? T("{0}: mark not done. Hold to enter an amount", h.Name) : T("{0}: mark done. Hold to enter an amount", h.Name))
         : h.IsBreak ? T("{0}: log {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit))
         : T("{0}: add {1} {2}. Hold to enter an amount", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit));
 
-    // ---- toast ----
-    string? toast;
-    bool undoable; // only a log can be undone; an archive or graduation is undone by Restore in the archive
-    CancellationTokenSource? toastTimer;
-
-    async void ShowToast(string message, bool undoable = false)
-    {
-        (toast, this.undoable) = (message, undoable);
-        toastTimer?.Cancel();
-        toastTimer = new CancellationTokenSource();
-        try
-        {
-            await Task.Delay(4000, toastTimer.Token);
-            toast = null;
-            StateHasChanged();
-        }
-        catch (TaskCanceledException) { }
-    }
+    Toast toast = null!; // only a log can be undone; an archive or graduation is undone by Restore in the archive
 
     // ---- long-press sheet ----
     HabitProgress? sheet;
@@ -517,10 +484,10 @@
 
     void OpenDetail(Guid id) => (detailId, mode, sideOpen) = (id, Side.Detail, true);
 
-    void OpenEditor(Guid? id, NewHabit? draft = null)
+    void OpenEditor(Guid? id)
     {
         (error, mode, sideOpen) = (null, Side.Editor, true);
-        form = new HabitEditor(Tracker, Ui.Culture, Ui.Unit, id, draft);
+        form = new HabitEditor(Tracker, Ui.Culture, Ui.Unit, id);
     }
 
     void ArchiveHabit(Habit h)
@@ -528,7 +495,7 @@
         Tracker.Archive(h.Id);
         Refresh();
         CloseSide();
-        ShowToast(T("Archived {0}. Its history is kept in Settings.", h.Name));
+        toast.Show(T("Archived {0}. Its history is kept in Settings.", h.Name));
     }
 
     void Graduate(Habit h)
@@ -536,7 +503,7 @@
         Tracker.Graduate(h.Id);
         Refresh();
         CloseSide();
-        ShowToast(T("{0} graduated to the Hall of Fame.", h.Name));
+        toast.Show(T("{0} graduated to the Hall of Fame.", h.Name));
     }
 
     string FormPlan() => string.Join(' ', new[] { form.Cue, form.Place }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } plan ? plan : "…";
@@ -559,7 +526,7 @@
     }
 
     // ---- reorder by dragging a grip (ticket 41): index.html's habitanSort follows the pointer, mouse or touch ----
-    DotNetObjectReference<Home>? self;
+    DotNetObjectReference<Habits>? self;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

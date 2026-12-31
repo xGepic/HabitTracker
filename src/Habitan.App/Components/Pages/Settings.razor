@@ -34,16 +34,16 @@
             </div>
         </div>
         <div class="map">
-            <h2>@T("Habits on Today")</h2>
+            <h2>@T("Habits view")</h2>
             <p>@T("As a list with all details, or as a grid of tiles so more fit on the screen. Only on this device.")</p>
-            <div class="seg" role="radiogroup" aria-label="@T("Habits on Today")">
+            <div class="seg" role="radiogroup" aria-label="@T("Habits view")">
                 <label><input type="radio" name="grid" checked="@(!Ui.Grid)" @onchange="() => Ui.Grid = false"><span>@T("List")</span></label>
                 <label><input type="radio" name="grid" checked="@Ui.Grid" @onchange="() => Ui.Grid = true"><span>@T("Grid")</span></label>
             </div>
         </div>
         <div class="map">
             <h2>@T("Done habits")</h2>
-            <p>@T("Hide habits on Today once they are done, so only what is still open shows. Only on this device.")</p>
+            <p>@T("Hide habits on the Habits page once they are done, so only what is still open shows. Only on this device.")</p>
             <div class="seg" role="radiogroup" aria-label="@T("Done habits")">
                 <label><input type="radio" name="done" checked="@(!Ui.HideDone)" @onchange="() => Ui.HideDone = false"><span>@T("Show")</span></label>
                 <label><input type="radio" name="done" checked="@Ui.HideDone" @onchange="() => Ui.HideDone = true"><span>@T("Hide")</span></label>
@@ -72,9 +72,8 @@
             @if (error != null) { <p class="field err" role="alert">@error</p> }
         </div>
         <div class="list">
-            <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("/?groups=true")'>@T("Edit")</button></div>
+            <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("habits?groups=true")'>@T("Edit")</button></div>
             <div class="li"><div class="grow"><div class="t">@T("Archived habits")</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? T("1 habit, history kept") : T("{0} habits, history kept", n))</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>@T("Open")</button></div>
-            <div class="li"><div class="grow"><div class="t">@T("Info")</div><div class="s">@T("What each tab is for and how to use it")</div></div><button class="link" @onclick='() => Nav.NavigateTo("info")'>@T("Open")</button></div>
         </div>
     </section>
 </main>

@@ -84,6 +84,14 @@ public static class Ui
         return h.State == PeriodState.Met && h.Stretch is { } s && !h.Stretched ? T("{0}, stretch {1}", meta, Num(s)) : meta;
     }
 
+    /// <summary>What the toast says after a Check-in: the Streak milestone it reached (ticket 44), or what was logged.</summary>
+    public static string Logged(HabitProgress h, decimal? amount, int? milestone)
+    {
+        var (n, unit) = (Num(amount ?? h.Habit.Step), Unit(h.Unit));
+        return milestone is { } m ? T("{2}: {0} {1} in a row", m, StreakUnit(h.Habit.Period, m), h.Name)
+            : h.IsBreak ? T("{2}: logged {0} {1}", n, unit, h.Name) : T("{2}: added {0} {1}", n, unit, h.Name);
+    }
+
     public static string Glaze(Habit h) => $"var(--g-{h.Glaze})";
 
     /// <summary>Fill level for the tile and ring.</summary>

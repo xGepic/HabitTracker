@@ -7,7 +7,7 @@ A personal habit tracker after *Atomic Habits*, for one person on an Android pho
 - **Build and break**: a habit to build reaches a goal (2 l of water); one to break stays under a limit (at most 2 coffees).
 - **Daily, weekly and monthly** habits. "3 times a week" means on any three days of the week.
 - **Streaks after "never miss twice"**: one missed period keeps the streak, two in a row reset it.
-- **Heatmaps, a scorecard, a journal and mood** for each day, and how mood and habits go together.
+- **A Today page with what is still open, heatmaps, a journal and mood** for each day, and how mood and habits go together.
 - **Pauses, bad days and two-minute versions**, so a holiday or a hard day costs no streak.
 - **German and English**, light and dark.
 

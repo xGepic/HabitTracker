@@ -10,10 +10,10 @@ Habitan verfolgt tägliche, wöchentliche und monatliche Gewohnheiten: solche, d
 
 - **Aufbauen und Ablegen.** Eine Gewohnheit zum Aufbauen erreicht ein Ziel (2 l Wasser); eine zum Ablegen bleibt unter einem Limit (höchstens 2 Kaffee).
 - **Zeiträume ohne Fälligkeit.** „3-mal pro Woche" heißt: an drei beliebigen Tagen der Woche.
+- **Heute** zeigt beim Öffnen, was noch offen ist; unter **Gewohnheiten** stehen alle.
 - **Eintragen mit einem Tipp.** Ein Tipp zählt einen Schritt, langes Drücken nimmt eine beliebige Menge und eine Notiz. Frühere Tage lassen sich nachtragen.
 - **Serien nach „Never miss twice".** Ein verfehlter Zeitraum lässt die Serie bestehen, zwei in Folge setzen sie zurück. Einzelne Aussetzer werden nie hervorgehoben.
 - **Heatmaps** pro Gewohnheit und insgesamt, für Tage, Wochen und Monate.
-- **Scorecard** der bestehenden Verhaltensweisen; aus jedem Eintrag kann eine Gewohnheit werden.
 - **Tagebuch und Stimmung** für jeden Tag, mit einem Blick darauf, wie Stimmung und Gewohnheiten zusammenhängen.
 - **Pausen, schlechte Tage und Zwei-Minuten-Versionen**, damit ein Urlaub oder ein harter Tag keine Serie kostet.
 - **Bonusziele, Challenges und eine Ruhmeshalle** für Gewohnheiten, die zur Routine geworden sind.

@@ -34,11 +34,11 @@ public class PauseAndReviewTests
         var read = Daily("Read", 1);
         var p = T.Pause(read, Sat.AddDays(-1), Sat);
         Assert.Equal(PeriodState.Met, T.ProgressOn(read, Sat.AddDays(-1)).State);
-        Assert.Empty(T.StillToDo());                                   // today is paused: nothing to do
+        Assert.Empty(new TodayList(T).Open);                                   // today is paused: nothing to do
 
         T.Unpause(p);
         Assert.Equal(PeriodState.InProgress, T.ProgressOn(read, Sat).State);
-        Assert.Single(T.StillToDo());
+        Assert.Single(new TodayList(T).Open);
     }
 
     [Fact]

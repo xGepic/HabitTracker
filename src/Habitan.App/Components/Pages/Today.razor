@@ -1,0 +1,73 @@
+@page "/"
+@inherits SyncedPage
+@inject Tracker Tracker
+@inject NavigationManager Nav
+
+@* What is still to do: tap a tile to log one Step. Everything else about a Habit is on the Habits page. *@
+<main class="main">
+    <section class="screen on" aria-labelledby="now-h">
+        <div class="appbar">Habitan</div>
+        <div class="head"><div><h1 id="now-h">@T("Today")</h1><div class="sub">@list.Today.ToString(T("dddd d MMMM"), Ui.Culture)</div></div></div>
+        @{ var (open, noMood) = (list.Open, Tracker.MoodOn(list.Today) == null); }
+        @if (noMood)
+        {
+            @* Today's Mood is one open item until it is picked. *@
+            <div class="group">
+                <div class="tmood">
+                    <span class="name">@T("How was today?")</span>
+                    <div class="moods" role="group" aria-label="@T("Mood")">
+                        @foreach (var m in Faces)
+                        {
+                            <button type="button" class="face" title="@MoodName(m)" aria-label="@MoodName(m)" @onclick="() => Tracker.SetMood(list.Today, m)">@Face(m)</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="group">
+            @foreach (var h in open)
+            {
+                <div class="row" style="--c:@Ui.Glaze(h.Habit)" @key="h.Id">
+                    <button class="@Ui.TileClass(h, list.IsFiring(h.Id))" style="--p:@Ui.Pct(h)"
+                            aria-label="@(h.IsCheckbox ? h.Name : T("{0}: add {1} {2}", h.Name, Ui.Num(h.Habit.Step), Ui.Unit(h.Unit)))"
+                            role="@(h.IsCheckbox ? "checkbox" : null)" aria-checked="@(h.IsCheckbox ? (h.State == PeriodState.Met ? "true" : "false") : null)"
+                            @onclick="() => Tap(h)">
+                        <TileInner H="h" />
+                    </button>
+                    <button class="open" @onclick='() => Nav.NavigateTo($"habits?open={h.Id}")'>
+                        <div class="name">@h.Name</div>
+                        <div class="meta">@Ui.Meta(h, list.Today)</div>
+                    </button>
+                </div>
+            }
+        </div>
+        @if (list.Rows.Count == 0)
+        {
+            <p class="empty">@T("No habits yet.") <button class="link gap" @onclick='() => Nav.NavigateTo("habits")'>@T("New habit")</button></p>
+        }
+        else if (!noMood && open.All(h => h.State == PeriodState.Met)) @* the one the last tap just Met is still listed *@
+        {
+            <p class="empty">@T("Nothing left for today.")</p>
+        }
+    </section>
+</main>
+
+<Toast @ref="toast" />
+
+@code {
+    TodayList list = null!;
+    Toast toast = null!;
+
+    protected override void OnInitialized()
+    {
+        list = new TodayList(Tracker);
+        base.OnInitialized();
+    }
+
+    protected override void Reload() => list.Refresh();
+
+    void Tap(HabitProgress h)
+    {
+        if (list.Tap(h)) toast.Show(Ui.Logged(h, null, list.Milestone), list.Undo); // false: a checkbox just Met was unchecked
+    }
+}

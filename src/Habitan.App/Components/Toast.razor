@@ -1,0 +1,32 @@
+@* One message at the bottom of the screen, gone after four seconds; with Undo when there is something to take back. *@
+<div class="toast @(text != null ? "on" : "")" role="status">
+    <span>@text</span>
+    @if (undo != null) { <button @onclick="Undo"><svg class="i" aria-hidden="true" style="vertical-align:-4px"><use href="#i-undo-2" /></svg> @T("Undo")</button> }
+</div>
+
+@code {
+    string? text;
+    Action? undo;
+    CancellationTokenSource? timer;
+
+    public async void Show(string message, Action? undo = null)
+    {
+        (text, this.undo) = (message, undo);
+        StateHasChanged();
+        timer?.Cancel();
+        timer = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(4000, timer.Token);
+            text = null;
+            StateHasChanged();
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    void Undo()
+    {
+        undo?.Invoke();
+        text = null;
+    }
+}

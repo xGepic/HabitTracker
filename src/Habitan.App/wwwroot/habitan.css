@@ -768,15 +768,15 @@ h3,
 }
 
 @media (min-width:1180px) {
-  .app:not([data-screen="today"]) {
+  .app:not([data-screen="habits"]) {
     grid-template-columns: 232px minmax(0, 1fr)
   }
 
-  .app:not([data-screen="today"]) .side {
+  .app:not([data-screen="habits"]) .side {
     display: none
   }
 
-  .app:not([data-screen="today"]) .main {
+  .app:not([data-screen="habits"]) .main {
     max-width: 1240px
   }
 }
@@ -1374,51 +1374,6 @@ textarea.input {
   font-size: 14px;
   color: var(--ink-2);
   width: 46px
-}
-
-.rate {
-  display: inline-flex;
-  gap: 2px;
-  background: var(--grout);
-  border-radius: 9px;
-  padding: 2px
-}
-
-.rate label {
-  position: relative
-}
-
-.rate input {
-  position: absolute;
-  opacity: 0
-}
-
-.rate span[aria-hidden] {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 30px;
-  border-radius: 7px;
-  font-weight: 800;
-  color: var(--ink-2)
-}
-
-.rate input:checked+span {
-  background: var(--bisque);
-  color: var(--ink);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 15%, transparent)
-}
-
-.rate input[value="pos"]:checked+span {
-  color: var(--g-jade)
-}
-
-.rate input[value="neg"]:checked+span {
-  color: var(--brk)
-}
-
-.rate input:focus-visible+span {
-  outline: 2px solid var(--acc)
 }
 
 .link {

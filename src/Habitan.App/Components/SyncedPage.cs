@@ -5,7 +5,7 @@ namespace Habitan.App.Components;
 
 /// <summary>
 /// A screen that re-reads the Tracker when a sync brings in another device's changes, or when something outside the
-/// page changes it (the bell's check-off and Mood). Only what the page cached is re-read, so a half-written entry or an
+/// page changes it. Only what the page cached is re-read, so a half-written entry or an
 /// open editor survives the update.
 /// </summary>
 public abstract class SyncedPage : ComponentBase, IDisposable

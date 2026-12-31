@@ -111,19 +111,8 @@ h1:focus {
 }
 
 /* list thumbnail, not a tap target */
-.addform {
-  padding: 12px 14px;
-  display: flex;
-  gap: 10px
-}
-
 .pageerr {
   margin: 0 20px 12px
-}
-
-form.inline {
-  display: flex;
-  gap: 8px
 }
 
 .link.gap {
@@ -134,7 +123,7 @@ form.inline {
   margin-top: 14px
 }
 
-/* Five tabs (Info opens from Settings): each column is as wide as its label, so "Einstellungen" fits on a 360px phone
+/* Five tabs: each column is as wide as its label, so "Einstellungen" fits on a 360px phone
    and none wraps. Sync now is the rail's alone, at its foot: a phone pulls the list down instead. */
 @media (max-width:859px) {
   .rail {
@@ -150,40 +139,6 @@ form.inline {
 
   .tab.sync {
     display: none
-  }
-
-  /* Scorecard: the text takes the row and the rating and buttons the next, so neither covers the other */
-  .li.score {
-    flex-wrap: wrap
-  }
-
-  .li.score .grow {
-    flex-basis: 100%
-  }
-
-  .li.score .rate {
-    margin-right: auto
-  }
-
-  /* a phone reorders by the grip alone; the arrows stay on wide screens, for the keyboard */
-  .li.score .move {
-    display: none
-  }
-
-  /* the grip joins the second row, before the delete button, at a size a thumb can hold */
-  .li.score .grip {
-    order: 1;
-    padding: 10px 14px
-  }
-
-  .li.score .iconbtn {
-    order: 2
-  }
-
-  /* its two links may wrap: both then start at the left edge */
-  .li.score .link {
-    margin: 4px 14px 0 0;
-    text-align: left
   }
 }
 
@@ -390,6 +345,11 @@ form.inline {
   fill: transparent
 }
 
+/* on the Heat maps page a heading follows */
+.map .mgraph {
+  margin-bottom: 14px
+}
+
 .mgraph .wrange {
   grid-column: 2;
   max-width: none;
@@ -460,108 +420,13 @@ form.inline {
   transform: none
 }
 
-/* Still to do (ticket 27): a bell floating above the tab bar on phones, beside the wordmark on wide screens */
-.bell {
-  position: absolute;
-  top: -56px;
-  right: 14px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-  background: var(--bisque);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 12%, transparent)
-}
-
-.bell .badge {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  background: var(--ink);
-  color: var(--bisque);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: center
-}
-
-.todo-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 30
-}
-
-.todo {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 140px;
-  z-index: 31;
-  max-height: 60vh;
-  overflow: auto;
-  background: var(--bisque);
-  border-radius: var(--r-panel);
-  padding: 14px 14px 6px;
-  box-shadow: 0 -8px 30px color-mix(in srgb, var(--shade) 18%, transparent)
-}
-
-.todo .cap {
-  margin: 0 0 8px
-}
-
-.todo .s {
-  color: var(--ink-2);
-  font-size: 14px
-}
-
-.todo .list {
-  margin: 0 0 8px
-}
-
-.todo .li .open {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  text-align: left
-}
-
+/* Today's Mood question, above the open Habits */
 .tmood {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 8px 20px;
   flex-wrap: wrap;
   padding: 6px 2px 12px
-}
-
-@media (min-width:860px) {
-  .bell {
-    top: 18px;
-    right: 14px;
-    box-shadow: none;
-    background: transparent
-  }
-
-  .bell:hover {
-    background: var(--grout)
-  }
-
-  .todo {
-    left: 20px;
-    right: auto;
-    bottom: auto;
-    top: 70px;
-    width: 340px;
-    box-shadow: 0 8px 30px color-mix(in srgb, var(--shade) 18%, transparent)
-  }
 }
 
 /* Dark mode (ticket 32): the same Glaze & Grout tokens on a dark wall. Accents are lifted for contrast, so accent fills take dark ink.
@@ -814,21 +679,6 @@ form.inline {
   margin-right: 0
 }
 
-.info h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px
-}
-
-.info ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  line-height: 1.5;
-  max-width: 70ch
-}
 /* Polish (Hallmark audit): a pressed state for every button, long heads wrap instead of overflowing */
 /* button.open only: the side panel is .side.open too, and moving it on every click inside made it jump */
 :is(.iconbtn:not([disabled]), .ghost, .primary, .link, .face, button.open):active {

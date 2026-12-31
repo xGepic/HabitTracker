@@ -224,9 +224,9 @@ A cool, desaturated ceramic neutral set carrying a small number of saturated gla
 
 Three tiers, switched at two breakpoints.
 
-- **Phone (below 860px):** one column, at most 620px wide and centred, with 20px gutters. A 72px bottom tab bar holds Today, Heat maps, Scorecard and Settings. The wordmark sits in a small app bar above the header. Habit detail and the editor open as a full-screen side sheet.
+- **Phone (below 860px):** one column, at most 620px wide and centred, with 20px gutters. A 72px bottom tab bar holds Today, Habits, Heat maps, Journal and Settings. The wordmark sits in a small app bar above the header. Habit detail and the editor open as a full-screen side sheet.
 - **Rail plus list (860px and up):** a 232px sticky left rail (wordmark, tabs, footer) and the content column with 32px side padding. The amount sheet becomes a centred 420px dialog. The toast sits 28px from the bottom.
-- **Rail, list and detail (1180px and up, Today only):** the columns become 232px, 420–560px and the rest, with a sticky bisque detail pane on the right (28px by 36px padding). On every other screen the pane is hidden and the main area spans the rest of the window up to 1240px. Heat map cards span that full main area.
+- **Rail, list and detail (1180px and up, Habits only):** the columns become 232px, 420–560px and the rest, with a sticky bisque detail pane on the right (28px by 36px padding). On every other screen the pane is hidden and the main area spans the rest of the window up to 1240px. Heat map cards span that full main area.
 
 Rhythm: screen headers take 28px of top padding; rows stack 8px apart; Groups are 18px apart; the week strip is a 7-column grid with a 5px gap; heat-map cells sit 3px apart. Every touch target is at least 44px (icon buttons 44px, tiles 56px, list rows 56px min).
 
@@ -266,7 +266,6 @@ Solid and tactile, never outlined in the accent.
 ### Chips
 - **Quick amounts:** grout pills (8px by 14px, 600 at 14px) that sink to bisque-sunk on hover.
 - **Segmented control:** a grout track with a 3px inset; the checked option lifts to bisque with ink text.
-- **Rating (Scorecard):** a three-way grout track; the checked segment is bisque, with positive in glaze-jade and negative in oxblood.
 
 ### Cards / Containers
 - **Corner Style:** 12px.
@@ -281,7 +280,7 @@ Solid and tactile, never outlined in the accent.
 - **Amount input:** 28px at 700 weight, with the unit beside it in ink-2.
 
 ### Navigation
-- **Phone:** a bisque bottom bar of five tabs (Info opens from Settings) with an icon over an 11px label, each column as wide as its label so the longest ("Einstellungen") fits at 360px, and each tab at least 44px wide. Inactive is ink-2 at 500; the active tab is accent at 700.
+- **Phone:** a bisque bottom bar of five tabs with an icon over an 11px label, each column as wide as its label so the longest ("Einstellungen") fits at 360px, and each tab at least 44px wide. Inactive is ink-2 at 500; the active tab is accent at 700.
 - **Rail:** the same tabs, laid out as 15px rows with a 12px icon gap and 10px radius. Hover shows grout; active shows accent-soft behind accent text. At its foot, once signed in, a Sync now row in the same style: the rail's stand-in for the phone's pull-to-sync.
 
 ### Habit Tile (signature)

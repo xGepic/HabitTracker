@@ -91,14 +91,10 @@ _Avoid_: Completed, done
 
 ## Self-assessment
 
-**Scorecard**:
-A list of the user's existing behaviours, each rated as positive, negative or neutral, used to notice habits before changing them.
-_Avoid_: Audit, review
-
 **Journal entry**:
 Free text the user writes about a day. It belongs to a date and is separate from any Habit; a day can have several.
 _Avoid_: Note (that is part of a Check-in), post, log
 
 **Mood**:
 How a day felt, one of five from Great to Awful, picked on the Journal. A day has at most one; it is separate from Journal entries.
-_Avoid_: Feeling, rating (that is the Scorecard's)
+_Avoid_: Feeling, rating
