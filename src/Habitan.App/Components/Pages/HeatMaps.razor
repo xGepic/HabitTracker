@@ -5,6 +5,19 @@
 <main class="main">
     <section class="screen on" aria-labelledby="maps-h">
         <div class="head"><div><h1 id="maps-h">@T("Heat maps")</h1><div class="sub">@T("How much of each kind of Habit was Met")</div></div></div>
+        @* The Mood over time, as on the Journal page, and by weekday (ticket 39). *@
+        <div class="map">
+            <h2>@T("Mood")</h2>
+            <h3>@T("Last 12 weeks")</h3>
+            <MoodGraph Moods="Tracker.Moods()" Today="Tracker.Today" />
+            <h3>@T("By weekday")</h3>
+            <div class="wkmood">
+                @foreach (var w in weekdays)
+                {
+                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@if (w.Average is { } a) { @Face(NearestMood(a)) }</b><span>@w.Average?.ToString("0.0", Ui.Culture)</span></div>
+                }
+            </div>
+        </div>
         @* Weekly review (ticket 38): this week so far against last week. Ticket 43: the arrows step back through earlier weeks. *@
         <div class="map">
             <div class="rhead">
@@ -28,19 +41,6 @@
                 <HeatWall Cells="Cells(period)" Period="period" Today="Tracker.Today" Glaze="var(--acc)" LegendEnd="100%" />
             </div>
         }
-        @* The Mood over time, as on the Journal page, and by weekday (ticket 39). *@
-        <div class="map">
-            <h2>@T("Mood")</h2>
-            <h3>@T("Last 12 weeks")</h3>
-            <MoodGraph Moods="Tracker.Moods()" Today="Tracker.Today" />
-            <h3>@T("By weekday")</h3>
-            <div class="wkmood">
-                @foreach (var w in weekdays)
-                {
-                    <div title="@T("{0} days", w.Days)"><span>@Ui.Culture.DateTimeFormat.GetAbbreviatedDayName(w.Day)</span><b>@if (w.Average is { } a) { @Face(NearestMood(a)) }</b><span>@w.Average?.ToString("0.0", Ui.Culture)</span></div>
-                }
-            </div>
-        </div>
         @* Mood and habits (ticket 21) *@
         <div class="map">
             <h2>@T("Mood and habits")</h2>

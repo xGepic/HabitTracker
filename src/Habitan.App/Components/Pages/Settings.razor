@@ -7,73 +7,83 @@
 <main class="main">
     <section class="screen on" aria-labelledby="set-h">
         <div class="head"><div><h1 id="set-h">@T("Settings")</h1></div></div>
-        <div class="map">
-            <h2>@T("Accent colour")</h2>
-            <p>@T("Colours the week strip, Met rims, heat maps and main buttons.")</p>
-            <div class="swatches" role="radiogroup" aria-label="@T("Accent")">
-                @foreach (var (accent, colour, name) in Swatches)
-                {
-                    <label><input type="radio" name="acc" checked="@(Tracker.Accent == accent)" @onchange="() => PickAccent(accent)"><span style="--c:@colour"></span><span class="sr">@name</span></label>
-                }
-            </div>
-        </div>
-        <div class="map">
-            <h2>@T("Appearance")</h2>
-            <div class="seg" role="radiogroup" aria-label="@T("Appearance")">
-                <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Light)" @onchange="() => PickTheme(Theme.Light)"><span>@T("Light")</span></label>
-                <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Dark)" @onchange="() => PickTheme(Theme.Dark)"><span>@T("Dark")</span></label>
-                <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Automatic)" @onchange="() => PickTheme(Theme.Automatic)"><span>@T("Automatic")</span></label>
-            </div>
-        </div>
-        <div class="map">
-            <h2>@T("Language")</h2>
-            @* Each language is named in itself, so it can be found whichever one is showing. *@
-            <div class="seg" role="radiogroup" aria-label="@T("Language")">
-                <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.English)" @onchange="() => PickLanguage(Language.English)"><span lang="en">English</span></label>
-                <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.German)" @onchange="() => PickLanguage(Language.German)"><span lang="de">Deutsch</span></label>
-            </div>
-        </div>
-        <div class="map">
-            <h2>@T("Habits view")</h2>
-            <p>@T("As a list with all details, or as a grid of tiles so more fit on the screen. Only on this device.")</p>
-            <div class="seg" role="radiogroup" aria-label="@T("Habits view")">
-                <label><input type="radio" name="grid" checked="@(!Ui.Grid)" @onchange="() => Ui.Grid = false"><span>@T("List")</span></label>
-                <label><input type="radio" name="grid" checked="@Ui.Grid" @onchange="() => Ui.Grid = true"><span>@T("Grid")</span></label>
-            </div>
-        </div>
-        <div class="map">
-            <h2>@T("Done habits")</h2>
-            <p>@T("Hide habits on the Habits page once they are done, so only what is still open shows. Only on this device.")</p>
-            <div class="seg" role="radiogroup" aria-label="@T("Done habits")">
-                <label><input type="radio" name="done" checked="@(!Ui.HideDone)" @onchange="() => Ui.HideDone = false"><span>@T("Show")</span></label>
-                <label><input type="radio" name="done" checked="@Ui.HideDone" @onchange="() => Ui.HideDone = true"><span>@T("Hide")</span></label>
-            </div>
-        </div>
-        <div class="map">
-            <h2>@T("OneDrive sync")</h2>
-            <p>@T("Keeps your phone and PC in step through your own OneDrive. Works offline; changes are sent when you're back online.")</p>
-            @if (!OneDriveAccount.Configured)
-            {
-                <p class="s">@T("This build has no Microsoft app registration yet, so sync is off.")</p>
-            }
-            else if (Account.UserName == null)
-            {
-                <button class="ghost" disabled="@busy" @onclick="SignIn">@T("Sign in with Microsoft")</button>
-            }
-            else
-            {
-                <p><b>@T("Signed in as {0}", Account.UserName)</b><br><span role="status">@Status</span></p>
-                @if (Sync.UpdateNeeded) { <p class="s" role="status">@T("Another device runs a newer version of Habitan. Update this one to get all of its changes.")</p> }
-                <div class="btnrow">
-                    <button class="ghost" disabled="@(busy || Sync.State == SyncState.Syncing)" @onclick="SyncNow">@T("Sync now")</button>
-                    <button class="link" disabled="@busy" @onclick="SignOut">@T("Sign out")</button>
+        @* Three groups of one-line rows: the name on the left, the choice on the right; on a narrow phone the choice wraps below. *@
+        <div class="sets">
+            <section>
+                <h2 class="cap">@T("Appearance")</h2>
+                <div class="list">
+                    <div class="li">
+                        <div class="grow"><div class="t">@T("Accent colour")</div></div>
+                        <div class="swatches" role="radiogroup" aria-label="@T("Accent colour")">
+                            @foreach (var (accent, colour, name) in Swatches)
+                            {
+                                <label><input type="radio" name="acc" checked="@(Tracker.Accent == accent)" @onchange="() => PickAccent(accent)"><span style="--c:@colour"></span><span class="sr">@name</span></label>
+                            }
+                        </div>
+                    </div>
+                    <div class="li">
+                        <div class="grow"><div class="t">@T("Theme")</div></div>
+                        <div class="seg" role="radiogroup" aria-label="@T("Theme")">
+                            <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Light)" @onchange="() => PickTheme(Theme.Light)"><span>@T("Light")</span></label>
+                            <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Dark)" @onchange="() => PickTheme(Theme.Dark)"><span>@T("Dark")</span></label>
+                            <label><input type="radio" name="theme" checked="@(Tracker.Theme == Theme.Automatic)" @onchange="() => PickTheme(Theme.Automatic)"><span>@T("Automatic")</span></label>
+                        </div>
+                    </div>
+                    <div class="li">
+                        <div class="grow"><div class="t">@T("Language")</div></div>
+                        @* Each language is named in itself, so it can be found whichever one is showing. *@
+                        <div class="seg" role="radiogroup" aria-label="@T("Language")">
+                            <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.English)" @onchange="() => PickLanguage(Language.English)"><span lang="en">English</span></label>
+                            <label><input type="radio" name="lang" checked="@(Tracker.Language == Language.German)" @onchange="() => PickLanguage(Language.German)"><span lang="de">Deutsch</span></label>
+                        </div>
+                    </div>
                 </div>
-            }
-            @if (error != null) { <p class="field err" role="alert">@error</p> }
-        </div>
-        <div class="list">
-            <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("habits?groups=true")'>@T("Edit")</button></div>
-            <div class="li"><div class="grow"><div class="t">@T("Archived habits")</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? T("1 habit, history kept") : T("{0} habits, history kept", n))</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>@T("Open")</button></div>
+            </section>
+            <section>
+                <h2 class="cap">@T("Habits")</h2>
+                <div class="list">
+                    <div class="li">
+                        <div class="grow"><div class="t">@T("View")</div><div class="s">@T("This device only")</div></div>
+                        <div class="seg" role="radiogroup" aria-label="@T("View")">
+                            <label><input type="radio" name="grid" checked="@(!Ui.Grid)" @onchange="() => Ui.Grid = false"><span>@T("List")</span></label>
+                            <label><input type="radio" name="grid" checked="@Ui.Grid" @onchange="() => Ui.Grid = true"><span>@T("Grid")</span></label>
+                        </div>
+                    </div>
+                    <div class="li">
+                        <div class="grow"><div class="t">@T("Done habits")</div><div class="s">@T("This device only")</div></div>
+                        <div class="seg" role="radiogroup" aria-label="@T("Done habits")">
+                            <label><input type="radio" name="done" checked="@(!Ui.HideDone)" @onchange="() => Ui.HideDone = false"><span>@T("Show")</span></label>
+                            <label><input type="radio" name="done" checked="@Ui.HideDone" @onchange="() => Ui.HideDone = true"><span>@T("Hide")</span></label>
+                        </div>
+                    </div>
+                    <div class="li"><div class="grow"><div class="t">@T("Groups")</div><div class="s">@(Tracker.Groups() is { Count: > 0 } g ? string.Join(", ", g.Select(x => x.Name)) : T("No groups yet"))</div></div><button class="link" @onclick='() => Nav.NavigateTo("habits?groups=true")'>@T("Edit")</button></div>
+                    <div class="li"><div class="grow"><div class="t">@T("Archived habits")</div><div class="s">@(Tracker.ArchivedHabits().Count is var n && n == 1 ? T("1 habit, history kept") : T("{0} habits, history kept", n))</div></div><button class="link" @onclick='() => Nav.NavigateTo("archive")'>@T("Open")</button></div>
+                </div>
+            </section>
+            <section>
+                <h2 class="cap">@T("OneDrive sync")</h2>
+                <div class="map">
+                    <p>@T("Keeps your phone and PC in step through your own OneDrive. Works offline; changes are sent when you're back online.")</p>
+                    @if (!OneDriveAccount.Configured)
+                    {
+                        <p class="s">@T("This build has no Microsoft app registration yet, so sync is off.")</p>
+                    }
+                    else if (Account.UserName == null)
+                    {
+                        <button class="ghost" disabled="@busy" @onclick="SignIn">@T("Sign in with Microsoft")</button>
+                    }
+                    else
+                    {
+                        <p><b>@T("Signed in as {0}", Account.UserName)</b><br><span role="status">@Status</span></p>
+                        @if (Sync.UpdateNeeded) { <p class="s" role="status">@T("Another device runs a newer version of Habitan. Update this one to get all of its changes.")</p> }
+                        <div class="btnrow">
+                            <button class="ghost" disabled="@(busy || Sync.State == SyncState.Syncing)" @onclick="SyncNow">@T("Sync now")</button>
+                            <button class="link" disabled="@busy" @onclick="SignOut">@T("Sign out")</button>
+                        </div>
+                    }
+                    @if (error != null) { <p class="field err" role="alert">@error</p> }
+                </div>
+            </section>
         </div>
     </section>
 </main>

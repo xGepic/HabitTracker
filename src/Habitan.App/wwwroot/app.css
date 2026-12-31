@@ -904,3 +904,35 @@ h2 {
     z-index: 1
   }
 }
+
+/* Settings: three groups of one-line rows. On a narrow phone a choice wraps below its name; a wide window puts the groups side by side. */
+.sets h2 {
+  margin: 0 20px 8px
+}
+
+.sets .li {
+  flex-wrap: wrap
+}
+
+.sets .li .grow {
+  flex: 1 1 64px
+}
+
+.sets .map p:first-child {
+  margin-top: 0
+}
+
+@media (min-width:1180px) {
+  .sets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    max-width: 1000px
+  }
+
+  /* Habits is the tall one: it takes the right column, and sync follows Appearance on the left */
+  .sets section:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2
+  }
+}
