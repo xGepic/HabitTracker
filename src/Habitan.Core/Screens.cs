@@ -39,6 +39,13 @@ public sealed class TodayList
     /// </summary>
     public IReadOnlyList<HabitProgress> Open => [.. Rows.Where(r => !r.IsBreak && (!IsDone(r) || firing.Contains(r.Id))).OrderBy(r => r.Habit.Period)];
 
+    /// <summary>
+    /// How far the Today page's to-dos are, 0 to 1: the average fill of the Build Habits that aren't Paused, each capped at
+    /// its Goal, so it is 1 exactly when <see cref="Open"/> has nothing left to do. Null when there are none.
+    /// </summary>
+    public decimal? Done => Rows.Where(r => !r.IsBreak && r.State != PeriodState.Paused).Select(r => Math.Min(r.Progress / r.Amount, 1)).ToList()
+        is { Count: > 0 } fills ? fills.Average() : null;
+
     static bool IsDone(HabitProgress r) => !r.IsBreak && r.State is PeriodState.Met or PeriodState.Paused;
 
     /// <summary>True for a Build Habit the last log took from not Met to Met, so its tile can glow once.</summary>

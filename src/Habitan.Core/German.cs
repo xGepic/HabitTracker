@@ -266,6 +266,8 @@ public static class German
         // Today: what is still to do
         ["Nothing left for today."] = "Für heute ist alles erledigt.",
         ["How was today?"] = "Wie war heute?",
+        ["Everything done"] = "Alles erledigt",
+        ["{0} done"] = "{0} erledigt",
         ["Save mood"] = "Stimmung speichern",
         ["No clear difference: {0}"] = "Kein klarer Unterschied: {0}",
         // Appearance

@@ -24,4 +24,21 @@ public class StillToDoTests
         Assert.Equal(["Water", "Gym"], open.Select(p => p.Habit.Name));
         Assert.Equal(0.5m, open[0].Progress);
     }
+
+    [Fact]
+    public void Done_is_the_average_fill_of_what_is_to_do_and_1_only_when_all_is_Met()
+    {
+        Assert.Null(new TodayList(T).Done);         // no Habits: nothing to show
+        var gym = T.CreateHabit(new NewHabit("Gym", 2, "times", Period: Period.Week));
+        var water = T.CreateHabit(new NewHabit("Water", 2, "L", 0.5m));
+        T.CreateHabit(new NewHabit("Coffee", 2, "coffees", Direction: Direction.Break)); // not a to-do
+        var read = T.CreateHabit(new NewHabit("Read", 1, "time"));
+        T.Pause(read, T.Today, T.Today);   // not due
+        T.LogCheckIn(water, 3);                     // over its Goal: counts as full, not more
+        T.LogCheckIn(gym);                          // 1 of 2
+
+        Assert.Equal(0.75m, new TodayList(T).Done);
+        T.LogCheckIn(gym);
+        Assert.Equal(1, new TodayList(T).Done);
+    }
 }

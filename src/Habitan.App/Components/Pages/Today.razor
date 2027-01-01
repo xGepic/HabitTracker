@@ -7,8 +7,26 @@
 <main class="main">
     <section class="screen on" aria-labelledby="now-h">
         <div class="appbar">Habitan</div>
-        <div class="head"><div><h1 id="now-h">@T("Today")</h1><div class="sub">@list.Today.ToString(T("dddd d MMMM"), Ui.Culture)</div></div></div>
         @{ var (open, noMood) = (list.Open, Tracker.MoodOn(list.Today) == null); }
+        <div class="head"><div><h1 id="now-h">@T("Today")</h1><div class="sub">@list.Today.ToString(T("dddd d MMMM"), Ui.Culture)</div></div>
+            @if (list.Done is { } done)
+            {
+                @* All the to-dos as one ring; floored, so it reads 100% only as the star. *@
+                var pct = (Math.Floor(done * 100) / 100).ToString("P0", Ui.Culture);
+                var label = done == 1 ? T("Everything done") : T("{0} done", pct);
+                <div class="tring" style="--p:@((done * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%" role="img" aria-label="@label" title="@label">
+                    @* pop: the last tap just filled the ring, so the star springs in; on a later visit it is simply there *@
+                    @if (done == 1)
+                    {
+                        <svg class="@(open.Any(h => list.IsFiring(h.Id)) ? "pop" : null)" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3.1 15.06,8.39 21.03,9.66 16.95,14.21 17.58,20.29 12,17.8 6.42,20.29 7.05,14.21 2.97,9.66 8.94,8.39" /><circle cx="10" cy="11.7" r=".9" /><circle cx="14" cy="11.7" r=".9" /><path d="M9.6 14.1q2.4 2 4.8 0" /></svg>
+                    }
+                    else
+                    {
+                        @pct
+                    }
+                </div>
+            }
+        </div>
         @if (noMood)
         {
             @* Today's Mood is one open item until it is picked. *@
